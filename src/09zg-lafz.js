@@ -404,6 +404,7 @@ function lzProgressBind(p, inGame){
   };
 }
 function lzHelp(){
+  if(typeof khHelpShow === 'function'){ khCurG = 'lafz'; return khHelpShow('lafz'); }
   lzToast(L({ rur: 'Grid mein chhupe lafz dhoondhein: pehle harf par ungli rakh kar aakhri harf tak ghumayein (seedhi ya tirchi line). Lafz ke naam par dabane se uska matlab aur hint ka nishana milta hai. Zyada tafseel ke liye ulema se mashwara karein.', en: 'Find the hidden words: press on the first letter and drag to the last (straight or diagonal). Tap a word in the list to see its meaning or to aim a hint at it. Please consult your ulema for more detail.' }), 'info');
   clearTimeout(lzToast._t); lzToast._t = setTimeout(()=>{ const t = document.getElementById('lzToast'); if(t) t.className = 'lz-toast'; }, 9000);
 }

@@ -8,7 +8,7 @@ function khQuizCardsHtml(){
   return `<div class="kh-qrow">${KH_GAMES.filter(g=> g.q).map(g=> `<button type="button" class="kh-card" data-g="${g.id}"><span class="kh-ic">${g.ic}</span><span class="kh-tx"><b>${isEn() ? g.en : g.rur}</b><small>${isEn() ? g.de : g.dr}</small></span><span class="kh-best">${S.best[g.id] != null ? L({ rur: 'Behtar', en: 'Best' }) + ': ' + S.best[g.id] : ''}</span></button>`).join('')}</div>`;
 }
 function khTabsBind(){
-  document.querySelectorAll('.kh-qrow .kh-card[data-g]').forEach(b=>{ b.onclick = ()=> KH_GAMES.find(g=> g.id === b.dataset.g).go(); });
+  document.querySelectorAll('.kh-qrow .kh-card[data-g]').forEach(b=>{ b.onclick = ()=> khGo(b.dataset.g); });
   document.querySelectorAll('.kh-tabs button').forEach(b=>{ b.onclick = ()=>{ if(b.classList.contains('on')) return; KH_TABS.find(t=> t[0] === b.dataset.t)[3](); }; });
 }
 
@@ -28,6 +28,33 @@ function khSetRows(p, after){
   p.querySelectorAll('#khAutoSeg button').forEach(b=>{ b.onclick = ()=>{ K.auto = b.dataset.v === '1'; saveState(); p.querySelectorAll('#khAutoSeg button').forEach(x=> x.classList.toggle('on', x === b)); }; });
   p.querySelectorAll('.khColSeg button').forEach(b=>{ b.onclick = ()=>{ S.col = b.dataset.k; saveState(); p.querySelectorAll('.khColSeg button').forEach(x=> x.classList.toggle('on', x === b)); }; });
 }
+
+/* ---- "Kaise khelein" for every game: a button next to the settings and shown once the first time a game is opened ---- */
+let khCurG = null;
+const KH_HELP = {
+  lafz: { rur: ['Grid mein kuch lafz chhupe hain, neeche unki list hai.', 'Pehle harf par ungli rakhein aur aakhri harf tak seedhi ya tirchi line mein ghumayein.', 'Sahi lafz mil jaye to rang bhar jata hai aur list mein kat jata hai.', 'Atak jayein to 💡 se hint lein. Saare lafz milne par agla level khulta hai.'], en: ['Some words are hidden in the grid; the list is below.', 'Put your finger on the first letter and drag to the last, straight or diagonal.', 'A correct word gets coloured and crossed off.', 'Use 💡 if you are stuck. Find all words to unlock the next level.'] },
+  clue: { rur: ['Ek cheez ke baare mein suraag (clues) milte hain, pehla sabse mushkil.', 'Suraag ek ek karke khulte hain; jitne kam suraag mein sahi jawab dein, utne zyada points.', 'Har sawal mein 4 options aur sirf 2 attempts hain.', 'Natije par har jawab ki wajah (explanation) dekh sakte hain.'], en: ['You get clues about one thing, the first is the hardest.', 'The fewer clues you need, the more points.', 'Each question has 4 options; wrong answers use up attempts.', 'See an explanation for every answer on the result screen.'] },
+  jodi: { rur: ['Lafz aur unke matlab ke cards hain (3 boards).', 'Pehle ek card dabayein, phir uska sahi jodi wala card.', 'Sahi jodi ban jaye to dono hat jate hain, ghalat par ✖ ginti badhti hai.', 'Saari jodiyan milne par board khatam; kam ghaltiyon par zyada stars.'], en: ['Cards of words and their meanings (3 boards).', 'Tap one card, then its matching card.', 'A right pair disappears; a wrong tap adds a mistake.', 'Match all pairs to finish; fewer mistakes, more stars.'] },
+  tarteeb: { rur: ['Kuch cheezein bikhri hui hain (jaise surah ya waqiyat).', 'Unhein sahi tarteeb mein tap karke lagayein.', 'Ghalat jagah par ✖ ginti badhti hai.', 'Natije mein sahi tarteeb aur wajah dekhein.'], en: ['Some items are shuffled (surahs or events).', 'Tap them in the correct order.', 'A wrong tap adds a mistake.', 'See the right order and reason on the result screen.'] },
+  jodo: { rur: ['Bikhre hue harf dikhte hain, matlab ya clue upar hota hai.', 'Harf tap karke sahi tarteeb mein lafz banayein.', 'Har lafz par 3 mauqe (❤️) hain. Ghalat lafz par mauqa jata hai; teeno khatam hone par game khatam ho jata hai.', 'Atakne par ⌫ se mita kar dobara koshish karein ya 💡 se agla harf lein.', 'Zyada round jeetne par stars milte hain.'], en: ['Scrambled letters are shown with a clue.', 'Tap the letters in order to build the word.', 'You get 3 chances (❤️) per word; when all 3 are used the game ends.', 'Use ⌫ to undo, or 💡 for the next letter.', 'Win more rounds for more stars.'] },
+  surahpic: { rur: ['4 tasveerein ek Surah se judi hain; shuru mein sirf 2 dikhti hain.', 'Neeche 4 naamon mein se sahi Surah chunein. Aapke 2 mauqe hain.', '🖼️ se agli tasveer khulti hai (point 1 kam), 💡 se hint (2 hint, har ek par 1 point kam).', 'Hint: Makki/Madani aur lambai, phir Para aur Manzil. Kam tasveer mein sahi jawab par zyada points.'], en: ['4 pictures connect to one surah; only 2 show at first.', 'Pick the right surah from 4 names. You have 2 chances.', '🖼️ reveals the next picture (-1 point), 💡 gives a hint (2 hints, -1 each).', 'Hints: Makki/Madani and length, then Para and Manzil. Fewer pictures means more points.'] },
+  chitra: { rur: ['Ek tasveer aur uske upar ek sawal aata hai.', 'Category chunein (phal, janwar, masjid, dua, khat wagairah) ya "Mixed".', '4 options mein se sahi jawab dabayein.', 'Tasveerein representative hain, asli nahi. Jawab ke saath hawala aur jankari bhi dikhti hai.'], en: ['A picture comes with a question.', 'Pick a category or "Mixed".', 'Tap the right one of 4 options.', 'Pictures are representative, not real photos. The answer comes with a reference and context.'] },
+  surah: { rur: ['Surah ki tarteeb, number ya para ke sawal aate hain.', '4 options mein se sahi jawab chunein.', 'Natije par har jawab ki wajah dekhein.'], en: ['Questions on the order, numbers and paras of surahs.', 'Pick the right one of 4 options.', 'See the reason for every answer at the end.'] },
+  sahi: { rur: ['Ek baat dikhayi jati hai: sahi hai ya ghalat?', '60 second aur 3 jaan hain; ghalat jawab par ek jaan jati hai.', 'Jitne zyada sahi jawab, utna behtar score.', 'Natije par wajah (explanation) dekhein.'], en: ['A statement is shown: true or false?', 'You have 60 seconds and 3 lives; a wrong answer costs a life.', 'More correct answers, better score.', 'See the explanation at the end.'] }
+};
+function khHelpShow(id){
+  id = id || khCurG; const H = KH_HELP[id]; if(!H) return;
+  const box = document.getElementById('khHelpBox'); if(box){ box.remove(); return; }
+  const g = KH_GAMES.find(x=> x.id === id), el = document.createElement('div'); el.id = 'khHelpBox'; el.className = 'kh-helpbox';
+  el.innerHTML = `<b>❓ ${L({ rur: 'Kaise khelein', en: 'How to play' })}: ${g ? khName(g) : ''}</b><ol>${(isEn() ? H.en : H.rur).map(t=> `<li>${t}</li>`).join('')}</ol><button type="button" class="kh-act" id="khHelpOk">${L({ rur: 'Samajh gaya, khelein', en: 'Got it, play' })}</button>`;
+  const host = khBody(); host.insertBefore(el, host.firstChild); el.querySelector('#khHelpOk').onclick = ()=> el.remove();
+  const S = khS(); S.helpSeen = S.helpSeen || {}; S.helpSeen[id] = 1; saveState();
+}
+function khGo(id){
+  const g = KH_GAMES.find(x=> x.id === id); khCurG = id; g.go();
+  const S = khS(); if(!(S.helpSeen && S.helpSeen[id])) setTimeout(()=> khHelpShow(id), 60);
+}
+document.addEventListener('click', e=>{ if(e.target.closest && e.target.closest('#khHelp')) khHelpShow(); });
 document.addEventListener('click', e=>{
   const b = e.target.closest && e.target.closest('#khSet'); if(!b) return;
   const p = document.getElementById('khPanel'); if(!p) return;

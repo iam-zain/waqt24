@@ -36,7 +36,7 @@ function renderKhel(){
     }).join('')}
     <p class="lz-note">${L({ rur: 'Awaaz, vibration aur effects ke liye har game mein ⚙️ hai, ya More tab dekhein.', en: 'Every game has a ⚙️ for sound, vibration and effects, or see the More tab.' })}</p></div>`;
   khTabsBind();
-  khBody().querySelectorAll('.kh-card[data-g]').forEach(b=>{ b.onclick = ()=> KH_GAMES.find(g=> g.id === b.dataset.g).go(); });
+  khBody().querySelectorAll('.kh-card[data-g]').forEach(b=>{ b.onclick = ()=> khGo(b.dataset.g); });
 }
 
 /* shared result screen */
@@ -60,7 +60,7 @@ function khResult(id, headline, score, total, stars, extraHtml, again, review, s
   document.getElementById('khAgain').onclick = again;
   document.getElementById('khHub').onclick = ()=> renderKhel();
 }
-const khHead = (title, right)=> `<div class="lz-top"><span class="lz-lv">${title}</span><span class="lz-grow"></span>${right || ''}<button type="button" class="lz-ic" id="khSet" aria-label="Settings">⚙️</button></div><div class="lz-panel" id="khPanel" hidden></div>`;
+const khHead = (title, right)=> `<div class="lz-top"><span class="lz-lv">${title}</span><span class="lz-grow"></span>${right || ''}<button type="button" class="lz-ic" id="khHelp" aria-label="How to play" data-tip="Kaise khelein">❓</button><button type="button" class="lz-ic" id="khSet" aria-label="Settings">⚙️</button></div><div class="lz-panel" id="khPanel" hidden></div>`;
 
 /* ---------- 1. Jodi Milao ---------- */
 function khPairSets(){
@@ -183,8 +183,8 @@ function khScrStart(){
 function khScrRound(){
   const C = khC, w = C.words[C.r];
   let letters = lzShuffle(w.k.split('')); if(letters.join('') === w.k) letters.reverse();
-  C.cur = w; C.tiles = letters.map((ch, i)=> ({ ch, i, used: false })); C.ans = []; C.locked = false; C.hintUsedHere = false;
-  khBody().innerHTML = `<div class="lz">${khHead(`${C.r + 1}/${khRounds()}`, `<span class="kh-mist">✔ <b>${C.ok}</b></span>`)}
+  C.cur = w; C.tiles = letters.map((ch, i)=> ({ ch, i, used: false })); C.ans = []; C.locked = false; C.hintUsedHere = false; C.tries = 0;
+  khBody().innerHTML = `<div class="lz">${khHead(`${C.r + 1}/${khRounds()}`, `<span class="kh-mist">✔ <b>${C.ok}</b> · ❤️ <b id="khTr">3</b></span>`)}
     <div class="lz-cat"><span>${w.cat.ic} ${lzCatName(w.cat)}</span></div>
     <p class="kh-clue">${khMeaning(w)}</p>
     <div class="kh-ans" id="khAns"></div>
@@ -218,14 +218,16 @@ function khScrCheck(){
     document.querySelectorAll('#khAns .kh-box').forEach((b, i)=>{ b.classList.add('ok'); b.style.setProperty('--d', i * 50 + 'ms'); });
     lzToast(`${C.cur.w}: ${khMeaning(C.cur).replace(/___/g, C.cur.w)}`, 'ok'); setTimeout(()=> khScrNext(), 1500);
   } else {
-    C.locked = true; lzBad(); lzVib([40, 40, 40]); khShake(document.getElementById('khAns'));
+    C.locked = true; C.tries++; lzBad(); lzVib([40, 40, 40]); khShake(document.getElementById('khAns'));
+    const tr = document.getElementById('khTr'); if(tr) tr.textContent = Math.max(0, 3 - C.tries);
     document.querySelectorAll('#khAns .kh-box').forEach(b=> b.classList.add('bad'));
+    if(C.tries >= 3){ lzToast(`${L({ rur: 'Mauqe khatam. Sahi lafz', en: 'Out of chances. The word is' })}: ${C.cur.w}`, 'bad', 2500); setTimeout(()=> khScrEnd(), 2600); return; }
     setTimeout(()=>{ C.ans.filter(x=> !x.fixed).forEach(x=>{ C.tiles[x.i].used = false; }); C.ans = C.ans.filter(x=> x.fixed); C.locked = false; khScrDraw(); }, 600);
   }
 }
 function khScrNext(){ khC.r++; khC.r >= khRounds() ? khScrEnd() : khScrRound(); }
 function khScrEnd(){
-  const C = khC, N = khRounds(), stars = C.ok >= N - 1 && C.used <= 1 ? 3 : C.ok >= Math.ceil(N * .6) ? 2 : 1;
+  khClear(); const C = khC, N = khRounds(), stars = C.ok >= N - 1 && C.used <= 1 ? 3 : C.ok >= Math.ceil(N * .6) ? 2 : 1;
   khResult('jodo', L({ rur: 'Shabaash!', en: 'Well done!' }), C.ok, N, stars, '', khScrStart);
 }
 
