@@ -2,7 +2,7 @@
    Pictures are small original SVG illustrations (no photos, no faces). Facts are limited to well-known, sourced points; for rulings consult your ulema. */
 /* every picture is shown with a random variation (mirror and light tint), so it looks a little different each time */
 function chVary(svg){
-  const tint = [null, ['#ffb347', .13], ['#5f86d6', .12], ['#ffffff', .22], ['#8bc48a', .10]][Math.floor(Math.random() * 5)], flip = Math.random() < .5;
+  const tint = [null, ['#ffb347', .13], ['#5f86d6', .12], ['#ffffff', .22], ['#8bc48a', .10]][Math.floor(Math.random() * 5)], flip = Math.random() < .5 && !svg.includes('<text');
   return svg.replace('<svg class="kh-geosvg"', `<svg class="kh-geosvg"${flip ? ' style="transform:scaleX(-1)"' : ''}`).replace('</svg>', `${tint ? `<rect width="200" height="110" fill="${tint[0]}" fill-opacity="${tint[1]}"/>` : ''}</svg>`);
 }
 const CI = (()=>{
