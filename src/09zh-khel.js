@@ -27,7 +27,7 @@ const khAutoOn = ()=> khS().auto !== false;
 
 function renderKhel(){
   quizState = null; if(typeof quizTimerStop === 'function') quizTimerStop(); khClear();
-  khTitle(L({ rur: 'Quiz aur Khel', en: 'Quiz and Games' }));
+  khTitle(L({ rur: 'Games aur Quiz', en: 'Games and Quiz' }));
   const S = khS(), Z = lzState();
   khBody().innerHTML = `${khTabsHtml('games')}<div class="lz"><p class="lz-sub" style="margin:0 0 12px;">${L({ rur: 'Khelte hue seekhein', en: 'Learn while you play' })}</p>
     ${KH_GAMES.filter(g=> !g.q).map(g=> {

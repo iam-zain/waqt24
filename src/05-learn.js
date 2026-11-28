@@ -964,7 +964,7 @@ function qzWeakAll(){ return QUIZ_BANK.filter(qzIsWeak); }
 function renderMoreQuiz(){
   quizState = null;
   document.getElementById('detailBody').classList.remove('quiz-hiding');
-  document.getElementById('detailTitle').textContent = L({rur:'Quiz aur Khel', en:'Quiz and Games'});
+  document.getElementById('detailTitle').textContent = L({rur:'Games aur Quiz', en:'Games and Quiz'});
   const body = document.getElementById('detailBody');
   const catRows = [...QUIZ_CATEGORIES].sort((a,b)=> a.localeCompare(b)).map(cat=>{
     const count = QUIZ_BANK.filter(q=>q[3]===cat).length;

@@ -122,7 +122,7 @@ document.querySelectorAll('.more-item').forEach(item=>{
     else if(which==='zariye') renderZariye();
     else if(which==='shakhsiyat') renderShakhsiyat();
     else if(which==='fitrqurbani') renderFitrQurbani();
-    else if(which==='quiz') renderMoreQuiz();
+    else if(which==='quiz') renderKhel();
     else if(which==='lafz') renderLafz();
     else if(which==='khel') renderKhel();
     else if(which==='ramzan') renderMoreRamzan();

@@ -125,7 +125,7 @@ function khBadges(){
 }
 function renderKhelMore(){
   quizState = null; if(typeof quizTimerStop === 'function') quizTimerStop(); khClear();
-  khTitle(L({ rur: 'Quiz aur Khel', en: 'Quiz and Games' }));
+  khTitle(L({ rur: 'Games aur Quiz', en: 'Games and Quiz' }));
   const S = khS(), Z = lzState(), C = clS(), bd = khBadges(), got = bd.filter(b=> b.ok).length;
   const plays = Object.values(S.plays).reduce((a, b)=> a + b, 0) + (Z.done || 0);
   const best = KH_GAMES.map(g=>{

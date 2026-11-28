@@ -4585,7 +4585,7 @@ function qzWeakAll(){ return QUIZ_BANK.filter(qzIsWeak); }
 function renderMoreQuiz(){
   quizState = null;
   document.getElementById('detailBody').classList.remove('quiz-hiding');
-  document.getElementById('detailTitle').textContent = L({rur:'Quiz aur Khel', en:'Quiz and Games'});
+  document.getElementById('detailTitle').textContent = L({rur:'Games aur Quiz', en:'Games and Quiz'});
   const body = document.getElementById('detailBody');
   const catRows = [...QUIZ_CATEGORIES].sort((a,b)=> a.localeCompare(b)).map(cat=>{
     const count = QUIZ_BANK.filter(q=>q[3]===cat).length;
@@ -7812,7 +7812,7 @@ document.querySelectorAll('.more-item').forEach(item=>{
     else if(which==='zariye') renderZariye();
     else if(which==='shakhsiyat') renderShakhsiyat();
     else if(which==='fitrqurbani') renderFitrQurbani();
-    else if(which==='quiz') renderMoreQuiz();
+    else if(which==='quiz') renderKhel();
     else if(which==='lafz') renderLafz();
     else if(which==='khel') renderKhel();
     else if(which==='ramzan') renderMoreRamzan();
@@ -13888,7 +13888,7 @@ const khAutoOn = ()=> khS().auto !== false;
 
 function renderKhel(){
   quizState = null; if(typeof quizTimerStop === 'function') quizTimerStop(); khClear();
-  khTitle(L({ rur: 'Quiz aur Khel', en: 'Quiz and Games' }));
+  khTitle(L({ rur: 'Games aur Quiz', en: 'Games and Quiz' }));
   const S = khS(), Z = lzState();
   khBody().innerHTML = `${khTabsHtml('games')}<div class="lz"><p class="lz-sub" style="margin:0 0 12px;">${L({ rur: 'Khelte hue seekhein', en: 'Learn while you play' })}</p>
     ${KH_GAMES.filter(g=> !g.q).map(g=> {
@@ -14514,7 +14514,7 @@ function khBadges(){
 }
 function renderKhelMore(){
   quizState = null; if(typeof quizTimerStop === 'function') quizTimerStop(); khClear();
-  khTitle(L({ rur: 'Quiz aur Khel', en: 'Quiz and Games' }));
+  khTitle(L({ rur: 'Games aur Quiz', en: 'Games and Quiz' }));
   const S = khS(), Z = lzState(), C = clS(), bd = khBadges(), got = bd.filter(b=> b.ok).length;
   const plays = Object.values(S.plays).reduce((a, b)=> a + b, 0) + (Z.done || 0);
   const best = KH_GAMES.map(g=>{
