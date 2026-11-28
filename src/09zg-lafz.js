@@ -315,6 +315,9 @@ function lzWire(){
   };
   g.onpointerup = end; g.onpointercancel = ()=>{ lzDrag = null; lzSel = null; lzDrawLines(); };
   g.oncontextmenu = e=> e.preventDefault();
+  /* phones: never let a drag on the grid scroll the page */
+  ['touchstart', 'touchmove'].forEach(t=> g.addEventListener(t, e=>{ if(e.cancelable) e.preventDefault(); }, { passive: false }));
+  const wrap = g.parentElement; if(wrap){ wrap.style.touchAction = 'none'; ['touchmove'].forEach(t=> wrap.addEventListener(t, e=>{ if(e.cancelable) e.preventDefault(); }, { passive: false })); }
   document.getElementById('lzH1').onclick = ()=> lzHint(1);
   document.getElementById('lzH2').onclick = ()=> lzHint(2);
   document.getElementById('lzSet').onclick = lzSettings;
