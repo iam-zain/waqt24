@@ -15524,9 +15524,10 @@ function khSpDraw(){
       ${G.txt ? `<div class="sp-clue">📝 ${spWhy(q.n)}</div>` : ''}
       <div class="kh-disc kh-disc-s">ℹ️ ${L({ rur: 'Tasveerein sirf yaad rakhne ke liye hain, tafseer nahi.', en: 'Pictures are memory aids, not tafseer.' })}</div>
       <div class="sp-info">${L({ rur: 'Is sawal ke points', en: 'Points for this question' })}: <b>${khSpPts(G)}</b> · ${L({ rur: 'Mauqe', en: 'Chances' })}: <b>${2 - G.tries}</b></div>
-      <div class="sp-acts"><button type="button" class="kh-act" id="spMore" ${G.txt || G.lock ? 'disabled' : ''}>${G.imgs < 4 ? '🖼️ ' + L({ rur: 'Agli tasveer', en: 'Next picture' }) : '📝 ' + L({ rur: 'Text clue', en: 'Text clue' })}</button></div></div>
+      ${G.hintTxt.length ? `<div class="sp-hint">${G.hintTxt.map(h=> `💡 ${h}`).join('<br>')}</div>` : ''}
+      <div class="sp-acts"><button type="button" class="kh-act" id="spMore" ${G.txt || G.lock ? 'disabled' : ''}>${G.imgs < 4 ? '🖼️ ' + L({ rur: 'Agli tasveer', en: 'Next picture' }) : '📝 ' + L({ rur: 'Text clue', en: 'Text clue' })}</button>
+      <button type="button" class="kh-act" id="spHint" ${G.hints >= 2 || G.lock ? 'disabled' : ''}>💡 ${L({ rur: 'Hint', en: 'Hint' })} (${2 - G.hints})</button></div></div>
     <div class="quiz-opts">${q.o.map((o, i)=> `<button type="button" class="quiz-opt qopt-${'ABCD'[i]}" data-o="${o.replace(/"/g, '&quot;')}" ${G.excl.includes(o) ? 'disabled style="opacity:.45"' : ''}><span class="opt-letter">${'ABCD'[i]}</span><span class="quiz-opt-txt">${o}</span></button>`).join('')}</div>
-    <div class="sp-hintbar">${G.hintTxt.length ? `<div class="sp-hint">${G.hintTxt.map(h=> `💡 ${h}`).join('<br>')}</div>` : ''}<button type="button" class="kh-act" id="spHint" ${G.hints >= 2 || G.lock ? 'disabled' : ''}>💡 ${L({ rur: 'Hint', en: 'Hint' })} (${2 - G.hints})</button></div>
     <div id="khNextWrap"></div><div class="lz-toast" id="lzToast"></div></div>`;
   document.getElementById('spMore').onclick = ()=>{ if(G.lock || G.txt) return; if(G.imgs < 4) G.imgs++; else G.txt = 1; khSpDraw(); };
   document.getElementById('spHint').onclick = ()=>{ if(G.lock || G.hints >= 2) return;
