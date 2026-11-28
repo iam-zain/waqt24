@@ -49,9 +49,12 @@ function khSpDone(ok, pts, btn){
   const G = khSp, q = G.qs[G.i], m = spMeta(q.n), wait = (khAnsSecs() + (ok ? 0 : 1)) * 1000;
   document.querySelectorAll('.quiz-opt').forEach(x=>{ x.disabled = true; if(x.dataset.o === q.a) x.classList.add('correct'); }); if(!ok) btn.classList.add('wrong');
   document.querySelectorAll('.sp-cell').forEach((c, i)=>{ if(c.classList.contains('sp-lock')){ c.classList.remove('sp-lock'); c.innerHTML = q.pics[i]; } });
-  const why = `${q.n}. ${m.name} (${m.ar}) — ${m.madani ? 'Madani' : 'Makki'}, ${m.ay} ayat, Para ${m.para.n} se shuru, ${m.manzil.name}.`;
-  G.log.push({ ok, q: L({ rur: `Surah pehchaniye (${G.imgs} tasveerein dikhi)`, en: 'Guess the surah' }), a: q.a, why });
-  lzToast(`${ok ? '+' + pts + ' ' : ''}${why}`, ok ? 'ok' : 'bad', khAutoOn() ? wait : 600000);
+  const meta = `${q.n}. ${m.name} (${m.ar}) — ${m.madani ? 'Madani' : 'Makki'}, ${m.ay} ${L({ rur: 'ayat', en: 'verses' })}, Para ${m.para.n}, ${m.manzil.name}.`, link = spWhy(q.n);
+  const head = ok ? L({ rur: `Sahi! Surah ${m.name} (+${pts})`, en: `Correct! Surah ${m.name} (+${pts})` }) : L({ rur: `Sahi jawab: Surah ${m.name}`, en: `Correct answer: Surah ${m.name}` });
+  G.log.push({ ok, q: L({ rur: `Surah pehchaniye (${G.imgs} tasveerein dikhi)`, en: 'Guess the surah' }), a: q.a, why: `${meta} ${link}` });
+  const box = document.createElement('div'); box.className = 'sp-why ' + (ok ? 'ok' : 'bad');
+  box.innerHTML = `<div class="sp-why-h">${ok ? '✅' : '❌'} ${head}</div><div class="sp-why-t">🖼️ ${L({ rur: 'Tasveeron ka talluq', en: 'How the pictures connect' })}: ${link}</div><div class="sp-why-m">${meta}</div>`;
+  const nw = document.getElementById('khNextWrap'); nw.parentNode.insertBefore(box, nw); box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   khNext(wait, G.i + 1 >= G.qs.length, ()=>{ G.i++; G.i >= G.qs.length ? khSpEnd() : khSpShow(); });
 }
 function khSpEnd(){
