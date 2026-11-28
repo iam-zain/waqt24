@@ -21,7 +21,7 @@ const khStarsFor = (pct)=> pct >= .9 ? 3 : pct >= .65 ? 2 : 1;
 let khTimer = null;
 const khClear = ()=>{ clearInterval(khTimer); khTimer = null; clearTimeout(khNT); };
 let khNT = null;
-const khAnsSecs = ()=>{ const v = khS().ans; return [2, 3, 5, 8].includes(v) ? v : 3; };
+const khAnsSecs = ()=>{ const v = khS().ans; return [2, 3, 5, 8].includes(v) ? v : 5; };
 const khRounds = ()=>{ const v = khS().qn; return [5, 10, 15].includes(v) ? v : 5; };
 const khAutoOn = ()=> khS().auto !== false;
 
