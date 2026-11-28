@@ -14426,7 +14426,7 @@ const KH_HELP = {
   jodi: { rur: ['Lafz aur unke matlab ke cards hain (3 boards).', 'Pehle ek card dabayein, phir uska sahi jodi wala card.', 'Sahi jodi ban jaye to dono hat jate hain, ghalat par ✖ ginti badhti hai.', 'Saari jodiyan milne par board khatam; kam ghaltiyon par zyada stars.'], en: ['Cards of words and their meanings (3 boards).', 'Tap one card, then its matching card.', 'A right pair disappears; a wrong tap adds a mistake.', 'Match all pairs to finish; fewer mistakes, more stars.'] },
   tarteeb: { rur: ['Kuch cheezein bikhri hui hain (jaise surah ya waqiyat).', 'Unhein sahi tarteeb mein tap karke lagayein.', 'Ghalat jagah par ✖ ginti badhti hai.', 'Natije mein sahi tarteeb aur wajah dekhein.'], en: ['Some items are shuffled (surahs or events).', 'Tap them in the correct order.', 'A wrong tap adds a mistake.', 'See the right order and reason on the result screen.'] },
   jodo: { rur: ['Bikhre hue harf dikhte hain, matlab ya clue upar hota hai.', 'Harf tap karke sahi tarteeb mein lafz banayein.', 'Har lafz par 3 mauqe (❤️) hain. Ghalat lafz par mauqa jata hai; teeno khatam hone par game khatam ho jata hai.', 'Atakne par ⌫ se mita kar dobara koshish karein ya 💡 se agla harf lein.', 'Zyada round jeetne par stars milte hain.'], en: ['Scrambled letters are shown with a clue.', 'Tap the letters in order to build the word.', 'You get 3 chances (❤️) per word; when all 3 are used the game ends.', 'Use ⌫ to undo, or 💡 for the next letter.', 'Win more rounds for more stars.'] },
-  surahpic: { rur: ['4 tasveerein ek Surah se judi hain; shuru mein sirf 2 dikhti hain.', 'Neeche 4 naamon mein se sahi Surah chunein. Aapke 2 mauqe hain.', '🖼️ se agli tasveer khulti hai (point 1 kam), 💡 se hint (2 hint, har ek par 1 point kam).', 'Hint: Makki/Madani aur lambai, phir Para aur Manzil. Kam tasveer mein sahi jawab par zyada points.'], en: ['4 pictures connect to one surah; only 2 show at first.', 'Pick the right surah from 4 names. You have 2 chances.', '🖼️ reveals the next picture (-1 point), 💡 gives a hint (2 hints, -1 each).', 'Hints: Makki/Madani and length, then Para and Manzil. Fewer pictures means more points.'] },
+  surahpic: { rur: ['4 tasveerein ek Surah se judi hain; shuru mein sirf 2 dikhti hain.', 'Neeche 4 naamon mein se sahi Surah chunein. Aapke 2 mauqe hain.', 'Agla clue dabane par agli tasveer khulti hai (point 1 kam). 4 tasveerein khulne ke baad dobara dabane par 📝 text clue aata hai (point 1 kam). Neeche 💡 se hint (2 hint, har ek par 1 point kam).', 'Hint: Makki/Madani aur lambai, phir Para aur Manzil. Kam tasveer mein sahi jawab par zyada points.'], en: ['4 pictures connect to one surah; only 2 show at first.', 'Pick the right surah from 4 names. You have 2 chances.', 'The clue button reveals the next picture (-1 point); after all 4, it shows a 📝 text clue (-1 point). 💡 below gives a hint (2 hints, -1 each).', 'Hints: Makki/Madani and length, then Para and Manzil. Fewer pictures means more points.'] },
   chitra: { rur: ['Ek tasveer aur uske upar ek sawal aata hai.', 'Category chunein (phal, janwar, masjid, dua, khat wagairah) ya "Mixed".', '4 options mein se sahi jawab dabayein.', 'Tasveerein representative hain, asli nahi. Jawab ke saath hawala aur jankari bhi dikhti hai.'], en: ['A picture comes with a question.', 'Pick a category or "Mixed".', 'Tap the right one of 4 options.', 'Pictures are representative, not real photos. The answer comes with a reference and context.'] },
   surah: { rur: ['Surah ki tarteeb, number ya para ke sawal aate hain.', '4 options mein se sahi jawab chunein.', 'Natije par har jawab ki wajah dekhein.'], en: ['Questions on the order, numbers and paras of surahs.', 'Pick the right one of 4 options.', 'See the reason for every answer at the end.'] },
   sahi: { rur: ['Ek baat dikhayi jati hai: sahi hai ya ghalat?', '60 second aur 3 jaan hain; ghalat jawab par ek jaan jati hai.', 'Jitne zyada sahi jawab, utna behtar score.', 'Natije par wajah (explanation) dekhein.'], en: ['A statement is shown: true or false?', 'You have 60 seconds and 3 lives; a wrong answer costs a life.', 'More correct answers, better score.', 'See the explanation at the end.'] }
@@ -15495,7 +15495,7 @@ const SP_PICS = [
 ];
 /* ===== 4 Tasveer, 1 Surah =====
    Start with 2 pictures; more pictures can be revealed one by one (each costs a point). 2 chances, 2 hints.
-   Points per question: 5 with 2 pictures, 4 with 3, 3 with 4. Each hint -1, a correct answer on the 2nd chance -1 (never below 1). */
+   Points per question: 5 with 2 pictures, 4 with 3, 3 with 4; revealing the text clue (after all 4 pictures) -1. Each hint -1, a correct answer on the 2nd chance -1 (never below 1). */
 const SP_DISC = { rur: 'Ye tasveerein sirf yaad rakhne ke liye bani hain, tafseer nahi. Anbiya aur farishton ki tasveer nahi banayi jati, unki jagah asa, kashti ya chiraagh jaisi nishani hai. Surah ke mazmoon ke liye tafseer aur ulema se mashwara karein.', en: 'These pictures are memory aids only, not tafseer. Prophets and angels are never drawn; a symbol such as a staff, ark or lamp stands in. For the meaning of a surah consult tafseer and your ulema.' };
 let khSp = null;
 const spMeta = n=>{ const s = QURAN_SURAHS[n - 1], pg = s.page, ay = CL_AYAT[n - 1];
@@ -15512,23 +15512,23 @@ function khSpStart(){
   khSp = { i: 0, pts: 0, ok: 0, log: [], qs: khSpQs(khRounds()), lock: false }; khSpShow();
 }
 function khSpShow(){
-  const G = khSp, q = G.qs[G.i]; G.imgs = 2; G.hints = 0; G.tries = 0; G.excl = []; G.lock = false; G.hintTxt = [];
+  const G = khSp, q = G.qs[G.i]; G.imgs = 2; G.txt = 0; G.hints = 0; G.tries = 0; G.excl = []; G.lock = false; G.hintTxt = [];
   khSpDraw();
 }
-const khSpPts = G=> Math.max(1, ({ 2: 5, 3: 4, 4: 3 })[G.imgs] - G.hints - (G.tries ? 1 : 0));
+const khSpPts = G=> Math.max(1, ({ 2: 5, 3: 4, 4: 3 })[G.imgs] - (G.txt ? 1 : 0) - G.hints - (G.tries ? 1 : 0));
 function khSpDraw(){
   const G = khSp, q = G.qs[G.i], m = spMeta(q.n);
   khBody().innerHTML = `<div class="lz">${khHead(`${G.i + 1}/${G.qs.length}`, `<span class="kh-mist">⭐ <b>${G.pts}</b></span>`)}
     <div class="quiz-card"><div class="quiz-q">${L({ rur: 'In tasveeron ka kaun si Surah se talluq hai?', en: 'Which surah do these pictures connect to?' })}</div>
       <div class="sp-grid">${q.pics.map((p, i)=> i < G.imgs ? `<div class="sp-cell">${p}</div>` : `<div class="sp-cell sp-lock">❓</div>`).join('')}</div>
+      ${G.txt ? `<div class="sp-clue">📝 ${spWhy(q.n)}</div>` : ''}
       <div class="kh-disc kh-disc-s">ℹ️ ${L({ rur: 'Tasveerein sirf yaad rakhne ke liye hain, tafseer nahi.', en: 'Pictures are memory aids, not tafseer.' })}</div>
       <div class="sp-info">${L({ rur: 'Is sawal ke points', en: 'Points for this question' })}: <b>${khSpPts(G)}</b> · ${L({ rur: 'Mauqe', en: 'Chances' })}: <b>${2 - G.tries}</b></div>
-      ${G.hintTxt.length ? `<div class="sp-hint">${G.hintTxt.map(h=> `💡 ${h}`).join('<br>')}</div>` : ''}
-      <div class="sp-acts"><button type="button" class="kh-act" id="spMore" ${G.imgs >= 4 || G.lock ? 'disabled' : ''}>🖼️ ${L({ rur: 'Agli tasveer', en: 'Next picture' })}</button>
-      <button type="button" class="kh-act" id="spHint" ${G.hints >= 2 || G.lock ? 'disabled' : ''}>💡 ${L({ rur: 'Hint', en: 'Hint' })} (${2 - G.hints})</button></div></div>
+      <div class="sp-acts"><button type="button" class="kh-act" id="spMore" ${G.txt || G.lock ? 'disabled' : ''}>${G.imgs < 4 ? '🖼️ ' + L({ rur: 'Agli tasveer', en: 'Next picture' }) : '📝 ' + L({ rur: 'Text clue', en: 'Text clue' })}</button></div></div>
     <div class="quiz-opts">${q.o.map((o, i)=> `<button type="button" class="quiz-opt qopt-${'ABCD'[i]}" data-o="${o.replace(/"/g, '&quot;')}" ${G.excl.includes(o) ? 'disabled style="opacity:.45"' : ''}><span class="opt-letter">${'ABCD'[i]}</span><span class="quiz-opt-txt">${o}</span></button>`).join('')}</div>
+    <div class="sp-hintbar">${G.hintTxt.length ? `<div class="sp-hint">${G.hintTxt.map(h=> `💡 ${h}`).join('<br>')}</div>` : ''}<button type="button" class="kh-act" id="spHint" ${G.hints >= 2 || G.lock ? 'disabled' : ''}>💡 ${L({ rur: 'Hint', en: 'Hint' })} (${2 - G.hints})</button></div>
     <div id="khNextWrap"></div><div class="lz-toast" id="lzToast"></div></div>`;
-  document.getElementById('spMore').onclick = ()=>{ if(G.lock || G.imgs >= 4) return; G.imgs++; khSpDraw(); };
+  document.getElementById('spMore').onclick = ()=>{ if(G.lock || G.txt) return; if(G.imgs < 4) G.imgs++; else G.txt = 1; khSpDraw(); };
   document.getElementById('spHint').onclick = ()=>{ if(G.lock || G.hints >= 2) return;
     G.hintTxt.push(G.hints === 0 ? L({ rur: `${m.madani ? 'Madani' : 'Makki'} surah, ${m.size} surah hai (${m.ay} ayat).`, en: `${m.madani ? 'Madani' : 'Makki'} surah, ${m.size}, ${m.ay} verses.` }) : L({ rur: `Shuru Para ${m.para.n} (${m.para.name}) mein, ${m.manzil.name} mein aati hai.`, en: `Starts in Para ${m.para.n} (${m.para.name}), ${m.manzil.name}.` }));
     G.hints++; khSpDraw(); };
@@ -15537,7 +15537,7 @@ function khSpDraw(){
     if(ok){ G.lock = true; const pts = khSpPts(G); G.pts += pts; G.ok++; lzOk(); lzVib(20); khSpDone(true, pts, b); }
     else { lzBad(); lzVib([40, 40, 40]); khShake(b); G.excl.push(b.dataset.o); G.tries++;
       if(G.tries >= 2){ G.lock = true; khSpDone(false, 0, b); }
-      else { if(G.imgs < 4) G.imgs++; setTimeout(khSpDraw, 450); } }
+      else { if(G.imgs < 4) G.imgs++; else G.txt = 1; setTimeout(khSpDraw, 450); } }
   }; });
 }
 function khSpDone(ok, pts, btn){

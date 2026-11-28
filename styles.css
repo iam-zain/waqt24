@@ -3366,3 +3366,6 @@ button:active:not(:disabled), .more-item:active, .aad-card:active, .hadees-item:
 .sp-why-h{font-weight:700;margin-bottom:5px}
 .sp-why-t{margin-bottom:5px}
 .sp-why-m{font-size:12px;opacity:.75}
+.sp-clue{margin:8px 0;padding:9px 12px;border-radius:12px;background:rgba(160,130,230,.14);border:1px solid rgba(160,130,230,.4);font-size:13.5px;line-height:1.5}
+.sp-hintbar{margin:10px 0 4px;display:flex;flex-direction:column;gap:6px}
+.sp-hintbar .kh-act{width:100%}
