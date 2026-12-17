@@ -23,9 +23,19 @@
     clearTimeout(fold._t); fold._t = setTimeout(()=> tb.classList.remove('tb-anim'), 560);
     tb.classList.toggle('tb-col', on);
     document.body.classList.toggle('tb-col', on);
-    clearTimeout(fold._o);
-    if(!on){ tb.classList.add('tb-opening'); fold._o = setTimeout(()=>{ tb.classList.remove('tb-opening'); indLast = null; try{ moveTabIndicator(); }catch(e){} }, 640); }
-    else tb.classList.remove('tb-opening');
+    /* while the bar changes size the highlight rides along with the current tab, frame by frame */
+    cancelAnimationFrame(fold._raf);
+    const ind = document.getElementById('tabInd'), t0 = performance.now();
+    if(ind){
+      const follow = ()=>{
+        const a = tb.querySelector('.tab-btn.active');
+        if(a){ try{ ind.getAnimations().forEach(x=> x.cancel()); }catch(e){}
+          ind.style.transform = `translateX(${a.offsetLeft}px)`; ind.style.width = a.offsetWidth + 'px'; ind.style.top = a.offsetTop + 'px'; ind.style.height = a.offsetHeight + 'px'; }
+        if(performance.now() - t0 < 760) fold._raf = requestAnimationFrame(follow);
+        else { indLast = null; try{ moveTabIndicator(); }catch(e){} }
+      };
+      follow();
+    }
   }
   function armIdle(){
     clearTimeout(idleT);
@@ -64,7 +74,7 @@
   let indLast = null;
   moveTabIndicator = function(){
     const a = tb.querySelector('.tab-btn.active'), ind = document.getElementById('tabInd');
-    if(!a || !ind || tb.classList.contains('tb-col') || tb.classList.contains('tb-opening')) return;
+    if(!a || !ind || tb.classList.contains('tb-col')) return;
     const n = { x:a.offsetLeft, w:a.offsetWidth };
     ind.style.top = a.offsetTop + 'px'; ind.style.height = a.offsetHeight + 'px';
     if(indLast && (indLast.x !== n.x || indLast.w !== n.w)){

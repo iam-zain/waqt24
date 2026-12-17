@@ -193,25 +193,55 @@ function safarLocate(manual){
 }
 document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) safarLocate(false); });
 setTimeout(()=> safarLocate(false), 4000);
-function renderSafarBar(isToday){
+/* Home: a slim Safar strip (same size as the prayer strip) at the very top, above it.
+   It glides in 3 s after the app opens; ✕ or a sideways swipe hides it for this visit; ⚙️ (or a tap) opens Safar. */
+let safarStripHidden = false, safarStripReady = false;
+setTimeout(()=>{ safarStripReady = true; try{ const now = new Date(), v = homeViewDate; renderSafarBar(isSameDay(v, now) || isSameDay(v, operatingDate(now)), true); }catch(e){} }, 3000);
+function renderSafarBar(isToday, intro){
   const old = document.getElementById('safarBar'); if(old) old.remove();
-  if(!safarOn() || !isToday) return;
-  const bar = document.createElement('div'); bar.id = 'safarBar'; bar.className = 'x-bar safar-bar';
-  const s = state.safar, fixedOff = safarAuto() || safarDated();
-  const note = safarDated() ? `<b class="xb-dates">📅 ${safarDateLbl(s.from)} – ${safarDateLbl(s.to)}</b> · ` : safarAuto() ? `<b class="xb-dates">📡 ${L({rur:'Ghar se', en:'From home'})} ${s.lastKm || '?'} km</b> · ` : '';
-  bar.innerHTML = `<div class="xb-head"><b>🧳 ${L({rur:'Safar mode', en:'Travel mode'})}</b><span class="xb-mini"><button type="button" class="xb-loc">📍 ${L({rur:'Jagah', en:'Location'})}</button>${fixedOff ? `<button type="button" class="xb-edit">${L({rur:'Badlein', en:'Edit'})}</button>` : `<button type="button" class="xb-off">${L({rur:'Band', en:'Off'})}</button>`}</span></div>
-    <div class="xb-sub">${note}${L({rur:'Zuhr, Asr, Isha: 2 rakaat farz (qasr). Fajr 2, Maghrib 3, Witr 3 poori.', en:'Zuhr, Asr, Isha: 2 rak\u2019ahs fard (qasr). Fajr 2, Maghrib 3, Witr 3 in full.'})} <a href="#" class="xb-more">${L({rur:'Tafseel', en:'Details'})}</a></div>`;
-  bar.onclick = e=>{
-    if(e.target.closest('.xb-off')){ safarToggle(false); return; }
-    if(e.target.closest('.xb-edit')){ openOverlay(renderSafarScreen); return; }
-    if(e.target.closest('.xb-loc')){ safarLocate(true); return; }
-    if(e.target.closest('.xb-more')){ e.preventDefault(); const g = IBADAT_GUIDES.find(x=>x.id === 'qasr'); if(g) openOverlay(()=> openIbadatDetail(g)); }
-  };
-  document.getElementById('timesList').prepend(bar);
+  const strip = document.getElementById('safarStrip');
   ['zuhr','asr','isha'].forEach(k=>{
     const row = document.querySelector(`#timesList .time-row[data-key="${k}"] .name`);
-    if(row && !row.querySelector('.qasr-chip')) row.insertAdjacentHTML('beforeend', `<span class="qasr-chip" title="${L({rur:'Musafir: is waqt ki 4 rakaat farz ki jagah 2 (qasr)', en:'Traveller: 2 rak\u2019ahs fard instead of 4 (qasr)'})}"><s>4</s> 2 ${L({rur:'farz', en:'fard'})}</span>`);
+    if(row && safarOn() && !row.querySelector('.qasr-chip')) row.insertAdjacentHTML('beforeend', `<span class="qasr-chip" title="${L({rur:'Musafir: is waqt ki 4 rakaat farz ki jagah 2 (qasr)', en:'Traveller: 2 rak\u2019ahs fard instead of 4 (qasr)'})}"><s>4</s> 2 ${L({rur:'farz', en:'fard'})}</span>`);
   });
+  const show = safarOn() && isToday && safarStripReady && !safarStripHidden;
+  if(!show){ if(strip) strip.remove(); return; }
+  const s = state.safar;
+  const extra = safarDated() ? ` · ${safarDateLbl(s.to)} ${L({rur:'tak', en:'until'})}` : safarAuto() ? ` · ${L({rur:'ghar se', en:'from home'})} ${s.lastKm || '?'} km` : '';
+  const html = `<div class="hero-strip"><span class="hs-ic">🧳</span><span class="hs-main"><b>${L({rur:'Safar mode', en:'Travel mode'})}</b> · ${L({rur:'Zuhr, Asr, Isha 2 rakaat', en:'Zuhr, Asr, Isha 2 rak\u2019ahs'})}${extra}</span><button type="button" class="ss-set" aria-label="${L({rur:'Safar settings', en:'Travel settings'})}">⚙️</button></div><button class="hero-x" type="button" aria-label="${L({rur:'Card band karein', en:'Close card'})}">✕</button>`;
+  if(strip){ if(strip.dataset.h !== html){ strip.innerHTML = html; strip.dataset.h = html; } return; }
+  const el = document.createElement('div');
+  el.id = 'safarStrip'; el.className = 'hero strip safar-strip'; el.innerHTML = html; el.dataset.h = html;
+  const tab = document.getElementById('tab-home'), hero = document.getElementById('homeHero');
+  if(!tab || !hero) return;
+  tab.insertBefore(el, hero);
+  const reduced = ()=> document.body.classList.contains('calm') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  if(intro && !reduced()){ el.classList.add('intro'); el.addEventListener('animationend', function f(e){ if(e.animationName === 'heroIntro'){ el.classList.remove('intro'); el.removeEventListener('animationend', f); } }); }
+  const hide = dir=>{
+    safarStripHidden = true;
+    if(reduced()){ el.remove(); return; }
+    el.classList.remove('dragging'); el.classList.add('snap');
+    el.style.transform = `translateX(${dir * 110}%)`; el.style.opacity = '0';
+    setTimeout(()=>{ const h = el.offsetHeight; const a = el.animate ? el.animate([{ height:h + 'px', marginTop:'2px' }, { height:'0px', marginTop:'-8px', paddingTop:0, paddingBottom:0 }], { duration:240, easing:'ease' }) : null; if(a) a.onfinish = ()=> el.remove(); else el.remove(); }, 200);
+  };
+  el.addEventListener('click', e=>{
+    if(e.target.closest('.hero-x')){ e.stopPropagation(); hide(1); return; }
+    openOverlay(renderSafarScreen);
+  });
+  let st = null;
+  el.addEventListener('touchstart', e=>{ const t = e.touches[0]; st = { x:t.clientX, y:t.clientY, t:performance.now(), live:false, dx:0 }; }, { passive:true });
+  el.addEventListener('touchmove', e=>{
+    if(!st) return; const t = e.touches[0], dx = t.clientX - st.x, dy = t.clientY - st.y;
+    if(!st.live){ if(Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)){ st = null; return; } if(Math.abs(dx) > 10){ st.live = true; el.classList.add('dragging'); } else return; }
+    st.dx = dx; el.style.transform = `translateX(${dx}px)`; el.style.opacity = String(Math.max(0.25, 1 - Math.abs(dx) / 280));
+  }, { passive:true });
+  const end = ()=>{
+    if(!st || !st.live){ st = null; return; }
+    const s0 = st; st = null; const v = Math.abs(s0.dx) / Math.max(1, performance.now() - s0.t);
+    if(Math.abs(s0.dx) > 90 || (v > 0.55 && Math.abs(s0.dx) > 40)) hide(s0.dx < 0 ? -1 : 1);
+    else { el.classList.remove('dragging'); el.classList.add('snap'); el.style.transform = ''; el.style.opacity = ''; setTimeout(()=> el.classList.remove('snap'), 220); }
+  };
+  el.addEventListener('touchend', end); el.addEventListener('touchcancel', end);
 }
 function renderSafarScreen(){
   xState();
