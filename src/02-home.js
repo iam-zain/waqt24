@@ -47,6 +47,10 @@ function renderMissedBar(viewDate, isToday, sched, now){
   if(!miss.length) return;
   const bar = document.createElement('div'); bar.id = 'missedBar'; bar.className = 'missed-bar';
   const open = miss.length === 1 || !!window.__missedOpen;   /* several missed: one collapsed line until opened */
+  /* one missed prayer: a single slim line, the same size as the strip above it */
+  if(miss.length === 1){ bar.classList.add('mb-slim'); const p = miss[0];
+    bar.innerHTML = `<span class="mb-t">⏰ <b>${p.name}</b> ${L({rur:'ka waqt nikla', en:'time has passed'})}</span><button type="button" class="mb-ok" data-k="${p.key}">✓ ${L({rur:'Padh li', en:'Prayed'})}</button><button type="button" class="mb-qz" data-k="${p.key}">＋ ${L({rur:'Qaza', en:'Qaza'})}</button><button type="button" class="mb-x" aria-label="Aaj ke liye chhupayein">✕</button>`;
+  } else
   bar.innerHTML = `<div class="mb-head"><b>⏰ ${miss.length === 1 ? miss[0].name + ' ka waqt nikal gaya' : miss.length + ' namazon ka waqt nikal gaya'}</b><span>${miss.length > 1 ? `<button type="button" class="mb-tog" aria-expanded="${open}">${open ? '▴' : '▾ ' + L({rur:'Dekhein', en:'View'})}</button>` : ''}<button type="button" class="mb-x" aria-label="Aaj ke liye chhupayein">✕</button></span></div>`
     + (open ? miss : []).map(p=>`<div class="mb-row"><span>${PRAYER_META[p.key] ? PRAYER_META[p.key].icon : ''} ${p.name}</span><span class="mb-btns"><button type="button" class="mb-ok" data-k="${p.key}">✓ Padh li</button><button type="button" class="mb-qz" data-k="${p.key}">＋ Qaza mein</button></span></div>`).join('');
   bar.onclick = e=>{

@@ -19,6 +19,8 @@
   function fold(on){
     if(folded === on) return;
     folded = on;
+    tb.classList.remove('tb-anim'); void tb.offsetWidth; tb.classList.add('tb-anim');
+    clearTimeout(fold._t); fold._t = setTimeout(()=> tb.classList.remove('tb-anim'), 560);
     tb.classList.toggle('tb-col', on);
     document.body.classList.toggle('tb-col', on);
     if(!on) requestAnimationFrame(()=>{ try{ moveTabIndicator(); }catch(e){} });
@@ -29,12 +31,16 @@
     idleT = setTimeout(()=>{ if(touching) return armIdle(); fold(false); }, IDLE);
   }
   const lastTop = new WeakMap();
+  /* only the person's own scrolling folds the bar (not the app scrolling the list to the live prayer) */
+  let userAt = 0; const mark = ()=>{ userAt = Date.now(); };
+  ['wheel','touchmove','keydown'].forEach(ev=> document.addEventListener(ev, mark, { passive:true, capture:true }));
   document.addEventListener('scroll', e=>{
     const el = e.target;
     if(!el || el.nodeType !== 1 || overlayOn()) return;
     if(!(el.id === 'timesList' || (el.classList.contains('screen') && el.classList.contains('active')))) return;
     const y = el.scrollTop, prev = lastTop.has(el) ? lastTop.get(el) : y, dy = y - prev;
     lastTop.set(el, y);
+    if(Date.now() - userAt > 700 && !touching) return;
     if(y < 24) fold(false);
     else if(dy > 6) fold(true);
     else if(dy < -12) fold(false);
@@ -55,7 +61,9 @@
   const dock = document.createElement('div');
   dock.id = 'tabDock'; dock.setAttribute('role', 'navigation'); dock.setAttribute('aria-label', L({rur:'Tabs', en:'Tabs'}));
   app.appendChild(dock);
-  let dockOpen = false, dockT = 0;
+  let dockOpen = false, dockT = 0, dockHold = false;
+  const DOCK_IDLE = 5000;
+  function dockArm(){ clearTimeout(dockT); if(dockOpen && !dockHold) dockT = setTimeout(()=>{ if(!dockHold) dockSet(false); }, DOCK_IDLE); }
   const tabs = ()=> [...document.querySelectorAll('#tabbar .tab-btn')];
   function dockDraw(){
     const act = document.querySelector('#tabbar .tab-btn.active') || tabs()[0];
@@ -65,9 +73,10 @@
   function dockSet(open){
     dockOpen = open;
     clearTimeout(dockT);
-    if(open){ dockDraw(); dockT = setTimeout(()=> dockSet(false), IDLE); }
+    if(open){ dockDraw(); void dock.offsetWidth; dockArm(); }
     dock.classList.toggle('open', open);
     const m = dock.querySelector('.dk-main'); if(m) m.setAttribute('aria-expanded', open);
+    dock.querySelectorAll('.dk-it').forEach(x=> x.tabIndex = open ? 0 : -1);
   }
   /* screens with their own controls at the bottom keep the corner free */
   function dockAllowed(){
@@ -78,12 +87,51 @@
     if(b && b.querySelector('.quiz-q, .tasbeeh-tap, .myth-quiz, #quranWrap, #tfWrap, .kh-game')) return false;
     return true;
   }
+  let prevOv = false;
   function dockSync(){
-    const on = dockAllowed();
-    if(on && !dock.classList.contains('show')){ dockOpen = false; dock.classList.remove('open'); dockDraw(); }
-    dock.classList.toggle('show', on);
+    const on = dockAllowed(), was = dock.classList.contains('show'), ovNow = overlayOn();
+    if(on && !was){
+      dockOpen = false; dock.classList.remove('open'); dockDraw();
+      dock.classList.add('show');
+      if(!prevOv) morph('in');            /* coming from a tab: the bar folds into the faded circle */
+    } else if(!on && was){
+      const m = dock.querySelector('.dk-main'), from = m && m.getBoundingClientRect();
+      if(dockOpen) dockSet(false);
+      dock.classList.remove('show');
+      if(!ovNow && from) morph('out', from);   /* back to the tab: the circle opens into the bar */
+    }
     document.body.classList.toggle('dk-on', on);
-    if(!on && dockOpen) dockSet(false);
+    prevOv = ovNow;
+  }
+  /* ---------- 2b. morph between the bar and the dock (a stand-in copy of the bar does the moving) ---------- */
+  let ghost = null, ghostAnim = null;
+  function barRect(){
+    const a = app.getBoundingClientRect(), bottom = parseFloat(getComputedStyle(tb).bottom) || 12;
+    return { left:a.left + 14, top:a.bottom - bottom - 62, width:a.width - 28, height:62 };
+  }
+  function morph(dir, fromDock){
+    if(RM()) return;
+    if(ghost){ try{ ghostAnim && ghostAnim.cancel(); }catch(e){} ghost.remove(); ghost = null; }
+    tb.style.visibility = '';
+    const m = dock.querySelector('.dk-main'); if(!m) return;
+    const bar = dir === 'in' ? tb.getBoundingClientRect() : barRect();
+    const d = dir === 'in' ? m.getBoundingClientRect() : fromDock;
+    if(!bar.width || !d || !d.width) return;
+    const g = tb.cloneNode(true); g.classList.add('tb-ghost'); g.classList.remove('tb-anim');
+    g.classList.toggle('tb-col', dir === 'out');
+    g.setAttribute('aria-hidden', 'true');
+    Object.assign(g.style, { left:'0px', top:'0px', bottom:'auto', right:'auto', width:bar.width + 'px', height:bar.height + 'px' });
+    document.body.appendChild(g); ghost = g;
+    const A = { transform:`translate(${bar.left}px, ${bar.top}px)`, width:bar.width + 'px', height:bar.height + 'px', borderRadius:bar.height / 2 + 'px', opacity:1 };
+    const B = { transform:`translate(${d.left}px, ${d.top}px)`, width:d.width + 'px', height:d.height + 'px', borderRadius:d.height / 2 + 'px', opacity:.55 };
+    if(dir === 'in'){ dock.classList.add('dk-wait'); requestAnimationFrame(()=> g.classList.add('tb-col')); }
+    else { tb.style.visibility = 'hidden'; requestAnimationFrame(()=> requestAnimationFrame(()=> g.classList.remove('tb-col'))); }
+    ghostAnim = g.animate(dir === 'in' ? [A, B] : [B, A], { duration: dir === 'in' ? 460 : 520, easing:'cubic-bezier(.32,.72,0,1)', fill:'forwards' });
+    ghostAnim.onfinish = ()=>{
+      if(ghost !== g) return;
+      dock.classList.remove('dk-wait'); tb.style.visibility = '';
+      g.animate([{ opacity: dir === 'in' ? .55 : 1 }, { opacity:0 }], { duration:140, fill:'forwards' }).onfinish = ()=>{ g.remove(); if(ghost === g) ghost = null; };
+    };
   }
   dock.addEventListener('click', e=>{
     e.stopPropagation();
@@ -98,8 +146,14 @@
     }
     if(e.target.closest('.dk-main')) dockSet(!dockOpen);
   });
-  dock.addEventListener('pointerdown', ()=>{ if(dockOpen){ clearTimeout(dockT); dockT = setTimeout(()=> dockSet(false), IDLE); } });
+  /* stays open while a finger or the cursor is on it; then 5 s, or until a tap outside or a scroll, whichever comes first */
+  dock.addEventListener('pointerenter', ()=>{ dockHold = true; clearTimeout(dockT); });
+  dock.addEventListener('pointerleave', e=>{ if(e.pointerType === 'mouse'){ dockHold = false; dockArm(); } });
+  dock.addEventListener('pointerdown', ()=>{ dockHold = true; clearTimeout(dockT); });
+  ['pointerup','pointercancel'].forEach(ev=> dock.addEventListener(ev, e=>{ if(e.pointerType !== 'mouse'){ dockHold = false; dockArm(); } }));
   document.addEventListener('pointerdown', e=>{ if(dockOpen && !dock.contains(e.target)) dockSet(false); }, true);
+  document.addEventListener('scroll', e=>{ if(dockOpen && !dock.contains(e.target)) dockSet(false); }, { capture:true, passive:true });
+  document.addEventListener('touchmove', e=>{ if(dockOpen && !dock.contains(e.target)) dockSet(false); }, { capture:true, passive:true });
   const ov = document.getElementById('detailOverlay'), body = document.getElementById('detailBody');
   let syncQ = 0;
   const queue = ()=>{ if(syncQ) return; syncQ = requestAnimationFrame(()=>{ syncQ = 0; dockSync(); }); };

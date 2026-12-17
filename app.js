@@ -799,6 +799,10 @@ function renderMissedBar(viewDate, isToday, sched, now){
   if(!miss.length) return;
   const bar = document.createElement('div'); bar.id = 'missedBar'; bar.className = 'missed-bar';
   const open = miss.length === 1 || !!window.__missedOpen;   /* several missed: one collapsed line until opened */
+  /* one missed prayer: a single slim line, the same size as the strip above it */
+  if(miss.length === 1){ bar.classList.add('mb-slim'); const p = miss[0];
+    bar.innerHTML = `<span class="mb-t">⏰ <b>${p.name}</b> ${L({rur:'ka waqt nikla', en:'time has passed'})}</span><button type="button" class="mb-ok" data-k="${p.key}">✓ ${L({rur:'Padh li', en:'Prayed'})}</button><button type="button" class="mb-qz" data-k="${p.key}">＋ ${L({rur:'Qaza', en:'Qaza'})}</button><button type="button" class="mb-x" aria-label="Aaj ke liye chhupayein">✕</button>`;
+  } else
   bar.innerHTML = `<div class="mb-head"><b>⏰ ${miss.length === 1 ? miss[0].name + ' ka waqt nikal gaya' : miss.length + ' namazon ka waqt nikal gaya'}</b><span>${miss.length > 1 ? `<button type="button" class="mb-tog" aria-expanded="${open}">${open ? '▴' : '▾ ' + L({rur:'Dekhein', en:'View'})}</button>` : ''}<button type="button" class="mb-x" aria-label="Aaj ke liye chhupayein">✕</button></span></div>`
     + (open ? miss : []).map(p=>`<div class="mb-row"><span>${PRAYER_META[p.key] ? PRAYER_META[p.key].icon : ''} ${p.name}</span><span class="mb-btns"><button type="button" class="mb-ok" data-k="${p.key}">✓ Padh li</button><button type="button" class="mb-qz" data-k="${p.key}">＋ Qaza mein</button></span></div>`).join('');
   bar.onclick = e=>{
@@ -5009,7 +5013,7 @@ function renderSettingsMenu(){
     ['nafil',uiIcon('nafil'),'Nafil Namaz Mark Karein', nafilOn() ? 'On' : 'Off'],
     ['calc',uiIcon('calc'),'Namaz ka Hisaab', (calcMethod().name.split(' (')[0]) + ' · ' + (state.asrMethod==='shafi' ? "Asr: Shafi'i" : 'Asr: Hanafi') + (hijriOffset() ? ` · Hijri ${hijriOffset()>0?'+':''}${hijriOffset()}` : '')],
     ['iqamah',uiIcon('iqamah'),'Jamaat ka Waqt (Iqamah)', iqamahState().on ? 'On' : 'Off'],
-    ['safar',uiIcon('location'),L({rur:'Safar (Musafir) Mode', en:'Travel (Musafir) Mode'}), safarOn() ? 'On' : 'Off'],
+    ['safar',uiIcon('location'),L({rur:'Safar (Musafir) Mode', en:'Travel (Musafir) Mode'}), (safarAuto() ? 'Auto · ' : '') + (safarOn() ? 'On' : 'Off')],
     ['silent',uiIcon('notif'),L({rur:'Namaz mein Phone Silent', en:'Silence Phone for Prayer'}), (xState().silent.on ? 'On' : 'Off') + ' · Android app'],
     ['extras',uiIcon('about'),L({rur:'Extra Features', en:'Extra Features'}), (()=>{ const e = xState().extras, n = [e.afterSalah, e.hadithQuiz, e.quizBreakdown, state.notif.hadees].filter(Boolean).length; return n ? n + ' on' : L({rur:'Sab band', en:'All off'}); })()],
     ['howto',uiIcon('howto'),'Istemal ka Tareeqa', ''],
@@ -15673,7 +15677,8 @@ function xState(){
   if(!state.preAzan || typeof state.preAzan !== 'object') state.preAzan = {};
   if(!state.juma || typeof state.juma !== 'object') state.juma = { card:true, remind:false, done:{} };
   if(!state.juma.done) state.juma.done = {};
-  if(!state.safar || typeof state.safar !== 'object') state.safar = { on:false };
+  if(!state.safar || typeof state.safar !== 'object') state.safar = { on:false, mode:'manual', from:'', to:'' };
+  if(!state.safar.mode) state.safar.mode = 'manual';
   if(!state.hifz || typeof state.hifz !== 'object') state.hifz = {};
   if(!state.extras || typeof state.extras !== 'object') state.extras = { afterSalah:false, hadithQuiz:false, quizBreakdown:false };
   if(!state.afterSalah || typeof state.afterSalah !== 'object') state.afterSalah = {};
@@ -15799,9 +15804,18 @@ function renderJumaBar(viewDate, isToday){
 /* ------------------------------------------------------------
    12. Safar (musafir) mode
    ------------------------------------------------------------ */
-function safarOn(){ return !!(state.safar && state.safar.on); }
+/* Two ways: Manual (the person switches it on and off) or Automatic (on from one date to another, both days included) */
+const ymd = d=> d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+function safarAuto(){ return !!(state.safar && state.safar.mode === 'auto'); }
+function safarOn(){
+  const s = state.safar; if(!s) return false;
+  if(s.mode === 'auto'){ const t = ymd(new Date()); return !!(s.from && s.to && s.from <= s.to && t >= s.from && t <= s.to); }
+  return !!s.on;
+}
+function safarDateLbl(k){ if(!k) return '--'; const [y, m, d] = k.split('-').map(Number); return d + ' ' + MON[m - 1].slice(0, 3) + (y !== new Date().getFullYear() ? ' ' + y : ''); }
 function safarToggle(force){
   xState();
+  state.safar.mode = 'manual';
   state.safar.on = force === undefined ? !state.safar.on : !!force;
   state.safar.since = state.safar.on ? Date.now() : 0;
   saveState();
@@ -15832,29 +15846,49 @@ function renderSafarBar(isToday){
   const old = document.getElementById('safarBar'); if(old) old.remove();
   if(!safarOn() || !isToday) return;
   const bar = document.createElement('div'); bar.id = 'safarBar'; bar.className = 'x-bar safar-bar';
-  bar.innerHTML = `<div class="xb-head"><b>🧳 ${L({rur:'Safar mode', en:'Travel mode'})}</b><span class="xb-mini"><button type="button" class="xb-loc">📍 ${L({rur:'Jagah', en:'Location'})}</button><button type="button" class="xb-off">${L({rur:'Band', en:'Off'})}</button></span></div>
-    <div class="xb-sub">${L({rur:'Zuhr, Asr, Isha: 2 rakaat farz (qasr). Fajr 2, Maghrib 3, Witr 3 poori.', en:'Zuhr, Asr, Isha: 2 rak\u2019ahs fard (qasr). Fajr 2, Maghrib 3, Witr 3 in full.'})} <a href="#" class="xb-more">${L({rur:'Tafseel', en:'Details'})}</a></div>`;
+  const auto = safarAuto(), s = state.safar;
+  bar.innerHTML = `<div class="xb-head"><b>🧳 ${L({rur:'Safar mode', en:'Travel mode'})}</b><span class="xb-mini"><button type="button" class="xb-loc">📍 ${L({rur:'Jagah', en:'Location'})}</button>${auto ? `<button type="button" class="xb-edit">${L({rur:'Badlein', en:'Edit'})}</button>` : `<button type="button" class="xb-off">${L({rur:'Band', en:'Off'})}</button>`}</span></div>
+    <div class="xb-sub">${auto ? `<b class="xb-dates">📅 ${safarDateLbl(s.from)} – ${safarDateLbl(s.to)}</b> · ` : ''}${L({rur:'Zuhr, Asr, Isha: 2 rakaat farz (qasr). Fajr 2, Maghrib 3, Witr 3 poori.', en:'Zuhr, Asr, Isha: 2 rak\u2019ahs fard (qasr). Fajr 2, Maghrib 3, Witr 3 in full.'})} <a href="#" class="xb-more">${L({rur:'Tafseel', en:'Details'})}</a></div>`;
   bar.onclick = e=>{
     if(e.target.closest('.xb-off')){ safarToggle(false); return; }
+    if(e.target.closest('.xb-edit')){ openOverlay(renderSafarScreen); return; }
     if(e.target.closest('.xb-loc')){ safarLocate(true); return; }
     if(e.target.closest('.xb-more')){ e.preventDefault(); const g = IBADAT_GUIDES.find(x=>x.id === 'qasr'); if(g) openOverlay(()=> openIbadatDetail(g)); }
   };
   document.getElementById('timesList').prepend(bar);
   ['zuhr','asr','isha'].forEach(k=>{
     const row = document.querySelector(`#timesList .time-row[data-key="${k}"] .name`);
-    if(row && !row.querySelector('.qasr-chip')) row.insertAdjacentHTML('beforeend', `<span class="qasr-chip" title="${L({rur:'Qasr: 2 rakaat', en:'Qasr: 2 rak\u2019ahs'})}">${L({rur:'Qasr 2', en:'Qasr 2'})}</span>`);
+    if(row && !row.querySelector('.qasr-chip')) row.insertAdjacentHTML('beforeend', `<span class="qasr-chip" title="${L({rur:'Musafir: is waqt ki 4 rakaat farz ki jagah 2 (qasr)', en:'Traveller: 2 rak\u2019ahs fard instead of 4 (qasr)'})}"><s>4</s> 2 ${L({rur:'farz', en:'fard'})}</span>`);
   });
 }
 function renderSafarScreen(){
   xState();
+  const s = state.safar, auto = safarAuto(), on = safarOn(), today = ymd(new Date());
   document.getElementById('detailTitle').textContent = L({rur:'Safar (Musafir) Mode', en:'Travel (Musafir) Mode'});
-  const on = safarOn();
+  let autoNote = '';
+  if(auto){
+    if(!s.from || !s.to) autoNote = L({rur:'Safar shuru aur khatam hone ki tareekh chunein.', en:'Choose the start and end dates of the trip.'});
+    else if(s.from > s.to) autoNote = '⚠️ ' + L({rur:'"Tak" wali tareekh "Se" ke baad honi chahiye.', en:'The "To" date must be after the "From" date.'});
+    else if(today < s.from) autoNote = '⏳ ' + L({rur:`${safarDateLbl(s.from)} ko khud on hoga aur ${safarDateLbl(s.to)} ke baad khud band.`, en:`Turns on by itself on ${safarDateLbl(s.from)} and off after ${safarDateLbl(s.to)}.`});
+    else if(today > s.to) autoNote = '✅ ' + L({rur:'Yeh safar khatam ho chuka. Naye safar ki tareekh chunein.', en:'This trip has ended. Choose dates for a new one.'});
+    else autoNote = '🧳 ' + L({rur:`Abhi on hai, ${safarDateLbl(s.to)} ke baad khud band ho jayega.`, en:`On now; turns off by itself after ${safarDateLbl(s.to)}.`});
+  }
   document.getElementById('detailBody').innerHTML = `
-    <button type="button" class="x-big-toggle ${on ? 'on' : ''}" id="xSafarBig"><span class="x-bt-ic">🧳</span><span><b>${on ? L({rur:'Safar mode ON hai', en:'Travel mode is ON'}) : L({rur:'Safar mode shuru karein', en:'Start travel mode'})}</b><small>${on ? L({rur:'Band karne ke liye tap karein', en:'Tap to turn off'}) : L({rur:'Ek tap: qasr ki yaad aur GPS se waqt', en:'One tap: qasr reminder and GPS times'})}</small></span></button>
+    <div class="cal-toggle" style="padding:0 0 12px;">
+      <button id="xSafarMan" class="${auto ? '' : 'active'}">✋ ${L({rur:'Manual', en:'Manual'})}</button>
+      <button id="xSafarAuto" class="${auto ? 'active' : ''}">📅 ${L({rur:'Automatic', en:'Automatic'})}</button>
+    </div>
+    ${auto ? `<div class="ramzan-card" style="margin:0 0 14px;">
+      <div class="cal-detail-row-title" style="font-size:12.5px; color:var(--sub); margin-bottom:10px;">${L({rur:'Safar ki tareekhein (dono din shamil)', en:'Trip dates (both days included)'})}</div>
+      <div class="x-sil-sel x-dates"><label>${L({rur:'Se', en:'From'})}<input type="date" id="xSafarFrom" value="${s.from || ''}"></label><label>${L({rur:'Tak', en:'To'})}<input type="date" id="xSafarTo" value="${s.to || ''}" min="${s.from || ''}"></label></div>
+      <div class="x-tip" id="xSafarNote">${autoNote}</div>
+      ${s.from || s.to ? `<button type="button" class="res-btn" id="xSafarClear" style="margin-top:10px;">🗑️ ${L({rur:'Tareekhein hatayein', en:'Clear dates'})}</button>` : ''}
+    </div>`
+    : `<button type="button" class="x-big-toggle ${on ? 'on' : ''}" id="xSafarBig"><span class="x-bt-ic">🧳</span><span><b>${on ? L({rur:'Safar mode ON hai', en:'Travel mode is ON'}) : L({rur:'Safar mode shuru karein', en:'Start travel mode'})}</b><small>${on ? L({rur:'Band karne ke liye tap karein', en:'Tap to turn off'}) : L({rur:'Ek tap: qasr ki yaad aur GPS se waqt', en:'One tap: qasr reminder and GPS times'})}</small></span></button>`}
     <div class="ramzan-card" style="margin:14px 0;">
       <div class="stats-row"><span>📍 ${L({rur:'Maujooda jagah', en:'Current location'})}</span><b>${state.location.name}</b></div>
       <button type="button" class="res-btn" id="xSafarLoc" style="margin-top:8px;">📡 ${L({rur:'GPS se abhi jagah lein', en:'Get location from GPS now'})}</button>
-      <div style="font-size:11px; color:var(--sub); margin-top:6px;">${L({rur:'Safar mode mein app khulte hi (20 minute mein ek baar) GPS se jagah dekhi jati hai, aur 5 km se zyada badli ho to waqt khud badal jate hain.', en:'In travel mode the app checks GPS when it opens (once every 20 minutes) and updates the times if you moved more than 5 km.'})}</div>
+      <div style="font-size:11px; color:var(--sub); margin-top:6px;">${L({rur:'Safar mode on ho to app khulte hi (20 minute mein ek baar) GPS se jagah dekhi jati hai, aur 5 km se zyada badli ho to waqt khud badal jate hain.', en:'While travel mode is on, the app checks GPS when it opens (once every 20 minutes) and updates the times if you moved more than 5 km.'})}</div>
     </div>
     <div class="ramzan-card" style="margin:0 0 14px;">
       <div class="cal-detail-row-title" style="font-size:12.5px; color:var(--sub); margin-bottom:8px;">${L({rur:'Musafir ki namaz (Hanafi)', en:'The traveller\u2019s prayer (Hanafi)'})}</div>
@@ -15863,9 +15897,17 @@ function renderSafarScreen(){
       <div style="font-size:11.5px; color:var(--sub); margin-top:8px; line-height:1.5;">${L({rur:'Hanafi mein takreeban 77-78 km ya zyada ke safar ki niyyat par, apni basti se nikalte hi qasr shuru hota hai; jahan 15 din ya zyada rukne ki niyyat ho wahan muqeem ho jate hain. Doosre madhab mein tafseel alag hai, apne ulema se mashwara karein.', en:'In Hanafi fiqh qasr starts once you leave your town with the intention of travelling about 77-78 km or more; intending to stay 15 days or more in a place makes you a resident there. Other schools differ in detail; consult your ulema.'})}</div>
       <button type="button" class="res-btn" id="xSafarGuide" style="margin-top:10px;">🕌 ${L({rur:'Poora Safar ki Namaz guide', en:'Full guide: prayer while travelling'})}</button>
     </div>`;
-  document.getElementById('xSafarBig').onclick = ()=>{ safarToggle(); renderSafarScreen(); };
-  document.getElementById('xSafarLoc').onclick = ()=>{ if(!safarOn()) safarToggle(true); else safarLocate(true); setTimeout(()=>{ if(document.getElementById('xSafarBig')) renderSafarScreen(); }, 1500); };
-  document.getElementById('xSafarGuide').onclick = ()=>{ const g = IBADAT_GUIDES.find(x=>x.id === 'qasr'); if(g) openIbadatDetail(g); };
+  const b = document.getElementById('detailBody');
+  const after = (wasOn)=>{ saveState(); const now = safarOn(); if(now && !wasOn){ showToast(L({rur:'Safar mode on: Zuhr, Asr, Isha 2 rakaat (qasr)', en:'Travel mode on: Zuhr, Asr, Isha are 2 rak\u2019ahs (qasr)'}), '🧳'); safarLocate(true); } renderHome(); renderSafarScreen(); };
+  b.querySelector('#xSafarMan').onclick = ()=>{ if(!safarAuto()) return; const w = safarOn(); s.mode = 'manual'; s.on = false; after(w); };
+  b.querySelector('#xSafarAuto').onclick = ()=>{ if(safarAuto()) return; const w = safarOn(); s.mode = 'auto'; if(!s.from) s.from = today; after(w); };
+  const big = b.querySelector('#xSafarBig'); if(big) big.onclick = ()=>{ safarToggle(); renderSafarScreen(); };
+  const fr = b.querySelector('#xSafarFrom'), to = b.querySelector('#xSafarTo');
+  if(fr) fr.onchange = ()=>{ const w = safarOn(); s.from = fr.value; if(s.to && s.from && s.to < s.from) s.to = s.from; after(w); };
+  if(to) to.onchange = ()=>{ const w = safarOn(); s.to = to.value; after(w); };
+  const cl = b.querySelector('#xSafarClear'); if(cl) cl.onclick = ()=>{ const w = safarOn(); s.from = ''; s.to = ''; after(w); };
+  b.querySelector('#xSafarLoc').onclick = ()=>{ if(!safarOn() && !safarAuto()) safarToggle(true); else safarLocate(true); setTimeout(()=>{ if(document.getElementById('xSafarMan')) renderSafarScreen(); }, 1500); };
+  b.querySelector('#xSafarGuide').onclick = ()=>{ const g = IBADAT_GUIDES.find(x=>x.id === 'qasr'); if(g) openIbadatDetail(g); };
 }
 
 /* ------------------------------------------------------------
@@ -16712,6 +16754,8 @@ function appBuildId(){ const s = document.querySelector('script[src*="app.js"]')
   function fold(on){
     if(folded === on) return;
     folded = on;
+    tb.classList.remove('tb-anim'); void tb.offsetWidth; tb.classList.add('tb-anim');
+    clearTimeout(fold._t); fold._t = setTimeout(()=> tb.classList.remove('tb-anim'), 560);
     tb.classList.toggle('tb-col', on);
     document.body.classList.toggle('tb-col', on);
     if(!on) requestAnimationFrame(()=>{ try{ moveTabIndicator(); }catch(e){} });
@@ -16722,12 +16766,16 @@ function appBuildId(){ const s = document.querySelector('script[src*="app.js"]')
     idleT = setTimeout(()=>{ if(touching) return armIdle(); fold(false); }, IDLE);
   }
   const lastTop = new WeakMap();
+  /* only the person's own scrolling folds the bar (not the app scrolling the list to the live prayer) */
+  let userAt = 0; const mark = ()=>{ userAt = Date.now(); };
+  ['wheel','touchmove','keydown'].forEach(ev=> document.addEventListener(ev, mark, { passive:true, capture:true }));
   document.addEventListener('scroll', e=>{
     const el = e.target;
     if(!el || el.nodeType !== 1 || overlayOn()) return;
     if(!(el.id === 'timesList' || (el.classList.contains('screen') && el.classList.contains('active')))) return;
     const y = el.scrollTop, prev = lastTop.has(el) ? lastTop.get(el) : y, dy = y - prev;
     lastTop.set(el, y);
+    if(Date.now() - userAt > 700 && !touching) return;
     if(y < 24) fold(false);
     else if(dy > 6) fold(true);
     else if(dy < -12) fold(false);
@@ -16748,7 +16796,9 @@ function appBuildId(){ const s = document.querySelector('script[src*="app.js"]')
   const dock = document.createElement('div');
   dock.id = 'tabDock'; dock.setAttribute('role', 'navigation'); dock.setAttribute('aria-label', L({rur:'Tabs', en:'Tabs'}));
   app.appendChild(dock);
-  let dockOpen = false, dockT = 0;
+  let dockOpen = false, dockT = 0, dockHold = false;
+  const DOCK_IDLE = 5000;
+  function dockArm(){ clearTimeout(dockT); if(dockOpen && !dockHold) dockT = setTimeout(()=>{ if(!dockHold) dockSet(false); }, DOCK_IDLE); }
   const tabs = ()=> [...document.querySelectorAll('#tabbar .tab-btn')];
   function dockDraw(){
     const act = document.querySelector('#tabbar .tab-btn.active') || tabs()[0];
@@ -16758,9 +16808,10 @@ function appBuildId(){ const s = document.querySelector('script[src*="app.js"]')
   function dockSet(open){
     dockOpen = open;
     clearTimeout(dockT);
-    if(open){ dockDraw(); dockT = setTimeout(()=> dockSet(false), IDLE); }
+    if(open){ dockDraw(); void dock.offsetWidth; dockArm(); }
     dock.classList.toggle('open', open);
     const m = dock.querySelector('.dk-main'); if(m) m.setAttribute('aria-expanded', open);
+    dock.querySelectorAll('.dk-it').forEach(x=> x.tabIndex = open ? 0 : -1);
   }
   /* screens with their own controls at the bottom keep the corner free */
   function dockAllowed(){
@@ -16771,12 +16822,51 @@ function appBuildId(){ const s = document.querySelector('script[src*="app.js"]')
     if(b && b.querySelector('.quiz-q, .tasbeeh-tap, .myth-quiz, #quranWrap, #tfWrap, .kh-game')) return false;
     return true;
   }
+  let prevOv = false;
   function dockSync(){
-    const on = dockAllowed();
-    if(on && !dock.classList.contains('show')){ dockOpen = false; dock.classList.remove('open'); dockDraw(); }
-    dock.classList.toggle('show', on);
+    const on = dockAllowed(), was = dock.classList.contains('show'), ovNow = overlayOn();
+    if(on && !was){
+      dockOpen = false; dock.classList.remove('open'); dockDraw();
+      dock.classList.add('show');
+      if(!prevOv) morph('in');            /* coming from a tab: the bar folds into the faded circle */
+    } else if(!on && was){
+      const m = dock.querySelector('.dk-main'), from = m && m.getBoundingClientRect();
+      if(dockOpen) dockSet(false);
+      dock.classList.remove('show');
+      if(!ovNow && from) morph('out', from);   /* back to the tab: the circle opens into the bar */
+    }
     document.body.classList.toggle('dk-on', on);
-    if(!on && dockOpen) dockSet(false);
+    prevOv = ovNow;
+  }
+  /* ---------- 2b. morph between the bar and the dock (a stand-in copy of the bar does the moving) ---------- */
+  let ghost = null, ghostAnim = null;
+  function barRect(){
+    const a = app.getBoundingClientRect(), bottom = parseFloat(getComputedStyle(tb).bottom) || 12;
+    return { left:a.left + 14, top:a.bottom - bottom - 62, width:a.width - 28, height:62 };
+  }
+  function morph(dir, fromDock){
+    if(RM()) return;
+    if(ghost){ try{ ghostAnim && ghostAnim.cancel(); }catch(e){} ghost.remove(); ghost = null; }
+    tb.style.visibility = '';
+    const m = dock.querySelector('.dk-main'); if(!m) return;
+    const bar = dir === 'in' ? tb.getBoundingClientRect() : barRect();
+    const d = dir === 'in' ? m.getBoundingClientRect() : fromDock;
+    if(!bar.width || !d || !d.width) return;
+    const g = tb.cloneNode(true); g.classList.add('tb-ghost'); g.classList.remove('tb-anim');
+    g.classList.toggle('tb-col', dir === 'out');
+    g.setAttribute('aria-hidden', 'true');
+    Object.assign(g.style, { left:'0px', top:'0px', bottom:'auto', right:'auto', width:bar.width + 'px', height:bar.height + 'px' });
+    document.body.appendChild(g); ghost = g;
+    const A = { transform:`translate(${bar.left}px, ${bar.top}px)`, width:bar.width + 'px', height:bar.height + 'px', borderRadius:bar.height / 2 + 'px', opacity:1 };
+    const B = { transform:`translate(${d.left}px, ${d.top}px)`, width:d.width + 'px', height:d.height + 'px', borderRadius:d.height / 2 + 'px', opacity:.55 };
+    if(dir === 'in'){ dock.classList.add('dk-wait'); requestAnimationFrame(()=> g.classList.add('tb-col')); }
+    else { tb.style.visibility = 'hidden'; requestAnimationFrame(()=> requestAnimationFrame(()=> g.classList.remove('tb-col'))); }
+    ghostAnim = g.animate(dir === 'in' ? [A, B] : [B, A], { duration: dir === 'in' ? 460 : 520, easing:'cubic-bezier(.32,.72,0,1)', fill:'forwards' });
+    ghostAnim.onfinish = ()=>{
+      if(ghost !== g) return;
+      dock.classList.remove('dk-wait'); tb.style.visibility = '';
+      g.animate([{ opacity: dir === 'in' ? .55 : 1 }, { opacity:0 }], { duration:140, fill:'forwards' }).onfinish = ()=>{ g.remove(); if(ghost === g) ghost = null; };
+    };
   }
   dock.addEventListener('click', e=>{
     e.stopPropagation();
@@ -16791,8 +16881,14 @@ function appBuildId(){ const s = document.querySelector('script[src*="app.js"]')
     }
     if(e.target.closest('.dk-main')) dockSet(!dockOpen);
   });
-  dock.addEventListener('pointerdown', ()=>{ if(dockOpen){ clearTimeout(dockT); dockT = setTimeout(()=> dockSet(false), IDLE); } });
+  /* stays open while a finger or the cursor is on it; then 5 s, or until a tap outside or a scroll, whichever comes first */
+  dock.addEventListener('pointerenter', ()=>{ dockHold = true; clearTimeout(dockT); });
+  dock.addEventListener('pointerleave', e=>{ if(e.pointerType === 'mouse'){ dockHold = false; dockArm(); } });
+  dock.addEventListener('pointerdown', ()=>{ dockHold = true; clearTimeout(dockT); });
+  ['pointerup','pointercancel'].forEach(ev=> dock.addEventListener(ev, e=>{ if(e.pointerType !== 'mouse'){ dockHold = false; dockArm(); } }));
   document.addEventListener('pointerdown', e=>{ if(dockOpen && !dock.contains(e.target)) dockSet(false); }, true);
+  document.addEventListener('scroll', e=>{ if(dockOpen && !dock.contains(e.target)) dockSet(false); }, { capture:true, passive:true });
+  document.addEventListener('touchmove', e=>{ if(dockOpen && !dock.contains(e.target)) dockSet(false); }, { capture:true, passive:true });
   const ov = document.getElementById('detailOverlay'), body = document.getElementById('detailBody');
   let syncQ = 0;
   const queue = ()=>{ if(syncQ) return; syncQ = requestAnimationFrame(()=>{ syncQ = 0; dockSync(); }); };

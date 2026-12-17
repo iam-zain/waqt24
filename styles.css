@@ -3393,7 +3393,11 @@ button:active:not(:disabled), .more-item:active, .aad-card:active, .hadees-item:
 .xb-acts{ display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
 .xb-acts button{ flex:1 1 auto; padding:9px 12px; border-radius:10px; border:1px solid var(--line); background:var(--card2); color:var(--text); font-size:12.5px; font-weight:700; cursor:pointer; }
 .xb-acts .xb-done{ background:var(--accent); border-color:var(--accent); color:var(--fardText, #fff); }
-.qasr-chip{ display:inline-block; margin-left:6px; padding:1px 6px; border-radius:6px; font-size:10px; font-weight:800; vertical-align:middle; background:color-mix(in srgb, var(--nafil, #3f8fe0) 22%, transparent); color:var(--text); }
+.qasr-chip{ display:inline-flex; align-items:center; gap:3px; margin-left:7px; padding:2px 7px; border-radius:8px; font-size:10.5px; font-weight:800; vertical-align:middle; white-space:nowrap; background:color-mix(in srgb, var(--nafil, #3f8fe0) 20%, var(--card)); border:1px solid color-mix(in srgb, var(--nafil, #3f8fe0) 55%, transparent); color:var(--text); }
+.qasr-chip::before{ content:'🧳'; font-size:10px; }
+.qasr-chip s{ opacity:.55; font-weight:700; text-decoration-thickness:1.5px; }
+.xb-dates{ font-size:11px; font-weight:700; color:var(--sub); margin-left:4px; }
+.x-dates input{ width:100%; padding:9px 10px; border-radius:10px; border:1px solid var(--line); background:var(--card2); color:var(--text); font:inherit; font-size:13.5px; box-sizing:border-box; }
 .x-big-toggle{ width:100%; display:flex; align-items:center; gap:14px; padding:16px; border-radius:16px; border:2px solid var(--line); background:var(--card); color:var(--text); text-align:left; cursor:pointer; font:inherit; }
 .x-big-toggle .x-bt-ic{ font-size:30px; }
 .x-big-toggle b{ display:block; font-size:15px; }
@@ -3501,3 +3505,76 @@ body.qp-on .to-top{ bottom:150px !important; }
   #tabbar.tb-float, #tabbar.tb-float .tab-btn, body.tb-floating .to-top{ transition:none !important; }
   #tabDock.open .dk-items{ animation:none; }
 }
+
+/* ---- Tab bar motion v2: staged, springy fold / unfold, and a dock that opens and closes smoothly ---- */
+:root{ --tb-ease:cubic-bezier(.32,.72,0,1); --tb-spring:cubic-bezier(.34,1.45,.55,1); }
+#tabbar.tb-float{ transition:width .52s var(--tb-ease), height .52s var(--tb-ease), padding .52s var(--tb-ease), border-radius .52s var(--tb-ease), box-shadow .4s ease, background-color .4s ease; }
+#tabbar.tb-float .tab-btn{ transition:flex-grow .52s var(--tb-ease), flex-basis .52s var(--tb-ease), opacity .3s ease, transform .42s var(--tb-spring), background-color .3s ease; transform-origin:50% 60%; }
+#tabbar.tb-float .tab-btn .lb{ transition:opacity .22s ease .12s, transform .3s var(--tb-ease) .1s; }
+/* unfolding: the pill widens first, then the other tabs arrive one after another */
+#tabbar.tb-float:not(.tb-col) .tab-btn:nth-of-type(1){ transition-delay:0s, 0s, .10s, .10s, 0s; }
+#tabbar.tb-float:not(.tb-col) .tab-btn:nth-of-type(2){ transition-delay:0s, 0s, .15s, .15s, 0s; }
+#tabbar.tb-float:not(.tb-col) .tab-btn:nth-of-type(3){ transition-delay:0s, 0s, .20s, .20s, 0s; }
+#tabbar.tb-float:not(.tb-col) .tab-btn:nth-of-type(4){ transition-delay:0s, 0s, .25s, .25s, 0s; }
+/* folding: labels go first, then the other tabs shrink away while the pill closes into a circle */
+#tabbar.tb-float.tb-col .tab-btn:not(.active){ transform:scale(.55); transition:flex-grow .5s var(--tb-ease) .06s, flex-basis .5s var(--tb-ease) .06s, opacity .18s ease, transform .3s var(--tb-ease), background-color .2s ease; }
+#tabbar.tb-float.tb-col .tab-btn .lb{ transform:translateY(4px); transition:opacity .12s ease, transform .2s ease; }
+#tabbar.tb-float.tb-col{ box-shadow:0 6px 18px rgba(0,0,0,.24) !important; }
+/* the current tab's icon gives a small pop as the bar changes shape */
+@keyframes tbPop{ 0%{ transform:scale(.82); } 55%{ transform:scale(1.12); } 100%{ transform:scale(1); } }
+#tabbar.tb-float.tb-anim .tab-btn.active .ic{ animation:tbPop .5s var(--tb-ease); }
+body.tb-floating .to-top{ transition:opacity .25s ease, transform .3s var(--tb-ease), bottom .52s var(--tb-ease); }
+
+/* dock: fade + grow from the circle, items one by one; closing animates too */
+#tabDock .dk-main{ transition:opacity .3s ease, transform .3s var(--tb-spring), box-shadow .3s ease, background-color .3s ease; }
+#tabDock .dk-items, #tabDock.open .dk-items{ display:flex; flex-direction:column; gap:2px; position:absolute; left:0; bottom:52px; width:190px; padding:6px;
+  border-radius:20px; border:1px solid var(--line); background:color-mix(in srgb, var(--card) 94%, transparent);
+  -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px); box-shadow:0 10px 30px rgba(0,0,0,.25); transform-origin:22px 100%; animation:none; }
+#tabDock .dk-items{ visibility:hidden; opacity:0; transform:scale(.6) translateY(10px); pointer-events:none;
+  transition:opacity .2s ease, transform .26s var(--tb-ease), visibility 0s linear .26s; }
+#tabDock.open .dk-items{ visibility:visible; opacity:1; transform:none; pointer-events:auto;
+  transition:opacity .22s ease, transform .42s var(--tb-spring), visibility 0s; }
+#tabDock .dk-it{ opacity:0; transform:translateY(6px); transition:opacity .15s ease, transform .2s ease, background-color .2s ease; }
+#tabDock.open .dk-it{ opacity:1; transform:none; transition:opacity .25s ease, transform .35s var(--tb-spring), background-color .2s ease; }
+#tabDock.open .dk-it:nth-child(1){ transition-delay:.04s; }
+#tabDock.open .dk-it:nth-child(2){ transition-delay:.08s; }
+#tabDock.open .dk-it:nth-child(3){ transition-delay:.12s; }
+#tabDock.open .dk-it:nth-child(4){ transition-delay:.16s; }
+#tabDock.show{ animation:dkShow .35s var(--tb-ease); }
+@keyframes dkShow{ from{ opacity:0; transform:translateY(8px) scale(.9); } to{ opacity:1; transform:none; } }
+@media (prefers-reduced-motion: reduce){
+  #tabbar.tb-float, #tabbar.tb-float .tab-btn, #tabbar.tb-float .tab-btn .lb, #tabDock .dk-items, #tabDock .dk-it, #tabDock .dk-main{ transition:none !important; }
+  #tabbar.tb-float.tb-anim .tab-btn.active .ic, #tabDock.show{ animation:none !important; }
+}
+
+/* fold: the labels close up (height to 0) instead of jumping out of the flow, so nothing overlaps mid-way */
+#tabbar.tb-float .tab-btn .lb{ display:block; max-height:16px; line-height:16px; overflow:hidden; transition:opacity .22s ease .12s, max-height .4s var(--tb-ease), transform .3s var(--tb-ease) .1s; }
+#tabbar.tb-float.tb-col .tab-btn .lb{ position:static; max-height:0; opacity:0; transition:opacity .1s ease, max-height .3s var(--tb-ease), transform .2s ease; }
+#tabbar.tb-float.tb-col .tab-btn{ gap:0; }
+#tabbar.tb-float:not(.tb-col) .tab-btn:nth-of-type(1){ transition-delay:0s, 0s, .06s, .06s, 0s; }
+#tabbar.tb-float:not(.tb-col) .tab-btn:nth-of-type(2){ transition-delay:0s, 0s, .10s, .10s, 0s; }
+#tabbar.tb-float:not(.tb-col) .tab-btn:nth-of-type(3){ transition-delay:0s, 0s, .14s, .14s, 0s; }
+#tabbar.tb-float:not(.tb-col) .tab-btn:nth-of-type(4){ transition-delay:0s, 0s, .18s, .18s, 0s; }
+
+/* stand-in bar used while the tab bar turns into the dock and back */
+#tabbar.tb-float.tb-ghost{ position:fixed !important; z-index:62; pointer-events:none; margin:0; transition:none !important; will-change:transform, width, height; }
+#tabDock.dk-wait{ opacity:0 !important; animation:none !important; }
+#tabDock.show:not(.dk-wait){ transition:opacity .14s ease; }
+
+/* missed-prayer bar: slim one-line version (same height as the hero strip) and a tighter multi-prayer list */
+.missed-bar{ border-radius:14px; }
+.missed-bar.mb-slim{ display:flex; align-items:center; gap:6px; padding:5px 6px 5px 12px; min-height:40px; box-sizing:border-box; }
+.missed-bar.mb-slim .mb-t{ flex:1 1 auto; min-width:0; font-size:13px; color:var(--sub); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.missed-bar.mb-slim .mb-t b{ color:var(--text); }
+.missed-bar.mb-slim button{ flex:0 0 auto; min-height:30px; padding:4px 10px; border-radius:999px; font:inherit; font-size:12px; font-weight:700; border:1px solid var(--line); background:var(--card2); color:var(--text); cursor:pointer; white-space:nowrap; }
+.missed-bar.mb-slim .mb-ok{ border-color:var(--green); color:var(--green); }
+.missed-bar.mb-slim .mb-qz{ border-color:var(--yellow); color:var(--yellow); }
+.missed-bar.mb-slim .mb-x{ border:0; background:none; color:var(--sub); padding:4px 6px; min-height:30px; font-size:14px; }
+.missed-bar:not(.mb-slim){ padding:6px 8px 6px 12px; }
+.missed-bar:not(.mb-slim) .mb-head{ font-size:13px; margin-bottom:0; min-height:30px; }
+.missed-bar:not(.mb-slim) .mb-tog, .missed-bar:not(.mb-slim) .mb-x{ min-height:30px; padding:4px 8px; }
+.missed-bar:not(.mb-slim) .mb-row{ padding:4px 0; font-size:13px; }
+.missed-bar:not(.mb-slim) .mb-btns button{ min-height:30px; padding:4px 10px; font-size:12px; }
+
+.times-list > .x-bar{ margin:2px 0; flex:0 0 auto; }
+.xb-sub .xb-dates{ margin:0; color:var(--text); font-size:11.5px; }

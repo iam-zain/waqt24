@@ -1,5 +1,5 @@
 // BUILD and the ?v= hashes below are rewritten by tools/build.py; do not edit them by hand.
-const BUILD = 'fc5ccbf1';
+const BUILD = '61327776';
 const CACHE_NAME = 'waqt24-' + BUILD;         // the page shell; replaced on every build
 // Quran page images and Azaan recordings live in their own cache that survives every build, so a reader
 // who already downloaded a page never re-downloads it because something else in the app changed.
@@ -9,8 +9,8 @@ const QURAN_CACHE = 'waqt24-quran-v1';
 const STATIC_CACHE = 'waqt24-static-v1';
 const SHELL = ['./', './index.html'];
 const VERSIONED = [
-  './styles.css?v=34a7b3e7',
-  './app.js?v=40ef6234',
+  './styles.css?v=db60818e',
+  './app.js?v=4372b311',
   './data.js?v=c5775ec8',
   './i18n.js?v=3a9e2c79',
 ];
