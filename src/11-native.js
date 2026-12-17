@@ -29,8 +29,11 @@ function nativePlan(now){
     const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + d, 12, 0, 0);
     ramzanReminders(day).forEach(r=>{ if(r.at > now) out.push({ at:r.at, title:r.title, body:r.body, key:r.key, azan:null }); });
     if(typeof zakatReminders === 'function') zakatReminders(day).forEach(r=>{ if(r.at > now) out.push({ at:r.at, title:r.title, body:r.body, key:r.key, azan:null }); });
+    /* Azaan se pehle, Juma, jamaat and the daily word / hadith (09zs-extras.js) */
+    if(typeof extraNotifPlan === 'function'){ try{ extraNotifPlan(day, true).forEach(r=>{ if(r.at > now) out.push({ at:r.at, title:r.title, body:r.body, key:r.key, azan:null }); }); }catch(e){} }
   }
-  return out.sort((a, b)=> a.at - b.at);
+  /* Android keeps at most 500 alarms per app; stay well under it */
+  return out.sort((a, b)=> a.at - b.at).slice(0, 380);
 }
 async function nativeSchedule(force){
   const LN = nativeLN(); if(!LN || nativeBusy) return;

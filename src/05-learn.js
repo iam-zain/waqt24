@@ -293,8 +293,18 @@ const QUIZ_CAT_ICON = {
   "Asma-ul-Husna":"💚", "Qur’ani Alfaaz":"📗"
 };
 
+/* The generated quiz questions (Khaas Shabd, 99 Names, Anbiya duas, Sunnah) are built the first time a quiz
+   needs them, or when the app is idle after opening, not while the app starts. */
+const QUIZ_GEN = []; let quizBankReady = false;
+function queueQuizGen(fn){ if(quizBankReady){ try{ fn(); }catch(e){ console.warn('quiz gen', e); } } else QUIZ_GEN.push(fn); }
+function ensureQuizBank(){
+  if(quizBankReady) return; quizBankReady = true;
+  QUIZ_GEN.splice(0).forEach(fn=>{ try{ fn(); }catch(e){ console.warn('quiz gen', e); } });
+}
+window.addEventListener('load', ()=> setTimeout(()=> (window.requestIdleCallback || setTimeout)(()=> ensureQuizBank(), { timeout:4000 }), 1500));
+
 /* Auto-generate quiz questions from the Khaas Shabd word bank: "<word> ka matlab?" MCQ */
-(function generateKhaasShabdQuiz(){
+queueQuizGen(function generateKhaasShabdQuiz(){
   QUIZ_CATEGORIES.push("Khaas Shabd");
   const pool = shuffleArr(KHAAS_SHABD).slice(0, 40);
   pool.forEach(w=>{
@@ -304,13 +314,13 @@ const QUIZ_CAT_ICON = {
     const correctIdx = options.indexOf(w.m);
     QUIZ_BANK.push([`"${w.tr}" (${w.ar}) ka matlab kya hai?`, options, correctIdx, "Khaas Shabd", undefined, { u:`${w.tr}: ${w.m}. ${w.ex}`, e:`${w.tr}: ${w.en || w.m}. ${w.exen || ""}` }]);
   });
-})();
+});
 
 /* Auto-generate quiz questions from the 99 Names datasets:
    1) "<name> ka matlab?" MCQ (uses the full 99-name pool)
    2) "In mein se kaunsa naam sahi hai?" (1 real + 3 fake distractors)
    3) "In mein se kaunsa naam sahi NAHI hai?" (3 real + 1 fake distractor) */
-(function generateNamesQuiz(){
+queueQuizGen(function generateNamesQuiz(){
   QUIZ_CATEGORIES.push("Asma-ul-Husna");
   const dedupByTr = (arr)=>{
     const seen = new Set(); const out = [];
@@ -348,7 +358,7 @@ const QUIZ_CAT_ICON = {
       QUIZ_BANK.push([`In mein se kaunsa naam ${subject} ka sahi naam NAHI hai?`, options, correctIdx, catName]);
     });
   });
-})();
+});
 
 /* ============================================================
    99 NAMES, Allah ke Naam / Muhammad ﷺ ke Naam
@@ -722,8 +732,12 @@ function startWordReview(){
     const options = shuffleArr([w.m, ...wrongs]);
     return [`"${w.tr}" (${w.ar}) ka matlab kya hai?`, options, options.indexOf(w.m), 'Lafz Review', w.tr];
   });
-  const promoted = [];
-  startQuiz(pool, pool.length, 'Lafz Review', {
+  startQuiz(pool, pool.length, 'Lafz Review', lafzReviewHooks([]));
+}
+/* Lafz Review hooks are rebuilt from saved data, so a half-done review can be resumed like any other quiz */
+function lafzReviewHooks(promoted){
+  return {
+    kind:'lafzReview', data:{ promoted },
     onAnswer:(item, ok)=>{
       const tr = item[4];
       if(!state.wordCorrect) state.wordCorrect = {};
@@ -741,8 +755,9 @@ function startWordReview(){
       : `<div class="review-note">Kisi lafz ka matlab 2 martaba sahi batayein to woh "Yaad ho gaya" mein chala jayega.</div>`,
     backLabel:'Aaj Ka Lafz par Wapas',
     back:()=> renderDailyWord()
-  });
+  };
 }
+const QZ_HOOK_KINDS = { lafzReview: d=> lafzReviewHooks((d && d.promoted) || []) };
 let dailyWordOffset = 0;
 let dailyWordPin = null;
 function renderDailyWord(){
@@ -777,6 +792,7 @@ function renderDailyWord(){
         <button id="wordLearningBtn" class="${st==='learning'?'active-learning':''}">📖 Yaad karna baaki hai</button>
       </div>
       ${pnBarCustom({ prevId:'wordPrevBtn', nextId:'wordNextBtn', pos:`${idx+1} / ${KHAAS_SHABD.length}` })}
+      ${(()=>{ const s = quizSaved(); return s && s.hookKind === 'lafzReview' ? `<button id="wordReviewResume" class="review-start-btn">▶️ ${L({rur:'Lafz Review jaari rakhein', en:'Continue word review'})} (${s.idx + 1}/${s.questions.length})</button>` : ''; })()}
       ${learning.length ? `<button id="wordReviewBtn" class="review-start-btn">🔁 Baaki Lafz ka Quiz (${learning.length})</button>` : ''}
       ${section('known', '✅ Yaad ho gaya', known, 'Abhi tak koi lafz "Yaad ho gaya" mark nahi hua.')}
       ${section('learning', '📖 Yaad karna baaki hai', learning, 'Abhi tak koi lafz "Yaad karna baaki hai" mark nahi hua.')}
@@ -784,6 +800,8 @@ function renderDailyWord(){
   `;
   const rvBtn = document.getElementById('wordReviewBtn');
   if(rvBtn) rvBtn.onclick = startWordReview;
+  const rsBtn = document.getElementById('wordReviewResume');
+  if(rsBtn) rsBtn.onclick = quizResume;
   document.getElementById('wordImgBtn').onclick = ()=> openCardShareChooser({ scene:shabdSceneSvg(w), kind:'Aaj Ka Lafz', arabic:w.ar, title:w.tr, body:w.m, foot:w.ex });
   document.getElementById('wordKnownBtn').onclick = ()=>{ setWordStatus(w.tr, st==='known'?null:'known'); renderDailyWord(); };
   document.getElementById('wordLearningBtn').onclick = ()=>{ setWordStatus(w.tr, st==='learning'?null:'learning'); renderDailyWord(); };
@@ -960,8 +978,9 @@ function qzRecord(item, ok){
 const qzIsWeak = item=>{ const st = qzStat(item); return !!st && st.w > 0 && st.c < 2; };
 const qzIsNew = item=> !qzStat(item);
 const qzIsSolid = item=>{ const st = qzStat(item); return !!st && st.c >= 2; };
-function qzWeakAll(){ return QUIZ_BANK.filter(qzIsWeak); }
+function qzWeakAll(){ ensureQuizBank(); return QUIZ_BANK.filter(qzIsWeak); }
 function renderMoreQuiz(){
+  ensureQuizBank();
   quizState = null;
   document.getElementById('detailBody').classList.remove('quiz-hiding');
   document.getElementById('detailTitle').textContent = L({rur:'Games aur Quiz', en:'Games and Quiz'});
@@ -1004,6 +1023,7 @@ function renderMoreQuiz(){
 const QUIZ_PALETTE = ['var(--fard)','var(--nafil)','var(--special)','var(--meal)','var(--roza)','color-mix(in srgb, var(--fard) 55%, var(--special))','color-mix(in srgb, var(--nafil) 55%, var(--special))','color-mix(in srgb, var(--meal) 55%, var(--fard))','color-mix(in srgb, var(--roza) 55%, var(--meal))','color-mix(in srgb, var(--special) 55%, var(--meal))'];
 let quizLevel = 'all';
 function renderQuizCountSelect(cat){
+  ensureQuizBank();
   const base = cat==='__all__' ? QUIZ_BANK : QUIZ_BANK.filter(q=>q[3]===cat);
   const lv = { all:base, new:base.filter(qzIsNew), weak:base.filter(qzIsWeak), solid:base.filter(qzIsSolid) };
   if(!lv[quizLevel] || (quizLevel !== 'all' && !lv[quizLevel].length)) quizLevel = 'all';
@@ -1049,11 +1069,13 @@ const QZ_SAVE_KEY = 'waqt24_quiz_resume';
 function quizSave(){
   try{
     const qs = quizState;
-    if(!qs || (qs.hooks && Object.keys(qs.hooks).length)) return;
+    if(!qs) return;
+    const hk = qs.hooks && Object.keys(qs.hooks).length ? qs.hooks : null;
+    if(hk && !(hk.kind && QZ_HOOK_KINDS[hk.kind])) return;   /* hooks that cannot be rebuilt after a restart */
     const idx = qs.answered ? qs.idx + 1 : qs.idx;
     if(idx >= qs.questions.length){ localStorage.removeItem(QZ_SAVE_KEY); return; }
     const { questions, score, cat, wrong, timer, secs, auto, hints, hintsLeft, spare, results, streak, best, logged } = qs;
-    localStorage.setItem(QZ_SAVE_KEY, JSON.stringify({ questions, idx, score, cat, wrong, timer, secs, auto, hints, hintsLeft, spare, results, streak, best, logged, at: Date.now() }));
+    localStorage.setItem(QZ_SAVE_KEY, JSON.stringify({ questions, idx, score, cat, wrong, timer, secs, auto, hints, hintsLeft, spare, results, streak, best, logged, hookKind: hk ? hk.kind : null, hookData: hk ? hk.data : null, at: Date.now() }));
   }catch(e){}
 }
 function quizSaved(){
@@ -1063,7 +1085,9 @@ function quizSaveClear(){ try{ localStorage.removeItem(QZ_SAVE_KEY); }catch(e){}
 function quizResume(){
   const d = quizSaved(); if(!d) return;
   quizTimerStop();
-  quizState = Object.assign({}, d, { answered: false, hooks: {}, extra: 0 });
+  const hooks = d.hookKind && QZ_HOOK_KINDS[d.hookKind] ? QZ_HOOK_KINDS[d.hookKind](d.hookData) : {};
+  delete d.hookKind; delete d.hookData;
+  quizState = Object.assign({}, d, { answered: false, hooks, extra: 0 });
   renderQuizQuestion();
 }
 function startQuiz(pool, n, cat, hooks){
@@ -1354,17 +1378,21 @@ function renderSettingsMenu(){
     ['nafil',uiIcon('nafil'),'Nafil Namaz Mark Karein', nafilOn() ? 'On' : 'Off'],
     ['calc',uiIcon('calc'),'Namaz ka Hisaab', (calcMethod().name.split(' (')[0]) + ' · ' + (state.asrMethod==='shafi' ? "Asr: Shafi'i" : 'Asr: Hanafi') + (hijriOffset() ? ` · Hijri ${hijriOffset()>0?'+':''}${hijriOffset()}` : '')],
     ['iqamah',uiIcon('iqamah'),'Jamaat ka Waqt (Iqamah)', iqamahState().on ? 'On' : 'Off'],
+    ['safar',uiIcon('location'),L({rur:'Safar (Musafir) Mode', en:'Travel (Musafir) Mode'}), safarOn() ? 'On' : 'Off'],
+    ['silent',uiIcon('notif'),L({rur:'Namaz mein Phone Silent', en:'Silence Phone for Prayer'}), (xState().silent.on ? 'On' : 'Off') + ' · Android app'],
+    ['extras',uiIcon('about'),L({rur:'Extra Features', en:'Extra Features'}), (()=>{ const e = xState().extras, n = [e.afterSalah, e.hadithQuiz, e.quizBreakdown, state.notif.hadees].filter(Boolean).length; return n ? n + ' on' : L({rur:'Sab band', en:'All off'}); })()],
     ['howto',uiIcon('howto'),'Istemal ka Tareeqa', ''],
     ['backup',uiIcon('backup'),'Data Backup', ''],
     ['about',uiIcon('about'),'Iske Baare Mein', ''],
   ];
   /* Settings are grouped under headings and can be searched (the words after each key are extra search terms) */
   const SET_GROUPS = [
-    [L({rur:'Namaz aur shahar', en:'Prayer and city'}), ['location','calc','iqamah','nafil','azaan','notif','qibla']],
+    [L({rur:'Namaz aur shahar', en:'Prayer and city'}), ['location','calc','iqamah','nafil','azaan','notif','silent','safar','qibla']],
     [L({rur:'Dikhawat aur awaaz', en:'Look and sound'}), ['lang','timefmt','textsize','homecard','feedback']],
+    [L({rur:'Extra', en:'Extra'}), ['extras']],
     [L({rur:'Madad aur data', en:'Help and data'}), ['howto','backup','about']],
   ];
-  const SET_KW = { location:'city shahar gps location', calc:'method hisaab asr hanafi shafi hijri fajr isha time calculation', iqamah:'jamaat iqamah masjid', nafil:'nafil ishraq chasht tahajjud', azaan:'adhan azan awaaz', notif:'reminder alert yaad notification', qibla:'compass direction rukh', lang:'language zubaan english urdu hinglish', timefmt:'12 24 hour clock time format', textsize:'font size arabic bara chhota', homecard:'home card hero strip', feedback:'vibration haptic sound awaaz', howto:'help guide tareeqa', backup:'backup restore export import data', about:'privacy version sources naya kya hai whats new' };
+  const SET_KW = { safar:'safar musafir travel qasr', silent:'silent vibrate dnd awaaz band phone', extras:'extra tasbeeh azkaar hadees quiz category notification', location:'city shahar gps location', calc:'method hisaab asr hanafi shafi hijri fajr isha time calculation', iqamah:'jamaat iqamah masjid', nafil:'nafil ishraq chasht tahajjud', azaan:'adhan azan awaaz', notif:'reminder alert yaad notification', qibla:'compass direction rukh', lang:'language zubaan english urdu hinglish', timefmt:'12 24 hour clock time format', textsize:'font size arabic bara chhota', homecard:'home card hero strip', feedback:'vibration haptic sound awaaz', howto:'help guide tareeqa', backup:'backup restore export import data', about:'privacy version sources naya kya hai whats new' };
   const byKey = {}; items.forEach(it=>{ byKey[it[0]] = it; });
   document.getElementById('detailBody').innerHTML = `<div class="set-search"><input id="setQ" type="search" autocomplete="off" placeholder="${L({rur:'Settings dhoondhiye...', en:'Search settings...'})}" aria-label="${L({rur:'Settings dhoondhiye', en:'Search settings'})}"></div>
     ${SET_GROUPS.map(([gl, keys])=>`<div class="set-grp"><div class="set-grp-t">${gl}</div><div class="more-list set-list">${keys.filter(k=>byKey[k]).map(k=>{ const [kk,ic,l,sub] = byKey[k]; return `<div class="more-item" data-sec="${kk}" data-kw="${SET_KW[kk] || ''}" role="button" tabindex="0"><div class="ic">${ic}</div><div class="lbl">${l}${sub?`<span class="lblSub">${sub}</span>`:''}</div><div class="chev">›</div></div>`; }).join('')}</div></div>`).join('')}
@@ -1390,6 +1418,9 @@ function renderSettingsMenu(){
       else if(k==='nafil') renderNafilSettings();
       else if(k==='calc') renderCalcSettings();
       else if(k==='iqamah') renderIqamahSettings();
+      else if(k==='safar') renderSafarScreen();
+      else if(k==='silent') renderSilentSettings();
+      else if(k==='extras') renderExtrasSettings();
       else { settingsTab = k; renderMoreSettings(); }
     };
   });
@@ -1432,7 +1463,9 @@ function renderMoreSettings(){
         </div>
         <div style="font-size:10.5px; color:var(--sub); margin-top:6px;">Yaad-dahani tab aati hai jab app khuli ho ya background mein ho.</div>
       </div>
+      <div id="notifExtra"></div>
     `;
+    renderNotifExtras(pane.querySelector('#notifExtra'));
     const learnInput = pane.querySelector('#learnTimeInput');
     learnInput.onchange = ()=>{ if(learnInput.value){ state.notif.learnTime = learnInput.value; saveState(); scheduleNotifications(true); } };
     const permBtn = pane.querySelector('#notifPermBtn');

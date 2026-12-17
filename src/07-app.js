@@ -128,6 +128,8 @@ document.querySelectorAll('.more-item').forEach(item=>{
     else if(which==='ramzan') renderMoreRamzan();
     else if(which==='qibla') renderQibla();
     else if(which==='stats') renderStats();
+    else if(which==='hifz') renderHifz();
+    else if(which==='safar') renderSafarScreen();
     else if(which==='tasbeeh') renderTasbeeh();
     else if(which==='quran') renderQuranHome();
     else if(which==='asma') renderNamesList('asma');
@@ -566,10 +568,20 @@ function showUpdateBanner(){
   const el = document.createElement('div');
   el.id = 'updateBanner';
   el.setAttribute('role','status');
-  el.innerHTML = `<span>🔄 Naya version tayyar hai</span><button id="updateNow">Refresh karein</button><button id="updateLater" class="ghost" aria-label="Baad mein">✕</button>`;
+  el.innerHTML = `<span>🔄 ${L({rur:'Naya version tayyar hai', en:'A new version is ready'})}</span><button id="updateNow">${L({rur:'Abhi update karein', en:'Update now'})}</button><button id="updateLater" class="ghost" aria-label="${L({rur:'Baad mein', en:'Later'})}">✕</button>`;
   document.body.appendChild(el);
-  document.getElementById('updateNow').onclick = ()=> location.reload();
+  document.getElementById('updateNow').onclick = ()=> applyUpdate();
   document.getElementById('updateLater').onclick = ()=> el.remove();
+}
+/* Reload into the new build: fade out so it doesn't flash, keep the open tab */
+function applyUpdate(){
+  try{
+    const tab = (document.querySelector('.tab-btn.active') || {}).dataset;
+    sessionStorage.setItem('waqt24_resume', JSON.stringify({ tab: tab ? tab.tab : 'home', settings: null }));
+  }catch(e){}
+  document.body.style.transition = 'opacity .16s ease';
+  document.body.style.opacity = '0';
+  setTimeout(()=> location.reload(), 170);
 }
 
 /* ============================================================
@@ -648,19 +660,52 @@ if(state.lang==='en'){
 /* ============================================================
    PWA: service worker registration (offline support)
    ============================================================ */
+/* Updates: the running build is the ?v= hash on our own app.js tag. On launch, and whenever the app comes
+   back to the front, fetch the live index.html (no cache) and compare. If it differs, the new files are
+   pre-fetched; then, within the first few seconds after opening and before the person has touched
+   anything, the app reloads into the new version by itself (one open is enough). Later on, a banner asks. */
+const APP_OPENED_AT = Date.now();
+let appTouched = false;
+['pointerdown','keydown'].forEach(ev=> window.addEventListener(ev, ()=>{ appTouched = true; }, { once:true, capture:true }));
+function runningBuild(){
+  const s = document.querySelector('script[src*="app.js?v="]');
+  const m = s && /app\.js\?v=(\w+)/.exec(s.getAttribute('src'));
+  return m ? m[1] : null;
+}
+let updateChecking = false, updateFound = false;
+async function checkForUpdate(){
+  if(updateChecking || updateFound || !navigator.onLine) return;
+  if(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()) return; // the APK ships its files
+  const cur = runningBuild(); if(!cur) return;
+  updateChecking = true;
+  try{
+    const res = await fetch('./index.html?u=' + Date.now(), { cache:'no-store' });
+    if(!res.ok) return;
+    const html = await res.text();
+    const m = /app\.js\?v=(\w+)/.exec(html);
+    if(!m || m[1] === cur) return;
+    // warm the new files so the reload is instant (and works if the network drops right after)
+    const files = [...html.matchAll(/(?:src|href)="((?:app|data|i18n|styles)\.(?:js|css)\?v=\w+)"/g)].map(x=>x[1]);
+    await Promise.all(files.map(f=> fetch(f).catch(()=>{})));
+    try{ const reg = await navigator.serviceWorker.getRegistration(); if(reg) await reg.update(); }catch(e){}
+    /* auto-reload only once per new build: if the reload still brought the old page (a slow CDN), just show the banner */
+    let tried = null; try{ tried = sessionStorage.getItem('waqt24_upd_try'); }catch(e){}
+    const quiet = tried !== m[1] && !appTouched && Date.now() - APP_OPENED_AT < 6000 && !document.getElementById('detailOverlay')?.classList.contains('active');
+    if(quiet){ updateFound = true; try{ sessionStorage.setItem('waqt24_upd_try', m[1]); }catch(e){} applyUpdate(); }
+    else if(tried !== m[1] || Date.now() - APP_OPENED_AT > 60000){ updateFound = true; showUpdateBanner(); }
+  }catch(e){}
+  finally{ updateChecking = false; }
+}
 if('serviceWorker' in navigator){
-  let hadController = !!navigator.serviceWorker.controller;
-  navigator.serviceWorker.addEventListener('controllerchange', ()=>{
-    if(hadController) showUpdateBanner();
-    hadController = true;
-  });
   window.addEventListener('load', ()=>{
     navigator.serviceWorker.register('sw.js').then(reg=>{
-      document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) reg.update().catch(()=>{}); });
-      setInterval(()=> reg.update().catch(()=>{}), 3600000);
+      document.addEventListener('visibilitychange', ()=>{ if(!document.hidden){ reg.update().catch(()=>{}); checkForUpdate(); } });
+      setInterval(()=>{ reg.update().catch(()=>{}); checkForUpdate(); }, 3600000);
     }).catch(()=>{});
   });
 }
+window.addEventListener('load', ()=> setTimeout(checkForUpdate, 600));
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && !('serviceWorker' in navigator)) checkForUpdate(); });
 
 /* Language switch: fade out, reload (the English layer starts on load), fade in on the same tab and settings page */
 function reloadSmooth(backToSettings){
@@ -946,6 +991,8 @@ function reloadSmooth(backToSettings){
     mythBusters:'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z',
     quiz:      '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/>',
     stats:     'M5 20v-9M12 20V5M19 20v-7',
+    hifz:      'M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5V19c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5zM12 6v13.5',
+    safar:     '<rect x="5" y="7" width="14" height="12" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M5 12h14M9 19v1M15 19v1"/>',
     tasbeeh:   '<circle cx="12" cy="4.5" r="1.9"/><circle cx="18" cy="8.2" r="1.9"/><circle cx="18" cy="15.8" r="1.9"/><circle cx="12" cy="19.5" r="1.9"/><circle cx="6" cy="15.8" r="1.9"/><circle cx="6" cy="8.2" r="1.9"/>',
     azaan:     'M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11',
     qaza:      '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
@@ -1130,7 +1177,19 @@ function reloadSmooth(backToSettings){
   try{ renderHero(); }catch(e){}
 
   /* ---- Quran page images: fade in once loaded (the shimmer shows until then) ---- */
-  const done = e=>{ const t = e.target; if(t && t.classList && t.classList.contains('quran-page-img')) t.classList.add('loaded'); };
+  const isPage = t=> t && t.classList && t.classList.contains('quran-page-img');
+  const done = e=>{ const t = e.target; if(!isPage(t)) return; t.classList.add('loaded'); t.classList.remove('failed');
+    const w = t.closest('.quran-page-wrap'), f = w && w.querySelector('.qp-fail'); if(f) f.remove(); };
+  /* A page that could not load (usually offline and not downloaded yet) says so, with a retry, instead of staying blank */
+  const fail = e=>{
+    const t = e.target; if(!isPage(t)) return;
+    t.classList.add('loaded','failed');
+    const w = t.closest('.quran-page-wrap'); if(!w || w.querySelector('.qp-fail')) return;
+    const box = document.createElement('div'); box.className = 'qp-fail';
+    box.innerHTML = `<div class="qp-fail-ic">📶</div><div>${navigator.onLine ? L({rur:'Page load nahi ho saka.', en:'The page could not load.'}) : L({rur:'Internet nahi hai, aur yeh page abhi download nahi hua.', en:'You are offline and this page is not downloaded yet.'})}</div><button type="button">${L({rur:'Dobara koshish karein', en:'Try again'})}</button>`;
+    box.querySelector('button').onclick = ev=>{ ev.stopPropagation(); box.remove(); t.classList.remove('loaded','failed'); const s = t.getAttribute('src'); t.removeAttribute('src'); t.src = s; };
+    w.appendChild(box);
+  };
   document.addEventListener('load', done, true);
-  document.addEventListener('error', done, true);
+  document.addEventListener('error', fail, true);
 })();

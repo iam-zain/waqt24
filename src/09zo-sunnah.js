@@ -296,7 +296,7 @@ function openSunnahDetail(id){
 }
 
 /* QUIZ: category "Rozmarra Ki Sunnatein" (hand-written from the same booklet, so every answer is in the data above). [question, right, wrong1, wrong2, wrong3, explanation] */
-(function snQuiz(){
+queueQuizGen(function snQuiz(){
   const CAT = 'Rozmarra Ki Sunnatein';
   const Q = [
     ['Nabi ﷺ ke mutabiq kaun sa Islam behtar hai?', 'Khana khilana aur jaan-pehchaan ho ya na ho, sab ko salaam karna', 'Sirf rishtedaron ko salaam karna', 'Sirf bade logon se milna', 'Alag rehna', 'Bukhari, Muslim ki hadees ke mutabiq: khana khilana aur har kisi ko salaam karna.'],
@@ -352,4 +352,4 @@ function openSunnahDetail(id){
   if(QUIZ_CATEGORIES.indexOf(CAT) < 0) QUIZ_CATEGORIES.push(CAT);
   QUIZ_CAT_ICON[CAT] = '🌿';
   Q.forEach(q=>{ const opts = shuffleArr([q[1], q[2], q[3], q[4]]); QUIZ_BANK.push([q[0], opts, opts.indexOf(q[1]), CAT, undefined, { u:q[5], e:q[5] }]); });
-})();
+});

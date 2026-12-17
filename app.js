@@ -1259,6 +1259,16 @@ function scheduleNotifications(force){
     const delay = r.at - now; if(delay <= 0 || delay > 24*3600000) return;
     notifTimers.push(setTimeout(()=>{ try{ showNotif(r.title, { body:r.body, icon:'icons/icon-192.png', tag:'waqt24-' + r.key }); }catch(e){} }, delay));
   });
+  /* Azaan se pehle, Juma (see 09zs-extras.js): today and tomorrow, whatever falls in the next 24 hours */
+  if(typeof extraNotifPlan === 'function'){
+    const seen = new Set();
+    [new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12), new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 12)].forEach(day=>{
+      try{ extraNotifPlan(day, false).forEach(r=>{
+        const delay = r.at - now; if(delay <= 0 || delay > 24*3600000 || seen.has(r.key)) return; seen.add(r.key);
+        notifTimers.push(setTimeout(()=>{ try{ showNotif(r.title, { body:r.body, icon:'icons/icon-192.png', tag:'waqt24-' + r.key }); }catch(e){} }, delay));
+      }); }catch(e){}
+    });
+  }
   const iq = iqamahState();
   if(iq.on && iq.remind > 0){
     sched.filter(p=>FIVE.includes(p.key)).forEach(p=>{
@@ -3914,8 +3924,18 @@ const QUIZ_CAT_ICON = {
   "Asma-ul-Husna":"💚", "Qur’ani Alfaaz":"📗"
 };
 
+/* The generated quiz questions (Khaas Shabd, 99 Names, Anbiya duas, Sunnah) are built the first time a quiz
+   needs them, or when the app is idle after opening, not while the app starts. */
+const QUIZ_GEN = []; let quizBankReady = false;
+function queueQuizGen(fn){ if(quizBankReady){ try{ fn(); }catch(e){ console.warn('quiz gen', e); } } else QUIZ_GEN.push(fn); }
+function ensureQuizBank(){
+  if(quizBankReady) return; quizBankReady = true;
+  QUIZ_GEN.splice(0).forEach(fn=>{ try{ fn(); }catch(e){ console.warn('quiz gen', e); } });
+}
+window.addEventListener('load', ()=> setTimeout(()=> (window.requestIdleCallback || setTimeout)(()=> ensureQuizBank(), { timeout:4000 }), 1500));
+
 /* Auto-generate quiz questions from the Khaas Shabd word bank: "<word> ka matlab?" MCQ */
-(function generateKhaasShabdQuiz(){
+queueQuizGen(function generateKhaasShabdQuiz(){
   QUIZ_CATEGORIES.push("Khaas Shabd");
   const pool = shuffleArr(KHAAS_SHABD).slice(0, 40);
   pool.forEach(w=>{
@@ -3925,13 +3945,13 @@ const QUIZ_CAT_ICON = {
     const correctIdx = options.indexOf(w.m);
     QUIZ_BANK.push([`"${w.tr}" (${w.ar}) ka matlab kya hai?`, options, correctIdx, "Khaas Shabd", undefined, { u:`${w.tr}: ${w.m}. ${w.ex}`, e:`${w.tr}: ${w.en || w.m}. ${w.exen || ""}` }]);
   });
-})();
+});
 
 /* Auto-generate quiz questions from the 99 Names datasets:
    1) "<name> ka matlab?" MCQ (uses the full 99-name pool)
    2) "In mein se kaunsa naam sahi hai?" (1 real + 3 fake distractors)
    3) "In mein se kaunsa naam sahi NAHI hai?" (3 real + 1 fake distractor) */
-(function generateNamesQuiz(){
+queueQuizGen(function generateNamesQuiz(){
   QUIZ_CATEGORIES.push("Asma-ul-Husna");
   const dedupByTr = (arr)=>{
     const seen = new Set(); const out = [];
@@ -3969,7 +3989,7 @@ const QUIZ_CAT_ICON = {
       QUIZ_BANK.push([`In mein se kaunsa naam ${subject} ka sahi naam NAHI hai?`, options, correctIdx, catName]);
     });
   });
-})();
+});
 
 /* ============================================================
    99 NAMES, Allah ke Naam / Muhammad ﷺ ke Naam
@@ -4343,8 +4363,12 @@ function startWordReview(){
     const options = shuffleArr([w.m, ...wrongs]);
     return [`"${w.tr}" (${w.ar}) ka matlab kya hai?`, options, options.indexOf(w.m), 'Lafz Review', w.tr];
   });
-  const promoted = [];
-  startQuiz(pool, pool.length, 'Lafz Review', {
+  startQuiz(pool, pool.length, 'Lafz Review', lafzReviewHooks([]));
+}
+/* Lafz Review hooks are rebuilt from saved data, so a half-done review can be resumed like any other quiz */
+function lafzReviewHooks(promoted){
+  return {
+    kind:'lafzReview', data:{ promoted },
     onAnswer:(item, ok)=>{
       const tr = item[4];
       if(!state.wordCorrect) state.wordCorrect = {};
@@ -4362,8 +4386,9 @@ function startWordReview(){
       : `<div class="review-note">Kisi lafz ka matlab 2 martaba sahi batayein to woh "Yaad ho gaya" mein chala jayega.</div>`,
     backLabel:'Aaj Ka Lafz par Wapas',
     back:()=> renderDailyWord()
-  });
+  };
 }
+const QZ_HOOK_KINDS = { lafzReview: d=> lafzReviewHooks((d && d.promoted) || []) };
 let dailyWordOffset = 0;
 let dailyWordPin = null;
 function renderDailyWord(){
@@ -4398,6 +4423,7 @@ function renderDailyWord(){
         <button id="wordLearningBtn" class="${st==='learning'?'active-learning':''}">📖 Yaad karna baaki hai</button>
       </div>
       ${pnBarCustom({ prevId:'wordPrevBtn', nextId:'wordNextBtn', pos:`${idx+1} / ${KHAAS_SHABD.length}` })}
+      ${(()=>{ const s = quizSaved(); return s && s.hookKind === 'lafzReview' ? `<button id="wordReviewResume" class="review-start-btn">▶️ ${L({rur:'Lafz Review jaari rakhein', en:'Continue word review'})} (${s.idx + 1}/${s.questions.length})</button>` : ''; })()}
       ${learning.length ? `<button id="wordReviewBtn" class="review-start-btn">🔁 Baaki Lafz ka Quiz (${learning.length})</button>` : ''}
       ${section('known', '✅ Yaad ho gaya', known, 'Abhi tak koi lafz "Yaad ho gaya" mark nahi hua.')}
       ${section('learning', '📖 Yaad karna baaki hai', learning, 'Abhi tak koi lafz "Yaad karna baaki hai" mark nahi hua.')}
@@ -4405,6 +4431,8 @@ function renderDailyWord(){
   `;
   const rvBtn = document.getElementById('wordReviewBtn');
   if(rvBtn) rvBtn.onclick = startWordReview;
+  const rsBtn = document.getElementById('wordReviewResume');
+  if(rsBtn) rsBtn.onclick = quizResume;
   document.getElementById('wordImgBtn').onclick = ()=> openCardShareChooser({ scene:shabdSceneSvg(w), kind:'Aaj Ka Lafz', arabic:w.ar, title:w.tr, body:w.m, foot:w.ex });
   document.getElementById('wordKnownBtn').onclick = ()=>{ setWordStatus(w.tr, st==='known'?null:'known'); renderDailyWord(); };
   document.getElementById('wordLearningBtn').onclick = ()=>{ setWordStatus(w.tr, st==='learning'?null:'learning'); renderDailyWord(); };
@@ -4581,8 +4609,9 @@ function qzRecord(item, ok){
 const qzIsWeak = item=>{ const st = qzStat(item); return !!st && st.w > 0 && st.c < 2; };
 const qzIsNew = item=> !qzStat(item);
 const qzIsSolid = item=>{ const st = qzStat(item); return !!st && st.c >= 2; };
-function qzWeakAll(){ return QUIZ_BANK.filter(qzIsWeak); }
+function qzWeakAll(){ ensureQuizBank(); return QUIZ_BANK.filter(qzIsWeak); }
 function renderMoreQuiz(){
+  ensureQuizBank();
   quizState = null;
   document.getElementById('detailBody').classList.remove('quiz-hiding');
   document.getElementById('detailTitle').textContent = L({rur:'Games aur Quiz', en:'Games and Quiz'});
@@ -4625,6 +4654,7 @@ function renderMoreQuiz(){
 const QUIZ_PALETTE = ['var(--fard)','var(--nafil)','var(--special)','var(--meal)','var(--roza)','color-mix(in srgb, var(--fard) 55%, var(--special))','color-mix(in srgb, var(--nafil) 55%, var(--special))','color-mix(in srgb, var(--meal) 55%, var(--fard))','color-mix(in srgb, var(--roza) 55%, var(--meal))','color-mix(in srgb, var(--special) 55%, var(--meal))'];
 let quizLevel = 'all';
 function renderQuizCountSelect(cat){
+  ensureQuizBank();
   const base = cat==='__all__' ? QUIZ_BANK : QUIZ_BANK.filter(q=>q[3]===cat);
   const lv = { all:base, new:base.filter(qzIsNew), weak:base.filter(qzIsWeak), solid:base.filter(qzIsSolid) };
   if(!lv[quizLevel] || (quizLevel !== 'all' && !lv[quizLevel].length)) quizLevel = 'all';
@@ -4670,11 +4700,13 @@ const QZ_SAVE_KEY = 'waqt24_quiz_resume';
 function quizSave(){
   try{
     const qs = quizState;
-    if(!qs || (qs.hooks && Object.keys(qs.hooks).length)) return;
+    if(!qs) return;
+    const hk = qs.hooks && Object.keys(qs.hooks).length ? qs.hooks : null;
+    if(hk && !(hk.kind && QZ_HOOK_KINDS[hk.kind])) return;   /* hooks that cannot be rebuilt after a restart */
     const idx = qs.answered ? qs.idx + 1 : qs.idx;
     if(idx >= qs.questions.length){ localStorage.removeItem(QZ_SAVE_KEY); return; }
     const { questions, score, cat, wrong, timer, secs, auto, hints, hintsLeft, spare, results, streak, best, logged } = qs;
-    localStorage.setItem(QZ_SAVE_KEY, JSON.stringify({ questions, idx, score, cat, wrong, timer, secs, auto, hints, hintsLeft, spare, results, streak, best, logged, at: Date.now() }));
+    localStorage.setItem(QZ_SAVE_KEY, JSON.stringify({ questions, idx, score, cat, wrong, timer, secs, auto, hints, hintsLeft, spare, results, streak, best, logged, hookKind: hk ? hk.kind : null, hookData: hk ? hk.data : null, at: Date.now() }));
   }catch(e){}
 }
 function quizSaved(){
@@ -4684,7 +4716,9 @@ function quizSaveClear(){ try{ localStorage.removeItem(QZ_SAVE_KEY); }catch(e){}
 function quizResume(){
   const d = quizSaved(); if(!d) return;
   quizTimerStop();
-  quizState = Object.assign({}, d, { answered: false, hooks: {}, extra: 0 });
+  const hooks = d.hookKind && QZ_HOOK_KINDS[d.hookKind] ? QZ_HOOK_KINDS[d.hookKind](d.hookData) : {};
+  delete d.hookKind; delete d.hookData;
+  quizState = Object.assign({}, d, { answered: false, hooks, extra: 0 });
   renderQuizQuestion();
 }
 function startQuiz(pool, n, cat, hooks){
@@ -4975,17 +5009,21 @@ function renderSettingsMenu(){
     ['nafil',uiIcon('nafil'),'Nafil Namaz Mark Karein', nafilOn() ? 'On' : 'Off'],
     ['calc',uiIcon('calc'),'Namaz ka Hisaab', (calcMethod().name.split(' (')[0]) + ' · ' + (state.asrMethod==='shafi' ? "Asr: Shafi'i" : 'Asr: Hanafi') + (hijriOffset() ? ` · Hijri ${hijriOffset()>0?'+':''}${hijriOffset()}` : '')],
     ['iqamah',uiIcon('iqamah'),'Jamaat ka Waqt (Iqamah)', iqamahState().on ? 'On' : 'Off'],
+    ['safar',uiIcon('location'),L({rur:'Safar (Musafir) Mode', en:'Travel (Musafir) Mode'}), safarOn() ? 'On' : 'Off'],
+    ['silent',uiIcon('notif'),L({rur:'Namaz mein Phone Silent', en:'Silence Phone for Prayer'}), (xState().silent.on ? 'On' : 'Off') + ' · Android app'],
+    ['extras',uiIcon('about'),L({rur:'Extra Features', en:'Extra Features'}), (()=>{ const e = xState().extras, n = [e.afterSalah, e.hadithQuiz, e.quizBreakdown, state.notif.hadees].filter(Boolean).length; return n ? n + ' on' : L({rur:'Sab band', en:'All off'}); })()],
     ['howto',uiIcon('howto'),'Istemal ka Tareeqa', ''],
     ['backup',uiIcon('backup'),'Data Backup', ''],
     ['about',uiIcon('about'),'Iske Baare Mein', ''],
   ];
   /* Settings are grouped under headings and can be searched (the words after each key are extra search terms) */
   const SET_GROUPS = [
-    [L({rur:'Namaz aur shahar', en:'Prayer and city'}), ['location','calc','iqamah','nafil','azaan','notif','qibla']],
+    [L({rur:'Namaz aur shahar', en:'Prayer and city'}), ['location','calc','iqamah','nafil','azaan','notif','silent','safar','qibla']],
     [L({rur:'Dikhawat aur awaaz', en:'Look and sound'}), ['lang','timefmt','textsize','homecard','feedback']],
+    [L({rur:'Extra', en:'Extra'}), ['extras']],
     [L({rur:'Madad aur data', en:'Help and data'}), ['howto','backup','about']],
   ];
-  const SET_KW = { location:'city shahar gps location', calc:'method hisaab asr hanafi shafi hijri fajr isha time calculation', iqamah:'jamaat iqamah masjid', nafil:'nafil ishraq chasht tahajjud', azaan:'adhan azan awaaz', notif:'reminder alert yaad notification', qibla:'compass direction rukh', lang:'language zubaan english urdu hinglish', timefmt:'12 24 hour clock time format', textsize:'font size arabic bara chhota', homecard:'home card hero strip', feedback:'vibration haptic sound awaaz', howto:'help guide tareeqa', backup:'backup restore export import data', about:'privacy version sources naya kya hai whats new' };
+  const SET_KW = { safar:'safar musafir travel qasr', silent:'silent vibrate dnd awaaz band phone', extras:'extra tasbeeh azkaar hadees quiz category notification', location:'city shahar gps location', calc:'method hisaab asr hanafi shafi hijri fajr isha time calculation', iqamah:'jamaat iqamah masjid', nafil:'nafil ishraq chasht tahajjud', azaan:'adhan azan awaaz', notif:'reminder alert yaad notification', qibla:'compass direction rukh', lang:'language zubaan english urdu hinglish', timefmt:'12 24 hour clock time format', textsize:'font size arabic bara chhota', homecard:'home card hero strip', feedback:'vibration haptic sound awaaz', howto:'help guide tareeqa', backup:'backup restore export import data', about:'privacy version sources naya kya hai whats new' };
   const byKey = {}; items.forEach(it=>{ byKey[it[0]] = it; });
   document.getElementById('detailBody').innerHTML = `<div class="set-search"><input id="setQ" type="search" autocomplete="off" placeholder="${L({rur:'Settings dhoondhiye...', en:'Search settings...'})}" aria-label="${L({rur:'Settings dhoondhiye', en:'Search settings'})}"></div>
     ${SET_GROUPS.map(([gl, keys])=>`<div class="set-grp"><div class="set-grp-t">${gl}</div><div class="more-list set-list">${keys.filter(k=>byKey[k]).map(k=>{ const [kk,ic,l,sub] = byKey[k]; return `<div class="more-item" data-sec="${kk}" data-kw="${SET_KW[kk] || ''}" role="button" tabindex="0"><div class="ic">${ic}</div><div class="lbl">${l}${sub?`<span class="lblSub">${sub}</span>`:''}</div><div class="chev">›</div></div>`; }).join('')}</div></div>`).join('')}
@@ -5011,6 +5049,9 @@ function renderSettingsMenu(){
       else if(k==='nafil') renderNafilSettings();
       else if(k==='calc') renderCalcSettings();
       else if(k==='iqamah') renderIqamahSettings();
+      else if(k==='safar') renderSafarScreen();
+      else if(k==='silent') renderSilentSettings();
+      else if(k==='extras') renderExtrasSettings();
       else { settingsTab = k; renderMoreSettings(); }
     };
   });
@@ -5053,7 +5094,9 @@ function renderMoreSettings(){
         </div>
         <div style="font-size:10.5px; color:var(--sub); margin-top:6px;">Yaad-dahani tab aati hai jab app khuli ho ya background mein ho.</div>
       </div>
+      <div id="notifExtra"></div>
     `;
+    renderNotifExtras(pane.querySelector('#notifExtra'));
     const learnInput = pane.querySelector('#learnTimeInput');
     learnInput.onchange = ()=>{ if(learnInput.value){ state.notif.learnTime = learnInput.value; saveState(); scheduleNotifications(true); } };
     const permBtn = pane.querySelector('#notifPermBtn');
@@ -7818,6 +7861,8 @@ document.querySelectorAll('.more-item').forEach(item=>{
     else if(which==='ramzan') renderMoreRamzan();
     else if(which==='qibla') renderQibla();
     else if(which==='stats') renderStats();
+    else if(which==='hifz') renderHifz();
+    else if(which==='safar') renderSafarScreen();
     else if(which==='tasbeeh') renderTasbeeh();
     else if(which==='quran') renderQuranHome();
     else if(which==='asma') renderNamesList('asma');
@@ -8256,10 +8301,20 @@ function showUpdateBanner(){
   const el = document.createElement('div');
   el.id = 'updateBanner';
   el.setAttribute('role','status');
-  el.innerHTML = `<span>🔄 Naya version tayyar hai</span><button id="updateNow">Refresh karein</button><button id="updateLater" class="ghost" aria-label="Baad mein">✕</button>`;
+  el.innerHTML = `<span>🔄 ${L({rur:'Naya version tayyar hai', en:'A new version is ready'})}</span><button id="updateNow">${L({rur:'Abhi update karein', en:'Update now'})}</button><button id="updateLater" class="ghost" aria-label="${L({rur:'Baad mein', en:'Later'})}">✕</button>`;
   document.body.appendChild(el);
-  document.getElementById('updateNow').onclick = ()=> location.reload();
+  document.getElementById('updateNow').onclick = ()=> applyUpdate();
   document.getElementById('updateLater').onclick = ()=> el.remove();
+}
+/* Reload into the new build: fade out so it doesn't flash, keep the open tab */
+function applyUpdate(){
+  try{
+    const tab = (document.querySelector('.tab-btn.active') || {}).dataset;
+    sessionStorage.setItem('waqt24_resume', JSON.stringify({ tab: tab ? tab.tab : 'home', settings: null }));
+  }catch(e){}
+  document.body.style.transition = 'opacity .16s ease';
+  document.body.style.opacity = '0';
+  setTimeout(()=> location.reload(), 170);
 }
 
 /* ============================================================
@@ -8338,19 +8393,52 @@ if(state.lang==='en'){
 /* ============================================================
    PWA: service worker registration (offline support)
    ============================================================ */
+/* Updates: the running build is the ?v= hash on our own app.js tag. On launch, and whenever the app comes
+   back to the front, fetch the live index.html (no cache) and compare. If it differs, the new files are
+   pre-fetched; then, within the first few seconds after opening and before the person has touched
+   anything, the app reloads into the new version by itself (one open is enough). Later on, a banner asks. */
+const APP_OPENED_AT = Date.now();
+let appTouched = false;
+['pointerdown','keydown'].forEach(ev=> window.addEventListener(ev, ()=>{ appTouched = true; }, { once:true, capture:true }));
+function runningBuild(){
+  const s = document.querySelector('script[src*="app.js?v="]');
+  const m = s && /app\.js\?v=(\w+)/.exec(s.getAttribute('src'));
+  return m ? m[1] : null;
+}
+let updateChecking = false, updateFound = false;
+async function checkForUpdate(){
+  if(updateChecking || updateFound || !navigator.onLine) return;
+  if(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()) return; // the APK ships its files
+  const cur = runningBuild(); if(!cur) return;
+  updateChecking = true;
+  try{
+    const res = await fetch('./index.html?u=' + Date.now(), { cache:'no-store' });
+    if(!res.ok) return;
+    const html = await res.text();
+    const m = /app\.js\?v=(\w+)/.exec(html);
+    if(!m || m[1] === cur) return;
+    // warm the new files so the reload is instant (and works if the network drops right after)
+    const files = [...html.matchAll(/(?:src|href)="((?:app|data|i18n|styles)\.(?:js|css)\?v=\w+)"/g)].map(x=>x[1]);
+    await Promise.all(files.map(f=> fetch(f).catch(()=>{})));
+    try{ const reg = await navigator.serviceWorker.getRegistration(); if(reg) await reg.update(); }catch(e){}
+    /* auto-reload only once per new build: if the reload still brought the old page (a slow CDN), just show the banner */
+    let tried = null; try{ tried = sessionStorage.getItem('waqt24_upd_try'); }catch(e){}
+    const quiet = tried !== m[1] && !appTouched && Date.now() - APP_OPENED_AT < 6000 && !document.getElementById('detailOverlay')?.classList.contains('active');
+    if(quiet){ updateFound = true; try{ sessionStorage.setItem('waqt24_upd_try', m[1]); }catch(e){} applyUpdate(); }
+    else if(tried !== m[1] || Date.now() - APP_OPENED_AT > 60000){ updateFound = true; showUpdateBanner(); }
+  }catch(e){}
+  finally{ updateChecking = false; }
+}
 if('serviceWorker' in navigator){
-  let hadController = !!navigator.serviceWorker.controller;
-  navigator.serviceWorker.addEventListener('controllerchange', ()=>{
-    if(hadController) showUpdateBanner();
-    hadController = true;
-  });
   window.addEventListener('load', ()=>{
     navigator.serviceWorker.register('sw.js').then(reg=>{
-      document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) reg.update().catch(()=>{}); });
-      setInterval(()=> reg.update().catch(()=>{}), 3600000);
+      document.addEventListener('visibilitychange', ()=>{ if(!document.hidden){ reg.update().catch(()=>{}); checkForUpdate(); } });
+      setInterval(()=>{ reg.update().catch(()=>{}); checkForUpdate(); }, 3600000);
     }).catch(()=>{});
   });
 }
+window.addEventListener('load', ()=> setTimeout(checkForUpdate, 600));
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && !('serviceWorker' in navigator)) checkForUpdate(); });
 
 /* Language switch: fade out, reload (the English layer starts on load), fade in on the same tab and settings page */
 function reloadSmooth(backToSettings){
@@ -8636,6 +8724,8 @@ function reloadSmooth(backToSettings){
     mythBusters:'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z',
     quiz:      '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/>',
     stats:     'M5 20v-9M12 20V5M19 20v-7',
+    hifz:      'M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5V19c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5zM12 6v13.5',
+    safar:     '<rect x="5" y="7" width="14" height="12" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M5 12h14M9 19v1M15 19v1"/>',
     tasbeeh:   '<circle cx="12" cy="4.5" r="1.9"/><circle cx="18" cy="8.2" r="1.9"/><circle cx="18" cy="15.8" r="1.9"/><circle cx="12" cy="19.5" r="1.9"/><circle cx="6" cy="15.8" r="1.9"/><circle cx="6" cy="8.2" r="1.9"/>',
     azaan:     'M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11',
     qaza:      '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
@@ -8820,9 +8910,21 @@ function reloadSmooth(backToSettings){
   try{ renderHero(); }catch(e){}
 
   /* ---- Quran page images: fade in once loaded (the shimmer shows until then) ---- */
-  const done = e=>{ const t = e.target; if(t && t.classList && t.classList.contains('quran-page-img')) t.classList.add('loaded'); };
+  const isPage = t=> t && t.classList && t.classList.contains('quran-page-img');
+  const done = e=>{ const t = e.target; if(!isPage(t)) return; t.classList.add('loaded'); t.classList.remove('failed');
+    const w = t.closest('.quran-page-wrap'), f = w && w.querySelector('.qp-fail'); if(f) f.remove(); };
+  /* A page that could not load (usually offline and not downloaded yet) says so, with a retry, instead of staying blank */
+  const fail = e=>{
+    const t = e.target; if(!isPage(t)) return;
+    t.classList.add('loaded','failed');
+    const w = t.closest('.quran-page-wrap'); if(!w || w.querySelector('.qp-fail')) return;
+    const box = document.createElement('div'); box.className = 'qp-fail';
+    box.innerHTML = `<div class="qp-fail-ic">📶</div><div>${navigator.onLine ? L({rur:'Page load nahi ho saka.', en:'The page could not load.'}) : L({rur:'Internet nahi hai, aur yeh page abhi download nahi hua.', en:'You are offline and this page is not downloaded yet.'})}</div><button type="button">${L({rur:'Dobara koshish karein', en:'Try again'})}</button>`;
+    box.querySelector('button').onclick = ev=>{ ev.stopPropagation(); box.remove(); t.classList.remove('loaded','failed'); const s = t.getAttribute('src'); t.removeAttribute('src'); t.src = s; };
+    w.appendChild(box);
+  };
   document.addEventListener('load', done, true);
-  document.addEventListener('error', done, true);
+  document.addEventListener('error', fail, true);
 })();
 /* ===== POLISH PASS: monthly timetable, vibration/sound switches, shortcuts, accessibility ===== */
 
@@ -11627,7 +11729,7 @@ function quizProfile(){
     { ic:'🔟', n:'10 Quiz', d:'10 quiz poore karein', ok: log.length >= 10 },
     { ic:'💯', n:'Poore Number', d:'Kisi quiz mein sab jawab sahi', ok: log.some(x=> x.total >= 5 && x.score === x.total) },
     { ic:'🔥', n:'3 Din Lagataar', d:'3 din lagataar quiz khelein', ok: streak >= 3 || maxQuizStreak(days) >= 3 },
-    { ic:'🗺️', n:'Har Category', d:'Har category ka quiz khelein', ok: QUIZ_CATEGORIES.every(c=> tried.has(c)) },
+    { ic:'🗺️', n:'Har Category', d:'Har category ka quiz khelein', ok: (ensureQuizBank(), QUIZ_CATEGORIES).every(c=> tried.has(c)) },
     { ic:'📚', n:'100 Sahi Jawab', d:'Kul 100 sahi jawab', ok: correct >= 100 }
   ];
   return { correct, quizzes:log.length, streak, week, level:QUIZ_LEVELS[li], next, badges };
@@ -12328,7 +12430,7 @@ function bmfWire(body, redraw){
   body.querySelectorAll('[data-fp]').forEach(b=> b.onclick = e=>{ e.stopPropagation(); bmfPick(b.dataset.fp, redraw); });
 }
 /* QUIZ from the Anbiya duas: show the dua and ask which prophet made it, and in which situation. Built from DUAS, so new Anbiya duas join the quiz automatically. */
-(function generateAnbiyaDuaQuiz(){
+queueQuizGen(function generateAnbiyaDuaQuiz(){
   const list = DUAS.filter(d=> d.cat === 'Anbiya (Mushkil Waqt)' && /: /.test(d.title)).map(d=>{
     const i = d.title.indexOf(': ');
     return { d, who:d.title.slice(0, i).replace('(AS)', 'AS'), when:d.title.slice(i + 2) };
@@ -12345,7 +12447,7 @@ function bmfWire(body, redraw){
   list.filter(x=> !/Muhammad/.test(x.who)).forEach(x=> mk('Ye dua kis Nabi ki hai?', x, 'who'));
   /* "Ye dua kis halat mein ki?" */
   list.forEach(x=> mk(`${x.who} ne ye dua kis halat mein ki?`, x, 'when'));
-})();
+});
 /* ============================================================
    SEEKHNE KE ZARIYE: recommended YouTube channels, series, movies, books, podcasts, websites, kids' content, courses.
    The tab and its sections are ready; ZARIYE_ITEMS is empty on purpose and is filled later from a reviewed list.
@@ -14127,6 +14229,7 @@ function khSurahShow(){
 let khF = null;
 function khSahiStart(){
   khTitle(L({ rur: 'Sahi ya Ghalat', en: 'True or False' })); khClear();
+  ensureQuizBank();
   const pool = QUIZ_BANK.filter(q=> q[1] && q[1].length >= 2 && typeof q[2] === 'number');
   khF = { pool: lzShuffle(pool), i: 0, ok: 0, lives: 3, t: 60, streak: 0, lock: false, over: false, log: [] };
   khSahiShow();
@@ -15338,7 +15441,7 @@ function openSunnahDetail(id){
 }
 
 /* QUIZ: category "Rozmarra Ki Sunnatein" (hand-written from the same booklet, so every answer is in the data above). [question, right, wrong1, wrong2, wrong3, explanation] */
-(function snQuiz(){
+queueQuizGen(function snQuiz(){
   const CAT = 'Rozmarra Ki Sunnatein';
   const Q = [
     ['Nabi ﷺ ke mutabiq kaun sa Islam behtar hai?', 'Khana khilana aur jaan-pehchaan ho ya na ho, sab ko salaam karna', 'Sirf rishtedaron ko salaam karna', 'Sirf bade logon se milna', 'Alag rehna', 'Bukhari, Muslim ki hadees ke mutabiq: khana khilana aur har kisi ko salaam karna.'],
@@ -15394,7 +15497,7 @@ function openSunnahDetail(id){
   if(QUIZ_CATEGORIES.indexOf(CAT) < 0) QUIZ_CATEGORIES.push(CAT);
   QUIZ_CAT_ICON[CAT] = '🌿';
   Q.forEach(q=>{ const opts = shuffleArr([q[1], q[2], q[3], q[4]]); QUIZ_BANK.push([q[0], opts, opts.indexOf(q[1]), CAT, undefined, { u:q[5], e:q[5] }]); });
-})();
+});
 /* ===== "4 Tasveer, 1 Surah" =====
    114 surahs, 4 small original SVG pictures each (no faces; no pictures of prophets, angels or other sacred figures: a symbol such as a staff, an ark or a lamp stands in).
    The pictures are memory aids only, taken from the user's list of themes; they are not tafseer. */
@@ -15561,6 +15664,560 @@ function khSpEnd(){
    SP_WHY[n-1] = [English, Roman Urdu]. Memory-aid text supplied by the user, not tafseer. */
 const SP_WHY = [["The Quran, dua, straight path, and sunrise represent praise of Allah, seeking guidance, and asking to be guided to the straight path.", "Quran, dua, seedha raasta aur subah ka suraj Allah ki hamd, hidayat talab karne aur seedhe raaste ki dua ki nishani hain."], ["The cow, golden calf, desert, and staff represent stories of Bani Israel, including the cow command and Prophet Musa.", "Gaay, sone ka bachda, registan aur asa Bani Israel ke waqiyat, gaay ke hukm aur Hazrat Musa (AS) ki taraf ishara karte hain."], ["The family, baby, palm tree, and mountain represent the family of Imran, Maryam, Isa, and themes of faith and steadfastness.", "Ghar, bachcha, khajoor ka darakht aur pahaad Imran ke khandaan, Maryam, Isa aur imaan o saabit-qadmi ke mazameen ki nishani hain."], ["The woman, orphan, balance, and inheritance represent the Surah's guidance on women's rights, orphans, justice, and inheritance.", "Aurat, yateem, tarazu aur wirasat Surah mein aurton ke huqooq, yatimon, insaaf aur wirasat ki hidayat ki nishani hain."], ["The table, bread, food, and grapes connect to the heavenly table of food requested by the disciples of Isa.", "Dastarkhwan, roti, khana aur angoor us aasmani dastarkhwan se judte hain jo Hazrat Isa (AS) ke sathiyon ne maanga tha."], ["The cow, sheep, camel, and goat represent livestock and the Surah's discussion of animals, provisions, and false religious practices.", "Gaay, bhed, oont aur bakri maweshi, aur Surah mein janwaron, rizq aur galat mazhabi rasmon ke zikr ki nishani hain."], ["The mountain, Adam and Hawwa, staff, and ruins represent the stories of creation, prophets, and ancient peoples.", "Pahaad, Adam aur Hawwa ka qissa, asa aur khandar takhleeq, anbiya aur purani qaumon ke waqiyat ki nishani hain."], ["The treasure, coins, camp, and gathering represent the spoils of war and the lessons of the Battle of Badr.", "Khazana, sikkay, khaima aur ijtima maal-e-ghanimat aur Ghazwa-e-Badr ke sabaq ki nishani hain."], ["The mosque, desert journey, parchment, and seeking forgiveness represent repentance, accountability, and the Surah's historical context.", "Masjid, registan ka safar, kaghaz ka paara aur istighfar tauba, jawabdehi aur Surah ke tareekhi pas-manzar ki nishani hain."], ["The fish, ocean, boat, and storm represent Prophet Yunus and the signs of Allah in nature.", "Machhli, samandar, kashti aur tufan Hazrat Yunus (AS) aur qudrat mein Allah ki nishaniyon ki taraf ishara hain."], ["The ark, flood, ruins, and wind represent the stories of Prophet Nuh, Hud, and other nations destroyed for rejecting their messengers.", "Kashti, tufan, khandar aur hawa Hazrat Nuh (AS), Hazrat Hud (AS) aur un qaumon ke qissay hain jo apne rasoolon ko jhutlane par tabah hui."], ["The well, shirt, stars, and palace represent the major events of Prophet Yusuf's story.", "Kuan, qameez, sitare aur mahal Hazrat Yusuf (AS) ke qissay ke ahem waqiyat ki nishani hain."], ["The thunder, lightning, rain, and mountains represent Allah's signs in nature and His power over creation.", "Garaj, bijli, baarish aur pahaad qudrat mein Allah ki nishaniyon aur takhleeq par uski qudrat ki nishani hain."], ["The Kaaba, desert, fire, and father-son imagery represent Prophet Ibrahim's faith, sacrifice, and supplications.", "Kaaba, registan, aag aur baap-beta Hazrat Ibrahim (AS) ke imaan, qurbani aur duaon ki nishani hain."], ["The rocky mountains, ancient city, desert, and ruins represent the people of Al-Hijr and the warnings to ancient nations.", "Pathreele pahaad, purana shehar, registan aur khandar Hijr ke logon aur purani qaumon ko di gayi tanbeeh ki nishani hain."], ["The bee, honeycomb, flowers, and honey represent the bee and Allah's blessings and signs in creation.", "Shahad ki makkhi, chhatta, phool aur shahad makkhi aur takhleeq mein Allah ki naimaton aur nishaniyon ki taraf ishara hain."], ["The night sky, Al-Aqsa, stars, and journey represent the Night Journey of Prophet Muhammad ﷺ.", "Raat ka aasman, Masjid-e-Aqsa, sitare aur safar Nabi ﷺ ke safar-e-Isra (Raat ke safar) ki nishani hain."], ["The cave, dog, fish, and garden represent the Companions of the Cave and the Surah's other major stories.", "Ghaar, kutta, machhli aur baagh Ashab-e-Kahf aur Surah ke dusre ahem qissay ki nishani hain."], ["The palm tree, baby, woman, and prayer represent Maryam, the miraculous birth of Isa, and Allah's mercy.", "Khajoor ka darakht, bachcha, aurat aur dua Hazrat Maryam (AS), Hazrat Isa (AS) ki mojiza-i paidaish aur Allah ki rahmat ki nishani hain."], ["The staff, burning bush, sea, and calf represent Prophet Musa's mission and his encounter with Pharaoh and Bani Israel.", "Asa, jalti jhaadi, samandar aur bachda Hazrat Musa (AS) ke mission aur Firaun o Bani Israel se unke muqabile ki nishani hain."], ["The ark, fish, stars, and prophets represent the stories of many prophets and their devotion to Allah.", "Kashti, machhli, sitare aur anbiya kayi anbiya ke qissay aur Allah ke liye unki ibadat ki nishani hain."], ["The Kaaba, pilgrims, sheep, and mountains represent Hajj, sacrifice, and the sacred rites of pilgrimage.", "Kaaba, hajji, bhed aur pahaad Hajj, qurbani aur manasik-e-Hajj ki nishani hain."], ["The embryo, boat, livestock, and prayer represent the qualities of believers, human creation, and the stories of messengers.", "Janeen, kashti, maweshi aur namaz momineen ki sifaat, insan ki takhleeq aur rasoolon ke qissay ki nishani hain."], ["The lamp, light, modest clothing, and bright sky represent the Surah's famous Light Verse and guidance on modesty and purity.", "Chiraagh, roshni, haya-daar libaas aur roshan aasman Aayat-e-Noor aur haya o paakizgi ki hidayat ki nishani hain."], ["The Quran, balance, rain, and sky represent the Criterion between truth and falsehood and Allah's signs.", "Quran, tarazu, baarish aur aasman haq o baatil ke darmiyan farq (Furqan) aur Allah ki nishaniyon ki taraf ishara hain."], ["The poet, staff, sea, and camel represent the stories of prophets and the Surah's discussion of poets and revelation.", "Shayar, asa, samandar aur oont anbiya ke qissay aur Surah mein shayaron aur wahi ke zikr ki nishani hain."], ["The ant, hoopoe, throne, and palace represent the story of Prophet Sulayman and the Queen of Sheba.", "Cheenti, hudhud, takht aur mahal Hazrat Sulaiman (AS) aur Malika-e-Saba ke qissay ki nishani hain."], ["The basket, river, baby, and palace represent the early life of Prophet Musa and his journey from the river to Pharaoh's palace.", "Tokri, darya, bachcha aur mahal Hazrat Musa (AS) ki ibtidai zindagi, darya se Firaun ke mahal tak ke safar ki nishani hain."], ["The spider, web, house, and cave represent the Surah's comparison of false reliance to the fragile spider's house.", "Makdi, jaala, ghar aur ghaar jhoote sahare ki makdi ke kamzor ghar se di gayi misaal ki nishani hain."], ["The ancient ruins, map, mosaic, and sunrise represent the Romans' historical defeat and later victory, alongside signs of Allah.", "Purane khandar, naqsha, mosaic aur subah Romiyon ki shikast aur baad ki fatah, aur Allah ki nishaniyon ki taraf ishara hain."], ["The wise man, child, tree, and sea represent Luqman's advice to his son and wisdom about faith and character.", "Dana aadmi, bachcha, darakht aur samandar Luqman (AS) ki apne bete ko nasihat, imaan aur kirdar ki hikmat ki nishani hain."], ["The prostrating person, stars, earth, and Quran represent creation, revelation, and the humility of believers in worship.", "Sajda karne wala, sitare, zameen aur Quran takhleeq, wahi aur ibadat mein momineen ki aajizi ki nishani hain."], ["The city, trench, shield, and family represent the Battle of the Trench and the Surah's guidance for the Muslim community.", "Shehar, khandaq, dhaal aur khandaan Ghazwa-e-Khandaq aur Muslim ummat ke liye Surah ki hidayat ki nishani hain."], ["The ancient kingdom, birds, throne, and garden represent the people of Saba, Prophet Sulayman, and blessings that can be lost through ingratitude.", "Qadeem saltanat, parinday, takht aur baagh Saba ki qaum, Hazrat Sulaiman (AS) aur nashukri se naimat chhin jane ki nishani hain."], ["The angel wings, clouds, mountains, and rain represent Allah as Creator and the signs of His power and mercy.", "Farishton ke par, baadal, pahaad aur baarish Allah ke Khaliq hone aur uski qudrat o rahmat ki nishaniyon ki taraf ishara hain."], ["The village, messengers, stars, and garden represent the story of the messengers sent to a town and signs of resurrection.", "Basti, qasid, sitare aur baagh basti mein bheje gaye qasidon ke qissay aur qayamat ki nishaniyon ki taraf ishara hain."], ["The angels, birds, sheep, and stars represent angels arranged in ranks, prophetic stories, and the sacrifice of Prophet Ibrahim.", "Farishte, parinday, bhed aur sitare safein banaye hue farishte, anbiya ke qissay aur Hazrat Ibrahim (AS) ki qurbani ki nishani hain."], ["The Arabic letter Sad, horse, mountains, and throne represent the Surah's opening letter and stories of Dawud, Sulayman, and other prophets.", "Harf Sad, ghoda, pahaad aur takht Surah ke aaghaz ke harf aur Hazrat Dawood (AS), Hazrat Sulaiman (AS) wagairah ke qissay ki nishani hain."], ["The groups of people, gates, mountains, and book represent people being gathered in groups and the final judgment.", "Logon ke giroh, darwaze, pahaad aur kitab logon ke giroh dar giroh jama hone aur aakhri faisle ki nishani hain."], ["The dua, night sky, palace, and forgiveness represent Allah's forgiveness, the believer from Pharaoh's family, and the call to faith.", "Dua, raat ka aasman, mahal aur maghfirat Allah ki maghfirat, Firaun ke khandaan ke momin aur imaan ki dawat ki nishani hain."], ["The Quran, ears, eyes, earth, and sky represent revelation explained clearly and the signs of Allah in creation.", "Quran, kaan, aankhein, zameen aur aasman wazeh bayan ki hui wahi aur takhleeq mein Allah ki nishaniyon ki taraf ishara hain."], ["The consultation circle, people talking, Quran, and mountain represent consultation, revelation, and the importance of collective guidance.", "Mashware ka halqa, baat karte log, Quran aur pahaad mashware, wahi aur ijtimai hidayat ki ahmiyat ki nishani hain."], ["Gold, ornaments, palace, and throne represent worldly luxury and the Surah's warning against being deceived by wealth.", "Sona, zewar, mahal aur takht dunyawi shaan o shaukat aur daulat ke dhoke se tanbeeh ki nishani hain."], ["Smoke, fire, dark sky, and ancient city represent the warning of smoke and the destruction of rejecting nations.", "Dhuan, aag, andhera aasman aur purana shehar dhuen ki tanbeeh aur jhutlane wali qaumon ki tabahi ki nishani hain."], ["The kneeling person, footprints, book, and sea represent people kneeling before judgment and the signs of Allah in creation.", "Ghutnon ke bal baitha shakhs, qadmon ke nishan, kitab aur samandar faisle ke din ghutnon ke bal girne aur takhleeq mein Allah ki nishaniyon ki taraf ishara hain."], ["The sand dunes, ancient ruins, camel, and wind represent the people of Al-Ahqaf and the warnings delivered by Prophet Hud.", "Reet ke teele, purane khandar, oont aur hawa Ahqaf ki qaum aur Hazrat Hud (AS) ki di hui tanbeeh ki nishani hain."], ["The Quran, river, shield, and gathering represent faith, struggle, and the Surah's guidance concerning believers and conflict.", "Quran, nehar, dhaal aur ijtima imaan, jaddo-jehad aur momineen o jang se mutalliq Surah ki hidayat ki nishani hain."], ["The open gate, Kaaba, treaty parchment, and sunrise represent the Treaty of Hudaybiyyah and the victory it brought.", "Khula darwaza, Kaaba, muahede ka kaghaz aur subah Sulh-e-Hudaibiya aur us se milne wali fatah ki nishani hain."], ["The rooms, doors, people talking, and gathering represent the etiquette, manners, and social guidance taught to believers.", "Hujre, darwaze, baat karte log aur ijtima adab, akhlaq aur muashrati hidayat ki nishani hain."], ["The Arabic letter Qaf, mountains, garden, and sky represent the Surah's opening letter and themes of resurrection and creation.", "Harf Qaf, pahaad, baagh aur aasman Surah ke aaghaz ke harf aur qayamat o takhleeq ke mazameen ki nishani hain."], ["The wind, sand, clouds, and table represent winds that scatter, divine signs, and the story of Ibrahim's guests.", "Hawa, ret, baadal aur dastarkhwan bikherne wali hawaon, Allah ki nishaniyon aur Hazrat Ibrahim (AS) ke mehmanon ke qissay ki nishani hain."], ["The mountain, Quran, ocean, and clouds represent the Mount, revelation, and warnings about the Hereafter.", "Pahaad, Quran, samandar aur baadal Koh-e-Tur, wahi aur aakhirat ki tanbeeh ki nishani hain."], ["The star, night sky, tree, and angel represent the star, revelation, and the vision of the Prophet ﷺ.", "Sitara, raat ka aasman, darakht aur farishta sitare, wahi aur Nabi ﷺ ke manzar ki nishani hain."], ["The moon, night sky, ship, and ruins represent the splitting of the moon and stories of past nations.", "Chand, raat ka aasman, kashti aur khandar chand ke do tukde hone aur guzishta qaumon ke qissay ki nishani hain."], ["The fruit, balance, water, and pearls represent Allah's countless blessings, justice, and beauty in creation.", "Phal, tarazu, paani aur moti Allah ki be-shumar naimatein, adl aur takhleeq ki khoobsurti ki nishani hain."], ["The three groups, garden, fire, and stars represent the events of the Last Day and the different destinies of people.", "Teen giroh, baagh, aag aur sitare qayamat ke waqiyat aur logon ke mukhtalif anjaam ki nishani hain."], ["The iron, blacksmith, balance, and rain represent iron, justice, and the signs and blessings Allah provides.", "Lohe, lohar, tarazu aur baarish lohe, adl aur Allah ki ata ki hui naimaton aur nishaniyon ki taraf ishara hain."], ["The woman, meeting, people listening, and house represent the woman who pleaded her case and the Surah's guidance on private conversations.", "Aurat, majlis, sunte log aur ghar us aurat jisne apna muqadma pesh kiya, aur nijee guftagu ki hidayat ki nishani hain."], ["The gathering, palm trees, city, and sunset represent the expulsion of Banu Nadir and lessons about gathering and remembrance.", "Ijtima, khajoor ke darakht, shehar aur ghuroob-e-aftab Banu Nazeer ke nikalne aur jama hone o yaad rakhne ke sabaq ki nishani hain."], ["The woman, letter, caravan, and community represent believing women, migration, and the Surah's guidance on loyalty and relationships.", "Aurat, khat, qafila aur bastiy mominaat, hijrat aur wafadari o rishton ki hidayat ki nishani hain."], ["The rows of people, bricks, straight lines, and banner represent believers standing united and striving together in Allah's cause.", "Safon mein log, eentein, seedhi lakeerein aur parcham momineen ke mutahid khade hone aur Allah ki raah mein koshish ki nishani hain."], ["The mosque, congregation, Friday calendar, and Quran represent Friday prayer and the importance of remembering Allah.", "Masjid, jamaat, Juma ka calendar aur Quran Juma ki namaz aur Allah ke zikr ki ahmiyat ki nishani hain."], ["The mask, talking people, tongue, and heart represent hypocrisy, deceptive speech, and the contrast between appearance and belief.", "Naqab, baat karte log, zaban aur dil nifaq, dhoke ki baat aur zahir o baatin ke farq ki nishani hain."], ["The balance, family, coins, and crowd represent the Day of Loss and Gain, faith, and the tests of wealth and family.", "Tarazu, khandaan, sikkay aur hujoom nuqsaan o faida ke din, imaan aur maal o aulad ki aazmaish ki nishani hain."], ["The marriage document, house, calendar, and rain represent divorce rulings, waiting periods, and Allah's promise of provision.", "Nikah ka kaghaz, ghar, calendar aur baarish talaq ke ahkam, iddat aur Allah ke rizq ke wade ki nishani hain."], ["The honey, home, women, and closed door represent an incident in the Prophet's household and guidance about family and repentance.", "Shahad, ghar, auratein aur band darwaza Nabi ﷺ ke ghar ke ek waqiye aur khandani hidayat o tauba ki nishani hain."], ["The stars, sky, crown, and water represent Allah's sovereignty, creation, and the signs of His power.", "Sitare, aasman, taaj aur paani Allah ki badshahat, takhleeq aur uski qudrat ki nishaniyon ki taraf ishara hain."], ["The pen, ink, garden, and written page represent the pen, good character, and the story of the garden owners.", "Qalam, siyahi, baagh aur likha hua safha qalam, achhe akhlaq aur baagh walon ke qissay ki nishani hain."], ["The balance, mountains, sky, and book represent the inevitable reality of Judgment Day and the records of deeds.", "Tarazu, pahaad, aasman aur kitab qayamat ki yaqini haqeeqat aur aamal-naame ki nishani hain."], ["The staircase, ladder, sky, and praying person represent the ascending paths, patience, and the Day of Judgment.", "Seedhi, zeena, aasman aur namaz padhta shakhs buland hone wale raaston, sabr aur qayamat ke din ki nishani hain."], ["The ark, rain, flood, and old man represent Prophet Nuh and his long call to his people.", "Kashti, baarish, tufan aur buzurg Hazrat Nuh (AS) aur unki apni qaum ko lambi dawat ki nishani hain."], ["The night desert, listening group, Quran, and fire represent the jinn listening to and responding to the Quran.", "Raat ka registan, sunne wala giroh, Quran aur aag jinnaat ke Quran sunne aur us par ravayye ki nishani hain."], ["The blanket, night sky, Quran, and prayer represent the Prophet ﷺ wrapped in his garment and the command to pray at night.", "Kambal, raat ka aasman, Quran aur namaz Nabi ﷺ ke kapde mein lipte hone aur raat ko namaz ke hukm ki nishani hain."], ["The cloak, mountain, warning, and fire represent the Prophet ﷺ wrapped up and commanded to arise and warn.", "Chadar, pahaad, tanbeeh aur aag Nabi ﷺ ke chadar odhne aur uth kar daraane ke hukm ki nishani hain."], ["The bones, sun, earth, and human face represent resurrection, the human soul, and the Day of Judgment.", "Haddiyan, suraj, zameen aur insan dobara zinda hone, insani nafs aur qayamat ke din ki nishani hain."], ["The human, water, food, and garden represent human creation, gratitude, and the rewards of the righteous.", "Insan, paani, khana aur baagh insani takhleeq, shukr aur nekokaron ke inaam ki nishani hain."], ["The wind, clouds, feathers, and fire represent the winds sent forth and repeated warnings about the Day of Judgment.", "Hawa, baadal, par aur aag bheji gayi hawaon aur qayamat ke din ki baar baar tanbeeh ki nishani hain."], ["The mountains, rain, plants, day, and night represent the great news of resurrection and Allah's signs in creation.", "Pahaad, baarish, nabatat, din aur raat dobara uthne ki badi khabar aur takhleeq mein Allah ki nishaniyon ki taraf ishara hain."], ["The angels, stars, staff, and palace represent angels, the story of Musa and Pharaoh, and the Hereafter.", "Farishte, sitare, asa aur mahal farishton, Hazrat Musa (AS) o Firaun ke qissay aur aakhirat ki nishani hain."], ["The blind person, Quran, food, and faces represent the incident of the blind companion and reminders of human creation and provision.", "Nabina shakhs, Quran, khana aur chehre nabina sahabi ke waqiye aur insani takhleeq o rizq ki yaad-dahani ki nishani hain."], ["The darkened sun, scattered stars, camel, and night sky represent the cosmic events described when the world is transformed at the end.", "Be-noor suraj, bikhre sitare, oont aur raat ka aasman aakhir mein jab dunya badal jayegi, us waqt ke kaenati waqiyat ki nishani hain."], ["The cracked sky, stars, ocean, and graves represent the sky splitting, the stars scattering, and graves being opened.", "Phata aasman, sitare, samandar aur qabrein aasman ke phatne, sitaron ke bikharne aur qabron ke ulat jane ki nishani hain."], ["The balance, market, weights, and measuring cup represent cheating in measurements and the warning against dishonest trade.", "Tarazu, bazaar, wazan aur naapne ka pyala naap-tol mein kami karne aur beimani ki tijarat se tanbeeh ki nishani hain."], ["The sky, moon, earth, and book represent the sky splitting, the earth changing, and people receiving their records.", "Aasman, chand, zameen aur kitab aasman ke phatne, zameen ke badalne aur logon ko aamal-naama milne ki nishani hain."], ["The stars, night sky, fire trench, and people represent the constellations and the story of the people of the trench.", "Sitare, raat ka aasman, aag ki khandaq aur log buroojon aur Ashab-ul-Ukhdood (khandaq wale) ke qissay ki nishani hain."], ["The bright star, night sky, human, and water represent the night visitor and Allah's reminder of human creation.", "Roshan sitara, raat ka aasman, insan aur paani raat ko aane wale (tariq) aur Allah ki insani takhleeq ki yaad-dahani ki nishani hain."], ["The mountains, green plants, sky, and Quran represent glorifying Allah, creation, and His guidance.", "Pahaad, hari ghaas, aasman aur Quran Allah ki tasbeeh, takhleeq aur uski hidayat ki nishani hain."], ["The faces, camel, sky, and mountains represent the overwhelming Day of Judgment and signs of Allah in nature.", "Chehre, oont, aasman aur pahaad chha jane wale qayamat ke din aur qudrat mein Allah ki nishaniyon ki nishani hain."], ["The dawn, pillars, ancient city, and sunrise represent the dawn and the stories of powerful nations such as 'Ad and Thamud.", "Fajr ki roshni, sutoon, purana shehar aur suraj ka tulu Fajr aur Aad o Samood jaisi taaqatwar qaumon ke qissay ki nishani hain."], ["Makkah, mountain, steep path, and feeding the poor represent the sacred city and the difficult path of righteousness.", "Makkah, pahaad, dushwar raasta aur miskeen ko khana khilana muqaddas shehar aur nekii ke mushkil raaste ki nishani hain."], ["The sun, moon, camel, and desert represent the sun and moon and the story of the people of Thamud.", "Suraj, chand, oont aur registan suraj o chand aur Samood ki qaum ke qissay ki nishani hain."], ["The night, fire, road, and charity represent night and the contrast between giving generously and withholding.", "Raat, aag, raasta aur sadqa raat aur dil kholkar dene aur rokne walon ke farq ki nishani hain."], ["The sunrise, orphan, needy person, and bright sky represent the morning light and reassurance to the Prophet ﷺ.", "Suraj ka tulu, yateem, zarooratmand aur roshan aasman subah ki roshni aur Nabi ﷺ ko tasalli ki nishani hain."], ["The open chest, burden, mountain, and staircase represent the expansion of the Prophet's chest, relief from hardship, and ease after difficulty.", "Khula seena, bojh, pahaad aur zeena Nabi ﷺ ke seene ke kushada hone, mushkil se rahat aur tangi ke baad aasani ki nishani hain."], ["The fig, olive, mountain, and city represent the fig and olive and the places associated with revelation.", "Anjeer, zaitoon, pahaad aur shehar anjeer o zaitoon aur wahi se judi jaghon ki nishani hain."], ["The book, pen, human, and embryo represent the first revealed verses, reading, writing, and human creation.", "Kitab, qalam, insan aur janeen pehli nazil hone wali aayaat, parhne, likhne aur insani takhleeq ki nishani hain."], ["The night sky, Quran, stars, and light represent Laylat al-Qadr and the night the Quran was revealed.", "Raat ka aasman, Quran, sitare aur roshni Laylatul Qadr aur Quran ke nuzool ki raat ki nishani hain."], ["The Quran, parchment, people, and prayer represent clear proof, revelation, and the response of people to guidance.", "Quran, kaghaz ka paara, log aur namaz wazeh daleel, wahi aur hidayat par logon ke radd-e-amal ki nishani hain."], ["The earthquake, rocks, footprints, and shaking ground represent the earth's violent shaking and the revelation of people's deeds.", "Zalzala, chattanein, qadmon ke nishan aur larazti zameen zameen ke shadeed hilne aur logon ke aamal zahir hone ki nishani hain."], ["The horses, dust, dawn, and running animals represent the charging horses described in the Surah.", "Ghode, gard, fajr aur daudte janwar Surah mein bayan kiye gaye hamla karte ghodon ki nishani hain."], ["The scales, mountains, fire, and flying moths represent the striking calamity of Judgment Day and the weighing of deeds.", "Tarazu, pahaad, aag aur udte patange qayamat ke din ki khat-khatane wali musibat aur aamal ke tolne ki nishani hain."], ["The coins, houses, cemetery, and counting represent competition for worldly wealth and the distraction it causes.", "Sikkay, makanat, qabristan aur ginti dunyawi maal mein muqabile aur us ki ghaflat ki nishani hain."], ["The clock, sunset, people, and path represent time and the Surah's reminder that humanity is in loss except those who believe and do good.", "Ghadi, ghuroob-e-aftab, log aur raasta waqt aur is yaad-dahani ki nishani hain ke insan khasare mein hai, siwaye imaan walon aur nek amal walon ke."], ["The coins, whispering, fire, and wealth represent mocking others, slander, and the obsession with accumulating wealth.", "Sikkay, sargoshi, aag aur daulat doosron ka mazaq udane, chughli aur maal jama karne ke junoon ki nishani hain."], ["The elephant, birds, Kaaba, and desert represent the army of the elephant and Allah's protection of the Sacred House.", "Haathi, parinday, Kaaba aur registan Ashab-e-Fil (haathi wale lashkar) aur Allah ki Baitullah ki hifazat ki nishani hain."], ["The caravan, winter clothes, summer sun, and Kaaba represent Quraysh's seasonal trade journeys and Allah's provision and protection.", "Qafila, sardi ke kapde, garmi ka suraj aur Kaaba Quraish ke mausami tijarati safar aur Allah ke rizq o hifazat ki nishani hain."], ["The orphan, prayer, water cup, and charity represent neglecting the needy, showing off in prayer, and withholding small acts of kindness.", "Yateem, namaz, paani ka pyala aur sadqa zarooratmandon ko nazar-andaz karne, dikhawe ki namaz aur chhoti nekiyan rokne ki nishani hain."], ["The river, flowing water, prayer, and sacrifice represent the abundant blessing granted to the Prophet ﷺ and the command to pray and sacrifice.", "Nehar, behta paani, namaz aur qurbani Nabi ﷺ ko ata hui kasrat ki khair aur namaz o qurbani ke hukm ki nishani hain."], ["The Kaaba, prayer, Quran, and different paths represent the declaration of separation between Islamic worship and disbelief.", "Kaaba, namaz, Quran aur mukhtalif raaste Islami ibadat aur kufr ke darmiyan alag hone ke aelaan ki nishani hain."], ["The crowd, open gates, mosque, and raised hands represent Allah's help, victory, and people entering Islam in crowds.", "Hujoom, khule darwaze, masjid aur uthe hue haath Allah ki madad, fatah aur logon ke giroh dar giroh Islam mein dakhil hone ki nishani hain."], ["The rope, palm fiber, fire, and ruined house represent Abu Lahab and his wife's punishment and hostility toward the Prophet ﷺ.", "Rassi, khajoor ke resha, aag aur barbad ghar Abu Lahab aur uski biwi ki saza aur Nabi ﷺ se dushmani ki nishani hain."], ["The number one, bright light, clear sky, and single object represent Allah's absolute oneness and uniqueness.", "Number ek, roshan noor, saaf aasman aur akeli cheez Allah ki mukammal wahdaniyat aur yakta hone ki nishani hain."], ["The sunrise, dark night, moon, and protective hands represent seeking Allah's protection from the evils of creation.", "Subah ka tulu, andheri raat, chand aur hifazati haath makhlooq ke shar se Allah ki panah mangne ki nishani hain."], ["The human, heart, whisper, and crowd represent seeking refuge in Allah from the whispering of Shaytan among people.", "Insan, dil, waswasa aur hujoom logon mein shaitan ke waswase se Allah ki panah mangne ki nishani hain."]];
 const spWhy = n=> L({ en: SP_WHY[n - 1][0], rur: SP_WHY[n - 1][1] });
+/* ============================================================
+   EXTRAS (Dec 2026): Azaan se pehle yaad-dahani, Juma ki tayyari, Safar mode, Hifz tracker,
+   maahana heatmap, namaz ke baad ke azkaar, Hadees quiz, quiz ka category-wise nateeja,
+   Namaz mein phone silent (Android app). Everything here is opt-in except the Friday card.
+   ============================================================ */
+function xState(){
+  if(!state.preAzan || typeof state.preAzan !== 'object') state.preAzan = {};
+  if(!state.juma || typeof state.juma !== 'object') state.juma = { card:true, remind:false, done:{} };
+  if(!state.juma.done) state.juma.done = {};
+  if(!state.safar || typeof state.safar !== 'object') state.safar = { on:false };
+  if(!state.hifz || typeof state.hifz !== 'object') state.hifz = {};
+  if(!state.extras || typeof state.extras !== 'object') state.extras = { afterSalah:false, hadithQuiz:false, quizBreakdown:false };
+  if(!state.afterSalah || typeof state.afterSalah !== 'object') state.afterSalah = {};
+  if(!state.silent || typeof state.silent !== 'object') state.silent = { on:false, mode:'vibrate', juma:45, p:{} };
+  FIVE.forEach(k=>{ if(!state.silent.p[k]) state.silent.p[k] = { on:true, start:'10', dur:20 }; });
+  return state;
+}
+xState();
+const xIcon = k=> (PRAYER_META[k] && PRAYER_META[k].icon) || '🕌';
+const xLabel = k=> (typeof PRAYER_LABEL !== 'undefined' && PRAYER_LABEL[k]) || k;
+const xSw = (id, on)=> `<div class="switch ${on ? 'on' : ''}" id="${id}" role="switch" aria-checked="${on ? 'true' : 'false'}" tabindex="0"><div class="knob"></div></div>`;
+const xRow = (title, sub, ctl)=> `<div class="roza-toggle" style="padding:8px 0; gap:10px;"><span style="font-size:13px; font-weight:600;">${title}${sub ? `<span style="display:block; font-size:10.5px; color:var(--sub); font-weight:500; margin-top:2px;">${sub}</span>` : ''}</span>${ctl}</div>`;
+function xResched(){ try{ scheduleNotifications(true); }catch(e){} try{ if(typeof nativeSchedule === 'function') nativeSchedule(true); }catch(e){} try{ silentSync(true); }catch(e){} }
+function xIsNative(){ try{ return !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()); }catch(e){ return false; } }
+
+/* ------------------------------------------------------------
+   Extra notifications: one list for the web timers and the Android schedule.
+   [{ at:Date, title, body, key }]. native=true also adds the jamaat and learning reminders,
+   which the browser already schedules elsewhere.
+   ------------------------------------------------------------ */
+function extraNotifPlan(day, native){
+  xState();
+  const out = [], sched = buildSchedule(day), dk = dayKey(day);
+  const byKey = {}; sched.forEach(p=>{ byKey[p.key] = p; });
+  /* 4. Azaan se pehle */
+  FIVE.forEach(k=>{
+    const m = +state.preAzan[k] || 0, p = byKey[k]; if(!m || !p) return;
+    const isJuma = k === 'zuhr' && day.getDay() === 5;
+    out.push({ at:new Date(p.start.getTime() - m * 60000), key:dk + 'pre' + k,
+      title:`⏳ ${isJuma ? L({rur:'Juma', en:'Jumu\u2019ah'}) : p.name} ${L({rur:'ki Azaan', en:'Azaan in'})} ${m} ${L({rur:'minute mein', en:'minutes'})}`,
+      body:L({rur:'Wuzu aur tayyari ka waqt hai.', en:'Time to make wudu and get ready.'}) });
+  });
+  /* 6. Juma: Jumeraat ki shaam (Juma ki raat shuru) aur Juma ki subah */
+  if(state.juma.remind){
+    if(day.getDay() === 4 && byKey.maghrib) out.push({ at:new Date(byKey.maghrib.start.getTime() + 15 * 60000), key:dk + 'jumaN',
+      title:L({rur:'🌙 Juma ki raat shuru ho gayi', en:'🌙 The night of Jumu\u2019ah has begun'}),
+      body:L({rur:'Surah Kahf padhne aur Nabi ﷺ par kasrat se durood bhejne ka waqt.', en:'A good time to recite Surah al-Kahf and send abundant salawat on the Prophet ﷺ.'}) });
+    if(day.getDay() === 5 && byKey.zuhr) out.push({ at:new Date(byKey.zuhr.start.getTime() - 90 * 60000), key:dk + 'jumaD',
+      title:L({rur:'🕌 Juma Mubarak: tayyari ka waqt', en:'🕌 Jumu\u2019ah Mubarak: time to get ready'}),
+      body:L({rur:'Ghusl, saaf kapde, khushbu, aur masjid jaldi pahunchein.', en:'Ghusl, clean clothes, perfume, and reach the masjid early.'}) });
+  }
+  if(native){
+    try{
+      const iq = iqamahState();
+      if(iq.on && iq.remind > 0) FIVE.forEach(k=>{
+        const p = byKey[k]; if(!p) return; const j = jamaatTime(p, day); if(!j) return;
+        out.push({ at:new Date(j.getTime() - iq.remind * 60000), key:dk + 'iq' + k, title:`🕌 ${p.name} ${L({rur:'ki jamaat', en:'jamaat at'})} ${fmtTimeCompact(j)}`, body:`${iq.remind} ${L({rur:'minute baaqi hain.', en:'minutes left.'})}` });
+      });
+    }catch(e){}
+    const lt = String(state.notif.learnTime || '08:00').split(':').map(Number);
+    const at = new Date(day); at.setHours(lt[0] || 0, lt[1] || 0, 0, 0);
+    const dayNo = Math.floor(new Date(day).setHours(12, 0, 0, 0) / 86400000);
+    if(state.notif.lafz){ try{ const off = Math.round((new Date(day).setHours(0,0,0,0) - new Date().setHours(0,0,0,0)) / 86400000); const w = KHAAS_SHABD[dailyWordIndex(off)]; out.push({ at, key:dk + 'lafz', title:'📚 ' + L({rur:'Aaj ka lafz', en:'Word of the day'}) + ': ' + w.tr, body:w.m }); }catch(e){} }
+    if(state.notif.hadees){ const h = HADEES[dayNo % HADEES.length]; out.push({ at:new Date(at.getTime() + 60000), key:dk + 'hadees', title:'📖 ' + L({rur:'Aaj ki Hadees', en:'Hadith of the day'}) + ' (' + String(h.src).replace(/\s*\(number nahi diya gaya\)/, '') + ')', body:hTxt(h) }); }
+  }
+  return out;
+}
+
+/* ------------------------------------------------------------
+   Settings: extra rows inside "Yaad-dahaniyan" (Azaan se pehle, Juma)
+   ------------------------------------------------------------ */
+function renderNotifExtras(box){
+  if(!box) return; xState();
+  const opts = [0,5,10,15,20,30,45];
+  box.innerHTML = `
+    <div class="section-title" style="margin-top:0;">${L({rur:'Azaan se pehle yaad-dahani', en:'Reminder before Azaan'})}</div>
+    <div class="ramzan-card" style="margin:0 0 14px;">
+      ${FIVE.map(k=> xRow(`${xIcon(k)} ${xLabel(k)}`, '', `<select class="az-select" data-pre="${k}" style="flex:0 0 auto; width:auto;">${opts.map(m=>`<option value="${m}" ${(+state.preAzan[k]||0)===m ? 'selected' : ''}>${m ? m + ' min ' + L({rur:'pehle', en:'before'}) : L({rur:'Off', en:'Off'})}</option>`).join('')}</select>`)).join('')}
+      <div style="font-size:10.5px; color:var(--sub); margin-top:6px;">${L({rur:'Juma ke din Zuhr wali yaad-dahani "Juma" ke naam se aati hai.', en:'On Fridays the Zuhr reminder is labelled Jumu\u2019ah.'})}</div>
+    </div>
+    <div class="section-title" style="margin-top:0;">${L({rur:'Juma ki tayyari', en:'Jumu\u2019ah preparation'})}</div>
+    <div class="ramzan-card" style="margin:0 0 14px;">
+      ${xRow(L({rur:'Juma ki yaad-dahani', en:'Jumu\u2019ah reminders'}), L({rur:'Jumeraat Maghrib ke baad (Surah Kahf, durood) aur Juma ko Zuhr se 1.5 ghanta pehle', en:'Thursday after Maghrib (Surah al-Kahf, salawat) and Friday 1.5 hours before Zuhr'}), xSw('xJumaRem', state.juma.remind))}
+      ${xRow(L({rur:'Juma ko Home par checklist', en:'Friday checklist on Home'}), L({rur:'Ghusl, khushbu, Surah Kahf, durood', en:'Ghusl, perfume, Surah al-Kahf, salawat'}), xSw('xJumaCard', state.juma.card !== false))}
+    </div>`;
+  box.querySelectorAll('[data-pre]').forEach(s=>{ s.onchange = async ()=>{
+    state.preAzan[s.dataset.pre] = +s.value; saveState();
+    if(+s.value && 'Notification' in window && Notification.permission === 'default'){ try{ await Notification.requestPermission(); }catch(e){} }
+    xResched();
+  }; });
+  box.querySelector('#xJumaRem').onclick = e=>{ state.juma.remind = !state.juma.remind; saveState(); e.currentTarget.classList.toggle('on', state.juma.remind); xResched(); };
+  box.querySelector('#xJumaCard').onclick = e=>{ state.juma.card = state.juma.card === false; saveState(); e.currentTarget.classList.toggle('on', state.juma.card); renderHome(); };
+}
+
+/* ------------------------------------------------------------
+   6. Juma checklist (Home, Fridays)
+   ------------------------------------------------------------ */
+const JUMA_LIST = [
+  { id:'ghusl', ic:'🚿', t:{rur:'Ghusl karein', en:'Take a ghusl'}, s:'Sahih Bukhari, Sahih Muslim' },
+  { id:'kapde', ic:'👕', t:{rur:'Saaf kapde, khushbu aur miswak', en:'Clean clothes, perfume and miswak'}, s:'Sahih Bukhari' },
+  { id:'jaldi', ic:'🚶', t:{rur:'Masjid jaldi pahunchein', en:'Reach the masjid early'}, s:'Sahih Bukhari, Sahih Muslim' },
+  { id:'khutba', ic:'🤫', t:{rur:'Khutba khamoshi se sunein', en:'Listen to the khutbah in silence'}, s:'Sahih Bukhari, Sahih Muslim' },
+  { id:'kahf', ic:'📖', t:{rur:'Surah Kahf padhein', en:'Recite Surah al-Kahf'}, s:L({rur:'Mustadrak Hakim, Bayhaqi (kai muhaddisin ne sahih kaha)', en:'Mustadrak al-Hakim, al-Bayhaqi (graded sahih by several scholars)'}) },
+  { id:'durood', ic:'💚', t:{rur:'Kasrat se durood padhein', en:'Send abundant salawat'}, s:'Sunan Abu Dawood, Sunan an-Nasa\u2019i' },
+  { id:'dua', ic:'🤲', t:{rur:'Dua ki khaas ghadi (Asr ke baad akhri waqt)', en:'The special hour of dua (last hour after Asr)'}, s:L({rur:'Bukhari, Muslim mein ghadi ka zikr; waqt par ulema ki raaye mukhtalif hai', en:'The hour is in Bukhari and Muslim; scholars differ on its exact time'}) },
+];
+function renderJumaBar(viewDate, isToday){
+  const old = document.getElementById('jumaBar'); if(old) old.remove();
+  xState();
+  if(!isToday || viewDate.getDay() !== 5 || state.juma.card === false) return;
+  const dk = dayKey(viewDate), done = state.juma.done[dk] || [];
+  const bar = document.createElement('div'); bar.id = 'jumaBar'; bar.className = 'x-bar juma-bar';
+  const open = !!window.__jumaOpen;
+  bar.innerHTML = `<div class="xb-head"><b>🕌 ${L({rur:'Juma Mubarak', en:'Jumu\u2019ah Mubarak'})} · ${done.length}/${JUMA_LIST.length}</b><span><button type="button" class="xb-tog" aria-expanded="${open}">${open ? '▴' : '▾'}</button><button type="button" class="xb-x" aria-label="${L({rur:'Aaj ke liye chhupayein', en:'Hide for today'})}">✕</button></span></div>`
+    + (open ? `<div class="xb-list">${JUMA_LIST.map(it=>`<label class="xb-item"><input type="checkbox" data-j="${it.id}" ${done.includes(it.id) ? 'checked' : ''}><span>${it.ic} ${L(it.t)}<small>${it.s}</small></span></label>`).join('')}
+      <div class="xb-acts"><button type="button" class="xb-kahf">📖 ${L({rur:'Surah Kahf kholein', en:'Open Surah al-Kahf'})}</button></div></div>` : '');
+  bar.onclick = e=>{
+    if(e.target.closest('.xb-tog')){ window.__jumaOpen = !window.__jumaOpen; renderJumaBar(viewDate, isToday); return; }
+    if(e.target.closest('.xb-x')){ state.juma.done[dk] = (state.juma.done[dk] || []).concat('_hide'); saveState(); bar.remove(); return; }
+    if(e.target.closest('.xb-kahf')){ try{ openOverlay(()=> renderQuranReader(QURAN_SURAHS[17].page)); }catch(err){} return; }
+  };
+  bar.onchange = e=>{
+    const id = e.target.dataset && e.target.dataset.j; if(!id) return;
+    const cur = new Set(state.juma.done[dk] || []); e.target.checked ? cur.add(id) : cur.delete(id);
+    state.juma.done[dk] = [...cur]; saveState();
+    const b = bar.querySelector('.xb-head b'); if(b) b.textContent = `🕌 ${L({rur:'Juma Mubarak', en:'Jumu\u2019ah Mubarak'})} · ${[...cur].filter(x=>x !== '_hide').length}/${JUMA_LIST.length}`;
+    if(e.target.checked) buzz(10);
+  };
+  if((state.juma.done[dk] || []).includes('_hide')) return;
+  document.getElementById('timesList').prepend(bar);
+}
+
+/* ------------------------------------------------------------
+   12. Safar (musafir) mode
+   ------------------------------------------------------------ */
+function safarOn(){ return !!(state.safar && state.safar.on); }
+function safarToggle(force){
+  xState();
+  state.safar.on = force === undefined ? !state.safar.on : !!force;
+  state.safar.since = state.safar.on ? Date.now() : 0;
+  saveState();
+  if(state.safar.on){ showToast(L({rur:'Safar mode on: Zuhr, Asr, Isha 2 rakaat (qasr)', en:'Travel mode on: Zuhr, Asr, Isha are 2 rak\u2019ahs (qasr)'}), '🧳'); safarLocate(true); }
+  else showToast(L({rur:'Safar mode band', en:'Travel mode off'}), '🏠');
+  renderHome();
+}
+/* While travelling, refresh the location from GPS when the app opens (at most every 20 minutes) */
+function safarLocate(manual){
+  if(!safarOn() || !navigator.geolocation) return;
+  if(!manual && state.safar.lastFix && Date.now() - state.safar.lastFix < 20 * 60000) return;
+  const go = ()=> navigator.geolocation.getCurrentPosition(pos=>{
+    const lat = pos.coords.latitude, lon = pos.coords.longitude, old = state.location || {};
+    state.safar.lastFix = Date.now();
+    const km = old.lat === undefined ? 999 : Math.hypot((lat - old.lat) * 111, (lon - old.lon) * 111 * Math.cos(lat * Math.PI / 180));
+    if(km > 5 || manual){
+      state.location = { name:L({rur:'Safar: maujooda jagah', en:'Travel: current location'}), lat, lon, source:'gps', tz:deviceTZ() };
+      saveState(); renderHome(); try{ renderCalendar(); }catch(e){} xResched();
+      if(km > 5) showToast(L({rur:'Nayi jagah ke hisaab se waqt badal diye', en:'Times updated for your new location'}), '📍');
+    } else saveState();
+  }, ()=>{ if(manual) showToast(L({rur:'Location nahi mil saki', en:'Could not get the location'}), '📍'); }, { timeout:12000, maximumAge:10 * 60000 });
+  if(manual || !navigator.permissions) return go();
+  navigator.permissions.query({ name:'geolocation' }).then(r=>{ if(r.state === 'granted') go(); }).catch(()=>{});
+}
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) safarLocate(false); });
+setTimeout(()=> safarLocate(false), 4000);
+function renderSafarBar(isToday){
+  const old = document.getElementById('safarBar'); if(old) old.remove();
+  if(!safarOn() || !isToday) return;
+  const bar = document.createElement('div'); bar.id = 'safarBar'; bar.className = 'x-bar safar-bar';
+  bar.innerHTML = `<div class="xb-head"><b>🧳 ${L({rur:'Safar mode', en:'Travel mode'})}</b><span class="xb-mini"><button type="button" class="xb-loc">📍 ${L({rur:'Jagah', en:'Location'})}</button><button type="button" class="xb-off">${L({rur:'Band', en:'Off'})}</button></span></div>
+    <div class="xb-sub">${L({rur:'Zuhr, Asr, Isha: 2 rakaat farz (qasr). Fajr 2, Maghrib 3, Witr 3 poori.', en:'Zuhr, Asr, Isha: 2 rak\u2019ahs fard (qasr). Fajr 2, Maghrib 3, Witr 3 in full.'})} <a href="#" class="xb-more">${L({rur:'Tafseel', en:'Details'})}</a></div>`;
+  bar.onclick = e=>{
+    if(e.target.closest('.xb-off')){ safarToggle(false); return; }
+    if(e.target.closest('.xb-loc')){ safarLocate(true); return; }
+    if(e.target.closest('.xb-more')){ e.preventDefault(); const g = IBADAT_GUIDES.find(x=>x.id === 'qasr'); if(g) openOverlay(()=> openIbadatDetail(g)); }
+  };
+  document.getElementById('timesList').prepend(bar);
+  ['zuhr','asr','isha'].forEach(k=>{
+    const row = document.querySelector(`#timesList .time-row[data-key="${k}"] .name`);
+    if(row && !row.querySelector('.qasr-chip')) row.insertAdjacentHTML('beforeend', `<span class="qasr-chip" title="${L({rur:'Qasr: 2 rakaat', en:'Qasr: 2 rak\u2019ahs'})}">${L({rur:'Qasr 2', en:'Qasr 2'})}</span>`);
+  });
+}
+function renderSafarScreen(){
+  xState();
+  document.getElementById('detailTitle').textContent = L({rur:'Safar (Musafir) Mode', en:'Travel (Musafir) Mode'});
+  const on = safarOn();
+  document.getElementById('detailBody').innerHTML = `
+    <button type="button" class="x-big-toggle ${on ? 'on' : ''}" id="xSafarBig"><span class="x-bt-ic">🧳</span><span><b>${on ? L({rur:'Safar mode ON hai', en:'Travel mode is ON'}) : L({rur:'Safar mode shuru karein', en:'Start travel mode'})}</b><small>${on ? L({rur:'Band karne ke liye tap karein', en:'Tap to turn off'}) : L({rur:'Ek tap: qasr ki yaad aur GPS se waqt', en:'One tap: qasr reminder and GPS times'})}</small></span></button>
+    <div class="ramzan-card" style="margin:14px 0;">
+      <div class="stats-row"><span>📍 ${L({rur:'Maujooda jagah', en:'Current location'})}</span><b>${state.location.name}</b></div>
+      <button type="button" class="res-btn" id="xSafarLoc" style="margin-top:8px;">📡 ${L({rur:'GPS se abhi jagah lein', en:'Get location from GPS now'})}</button>
+      <div style="font-size:11px; color:var(--sub); margin-top:6px;">${L({rur:'Safar mode mein app khulte hi (20 minute mein ek baar) GPS se jagah dekhi jati hai, aur 5 km se zyada badli ho to waqt khud badal jate hain.', en:'In travel mode the app checks GPS when it opens (once every 20 minutes) and updates the times if you moved more than 5 km.'})}</div>
+    </div>
+    <div class="ramzan-card" style="margin:0 0 14px;">
+      <div class="cal-detail-row-title" style="font-size:12.5px; color:var(--sub); margin-bottom:8px;">${L({rur:'Musafir ki namaz (Hanafi)', en:'The traveller\u2019s prayer (Hanafi)'})}</div>
+      <div class="stats-row"><span>Zuhr, Asr, Isha</span><b>${L({rur:'2 rakaat farz', en:'2 rak\u2019ahs fard'})}</b></div>
+      <div class="stats-row"><span>Fajr / Maghrib / Witr</span><b>2 / 3 / 3</b></div>
+      <div style="font-size:11.5px; color:var(--sub); margin-top:8px; line-height:1.5;">${L({rur:'Hanafi mein takreeban 77-78 km ya zyada ke safar ki niyyat par, apni basti se nikalte hi qasr shuru hota hai; jahan 15 din ya zyada rukne ki niyyat ho wahan muqeem ho jate hain. Doosre madhab mein tafseel alag hai, apne ulema se mashwara karein.', en:'In Hanafi fiqh qasr starts once you leave your town with the intention of travelling about 77-78 km or more; intending to stay 15 days or more in a place makes you a resident there. Other schools differ in detail; consult your ulema.'})}</div>
+      <button type="button" class="res-btn" id="xSafarGuide" style="margin-top:10px;">🕌 ${L({rur:'Poora Safar ki Namaz guide', en:'Full guide: prayer while travelling'})}</button>
+    </div>`;
+  document.getElementById('xSafarBig').onclick = ()=>{ safarToggle(); renderSafarScreen(); };
+  document.getElementById('xSafarLoc').onclick = ()=>{ if(!safarOn()) safarToggle(true); else safarLocate(true); setTimeout(()=>{ if(document.getElementById('xSafarBig')) renderSafarScreen(); }, 1500); };
+  document.getElementById('xSafarGuide').onclick = ()=>{ const g = IBADAT_GUIDES.find(x=>x.id === 'qasr'); if(g) openIbadatDetail(g); };
+}
+
+/* ------------------------------------------------------------
+   10a. Namaz ke baad ke azkaar (opt-in): shows after a Farz is marked "Padh li" today
+   ------------------------------------------------------------ */
+const AFTER_SALAH = [
+  { id:'istighfar', ar:'أَسْتَغْفِرُ ٱللَّٰهَ', t:{rur:'Astaghfirullah (3 baar)', en:'Astaghfirullah (3 times)'}, s:'Sahih Muslim' },
+  { id:'salam', ar:'ٱللَّٰهُمَّ أَنْتَ ٱلسَّلَامُ وَمِنْكَ ٱلسَّلَامُ تَبَارَكْتَ يَا ذَا ٱلْجَلَالِ وَٱلْإِكْرَامِ', t:{rur:'Allahumma antas-salam... (1 baar)', en:'Allahumma antas-salam... (once)'}, s:'Sahih Muslim' },
+  { id:'subhan', ar:'سُبْحَانَ ٱللَّٰهِ', t:{rur:'SubhanAllah (33 baar)', en:'SubhanAllah (33 times)'}, s:'Sahih Muslim' },
+  { id:'hamd', ar:'ٱلْحَمْدُ لِلَّٰهِ', t:{rur:'Alhamdulillah (33 baar)', en:'Alhamdulillah (33 times)'}, s:'Sahih Muslim' },
+  { id:'takbir', ar:'ٱللَّٰهُ أَكْبَرُ', t:{rur:'Allahu Akbar (34 baar, ya 33 aur phir "La ilaha illallahu wahdahu...")', en:'Allahu Akbar (34 times, or 33 then "La ilaha illallahu wahdahu...")'}, s:'Sahih Muslim' },
+  { id:'kursi', ar:'آيَةُ ٱلْكُرْسِيِّ', t:{rur:'Ayat-ul-Kursi (1 baar)', en:'Ayat al-Kursi (once)'}, s:L({rur:'Nasa\u2019i (Sunan al-Kubra); kuch muhaddisin ne sahih kaha', en:'an-Nasa\u2019i (Sunan al-Kubra); graded sahih by some scholars'}) },
+];
+function openAfterSalah(date, key){
+  xState();
+  const dk = dayKey(date), sk = dk + '_' + key;
+  const done = new Set(state.afterSalah[sk] || []);
+  let sh = document.getElementById('afterSalahSheet'); if(sh) sh.remove();
+  sh = document.createElement('div'); sh.id = 'afterSalahSheet'; sh.className = 'x-sheet'; sh.setAttribute('role', 'dialog');
+  sh.innerHTML = `<div class="x-sheet-card"><div class="x-sheet-head"><b>📿 ${xLabel(key)} ${L({rur:'ke baad ke azkaar', en:'after-prayer adhkar'})}</b><button type="button" class="x-sheet-x" aria-label="${L({rur:'Band karein', en:'Close'})}">✕</button></div>
+    ${AFTER_SALAH.map(it=>`<label class="xb-item"><input type="checkbox" data-a="${it.id}" ${done.has(it.id) ? 'checked' : ''}><span>${L(it.t)}<span class="x-ar">${it.ar}</span><small>${it.s}</small></span></label>`).join('')}
+    <div class="xb-acts"><button type="button" class="xb-count">📿 ${L({rur:'Tasbeeh counter kholein', en:'Open the tasbeeh counter'})}</button><button type="button" class="xb-done">${L({rur:'Ho gaya', en:'Done'})}</button></div></div>`;
+  document.body.appendChild(sh);
+  requestAnimationFrame(()=> sh.classList.add('open'));
+  const close = ()=>{ sh.classList.remove('open'); setTimeout(()=> sh.remove(), 220); };
+  sh.onclick = e=>{
+    if(e.target === sh || e.target.closest('.x-sheet-x') || e.target.closest('.xb-done')) return close();
+    if(e.target.closest('.xb-count')){ close(); try{ openOverlay(renderTasbeeh); }catch(err){} }
+  };
+  sh.onchange = e=>{ const id = e.target.dataset && e.target.dataset.a; if(!id) return; e.target.checked ? done.add(id) : done.delete(id); state.afterSalah[sk] = [...done]; saveState(); if(e.target.checked) buzz(10); };
+}
+const _xCycle = cycleStatus;
+cycleStatus = function(d, prayer){
+  const r = _xCycle.apply(this, arguments);
+  try{
+    xState();
+    if(state.extras.afterSalah && FIVE.includes(prayer) && getStatus(d, prayer) === 'green' && isSameDay(d, operatingDate(new Date()))) setTimeout(()=> openAfterSalah(d, prayer), 380);
+  }catch(e){}
+  return r;
+};
+
+/* ------------------------------------------------------------
+   Home: add the Juma and Safar bars after every render
+   ------------------------------------------------------------ */
+const _xRenderHome = renderHome;
+renderHome = function(){
+  const r = _xRenderHome.apply(this, arguments);
+  try{
+    const now = new Date(), v = homeViewDate, isToday = isSameDay(v, now) || isSameDay(v, operatingDate(now));
+    renderJumaBar(v, isToday); renderSafarBar(isToday);
+  }catch(e){ console.warn('home extras', e); }
+  return r;
+};
+
+/* ------------------------------------------------------------
+   7. Maahana report: a heatmap of the month inside Safar-e-Taraqqi
+   ------------------------------------------------------------ */
+const _xRenderStats = renderStats;
+renderStats = function(){
+  const r = _xRenderStats.apply(this, arguments);
+  try{ xStatsHeatmap(); }catch(e){ console.warn('heatmap', e); }
+  return r;
+};
+function xStatsHeatmap(){
+  if(typeof statsRange !== 'undefined' && statsRange !== 'month') return;
+  const { days } = getStatsPeriod(); if(!days || !days.length) return;
+  const today = new Date(); today.setHours(0,0,0,0);
+  const cells = days.map(d=>{
+    if(d > today) return { d, n:-1 };
+    let n = 0, any = false; FIVE.forEach(p=>{ const s = getStatus(d, p); if(s) any = true; if(s === 'green') n++; });
+    return { d, n, any };
+  });
+  const lead = (days[0].getDay() + 7) % 7;
+  const past = cells.filter(c=>c.n >= 0), marked = past.filter(c=>c.any);
+  /* one gentle, useful line: the prayer missed most this month */
+  const miss = {}; FIVE.forEach(p=> miss[p] = 0);
+  past.forEach(c=> FIVE.forEach(p=>{ const s = getStatus(c.d, p); if(s && s !== 'green') miss[p]++; }));
+  const worst = FIVE.slice().sort((a, b)=> miss[b] - miss[a])[0];
+  const tip = !marked.length ? L({rur:'Is mahine abhi koi namaz mark nahi hui. Home par har namaz ke saamne tap karke mark karein.', en:'Nothing marked this month yet. Tap each prayer on Home to mark it.'})
+    : miss[worst] >= 2 ? `${xIcon(worst)} ${L({rur:`${xLabel(worst)} sabse zyada chhooti ya qaza hui (${miss[worst]} baar). Iske liye "Azaan se pehle yaad-dahani" laga kar dekhein.`, en:`${xLabel(worst)} was missed or late most often (${miss[worst]} times). Try a reminder before its Azaan.`})}`
+    : L({rur:'MashaAllah, is mahine namaz ki pabandi achhi rahi. Isi tarah jaari rakhein.', en:'MashaAllah, a steady month of prayer. Keep it up.'});
+  const html = `<div class="ramzan-card x-heat-card" style="margin:0 0 14px;">
+    <div class="cal-detail-row-title" style="font-size:12.5px; color:var(--sub); margin-bottom:10px;">🗓️ ${L({rur:'Mahine ka naqsha (waqt par padhi gayi Farz)', en:'Month map (Fard prayed on time)'})}</div>
+    <div class="x-heat">${['S','M','T','W','T','F','S'].map(x=>`<i class="x-hd">${x}</i>`).join('')}${'<i></i>'.repeat(lead)}${cells.map(c=>`<i class="x-hc ${c.n < 0 ? 'fut' : c.any ? 'l' + c.n : 'none'}" title="${c.d.getDate()}: ${c.n < 0 ? '' : c.n + '/5'}">${c.d.getDate()}</i>`).join('')}</div>
+    <div class="x-heat-key"><span>0</span><i class="x-hc l0"></i><i class="x-hc l2"></i><i class="x-hc l4"></i><i class="x-hc l5"></i><span>5</span></div>
+    <div class="x-tip">${tip}</div>
+    ${miss[worst] >= 2 && !(+state.preAzan[worst]) ? `<button type="button" class="res-btn" id="xHeatRem">⏳ ${L({rur:`${xLabel(worst)} se 15 min pehle yaad dilayein`, en:`Remind me 15 min before ${xLabel(worst)}`})}</button>` : ''}
+  </div>`;
+  const hdr = document.getElementById('statsNext'); const anchor = hdr && hdr.closest('.cal-header');
+  if(!anchor) return;
+  anchor.insertAdjacentHTML('afterend', html);
+  const b = document.getElementById('xHeatRem');
+  if(b) b.onclick = async ()=>{ xState(); state.preAzan[worst] = 15; saveState(); if('Notification' in window && Notification.permission === 'default'){ try{ await Notification.requestPermission(); }catch(e){} } xResched(); b.remove(); showToast(L({rur:'Yaad-dahani lag gayi', en:'Reminder set'}), '⏳'); };
+}
+
+/* ------------------------------------------------------------
+   8. Hifz tracker
+   ------------------------------------------------------------ */
+let hifzFilter = 'all', hifzQ = '', hifzDesc = true;
+function hifzGet(n){ xState(); return state.hifz[n] || null; }
+function hifzSet(n, s){
+  xState();
+  if(!s) delete state.hifz[n];
+  else state.hifz[n] = Object.assign({}, state.hifz[n] || {}, { s, at: (state.hifz[n] && state.hifz[n].s === s && state.hifz[n].at) || Date.now() }, s === 2 && !(state.hifz[n] && state.hifz[n].r) ? { r: dayKey(new Date()) } : {});
+  saveState();
+}
+function hifzAyat(n){ try{ return QA_COUNTS[n - 1]; }catch(e){ return 0; } }
+function hifzDaysSince(k){ if(!k) return 9999; const [y, m, d] = k.split('-').map(Number); return Math.round((new Date().setHours(12,0,0,0) - new Date(y, m - 1, d, 12).getTime()) / 86400000); }
+function hifzToday(){
+  const known = QURAN_SURAHS.filter(s=> (hifzGet(s.n) || {}).s === 2);
+  return known.filter(s=> hifzDaysSince(hifzGet(s.n).r) >= 1).sort((a, b)=> hifzDaysSince(hifzGet(b.n).r) - hifzDaysSince(hifzGet(a.n).r)).slice(0, 3);
+}
+function renderHifz(){
+  xState();
+  document.getElementById('detailTitle').textContent = L({rur:'Hifz Tracker', en:'Hifz Tracker'});
+  const S = QURAN_SURAHS;
+  const known = S.filter(s=> (hifzGet(s.n) || {}).s === 2), learning = S.filter(s=> (hifzGet(s.n) || {}).s === 1);
+  const ayat = known.reduce((a, s)=> a + hifzAyat(s.n), 0);
+  const due = hifzToday();
+  const revisedToday = known.filter(s=> hifzGet(s.n).r === dayKey(new Date())).length;
+  const norm = s=> String(s).toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]/g, ''), q = norm(hifzQ);
+  let list = S.filter(s=>{ const st = (hifzGet(s.n) || {}).s || 0; return (hifzFilter === 'all' || (hifzFilter === 'known' && st === 2) || (hifzFilter === 'learning' && st === 1) || (hifzFilter === 'new' && !st)) && (!q || norm(s.name).includes(q) || String(s.n) === q || norm(s.ar).includes(q)); });
+  if(hifzDesc) list = list.slice().reverse();
+  const stLbl = st=> st === 2 ? L({rur:'Yaad hai', en:'Memorised'}) : st === 1 ? L({rur:'Yaad ho rahi', en:'Learning'}) : L({rur:'Baaki', en:'Not yet'});
+  document.getElementById('detailBody').innerHTML = `
+    <div class="ramzan-card hifz-sum" style="margin:0 0 12px;">
+      <div><b>${known.length}</b><span>${L({rur:'Surah yaad', en:'Surahs memorised'})}</span></div>
+      <div><b>${learning.length}</b><span>${L({rur:'Yaad ho rahi', en:'Learning'})}</span></div>
+      <div><b>${ayat}</b><span>${L({rur:'Ayat yaad', en:'Ayahs memorised'})}</span></div>
+    </div>
+    <div class="ramzan-card" style="margin:0 0 12px;">
+      <div class="cal-detail-row-title" style="font-size:12.5px; color:var(--sub); margin-bottom:8px;">🔁 ${L({rur:'Aaj ka dohraana', en:'Today\u2019s revision'})}${revisedToday ? ` · ✅ ${revisedToday}` : ''}</div>
+      ${!known.length ? `<div style="font-size:12.5px; color:var(--sub);">${L({rur:'Jo surah yaad hai use neeche list mein "Yaad hai" mark karein. Phir yahan roz 3 surah dohraane ke liye aayengi, sabse purani dohraayi hui pehle.', en:'Mark the surahs you know as "Memorised" below. Each day up to 3 of them show here, the longest-unrevised first.'})}</div>`
+        : !due.length ? `<div style="font-size:12.5px;">🌟 ${L({rur:'Aaj ke liye sab dohra liya. MashaAllah!', en:'All revised for today. MashaAllah!'})}</div>`
+        : due.map(s=>`<div class="hifz-due"><span><b>${s.n}. ${s.name}</b><small>${hifzDaysSince(hifzGet(s.n).r) >= 9999 ? L({rur:'Abhi tak nahi dohraayi', en:'Not revised yet'}) : hifzDaysSince(hifzGet(s.n).r) + ' ' + L({rur:'din pehle dohraayi', en:'days since revision'})}</small></span><span class="hifz-acts"><button type="button" data-hl="${s.n}" title="${L({rur:'Sunein', en:'Listen'})}">🎧</button><button type="button" data-hr="${s.n}" class="ok">✓ ${L({rur:'Dohra li', en:'Revised'})}</button></span></div>`).join('')}
+    </div>
+    <div class="cal-toggle hifz-filt" style="padding:0 0 8px;">${[['all', L({rur:'Sabhi', en:'All'})], ['known', L({rur:'Yaad hai', en:'Memorised'})], ['learning', L({rur:'Yaad ho rahi', en:'Learning'})], ['new', L({rur:'Baaki', en:'Not yet'})]].map(([k, l])=>`<button data-hf="${k}" class="${hifzFilter === k ? 'active' : ''}">${l}</button>`).join('')}</div>
+    <div class="set-search" style="display:flex; gap:8px;"><input id="hifzQ" type="search" autocomplete="off" value="${hifzQ.replace(/"/g, '&quot;')}" placeholder="${L({rur:'Surah dhoondhiye...', en:'Search surah...'})}"><button type="button" id="hifzSort" class="act-btn hifz-sort" title="${L({rur:'Tarteeb badlein', en:'Change order'})}">${hifzDesc ? '114→1' : '1→114'}</button></div>
+    <div class="hifz-list">${list.map(s=>{ const st = (hifzGet(s.n) || {}).s || 0; return `<div class="hifz-row st${st}">
+      <button type="button" class="hifz-st" data-hs="${s.n}" aria-label="${stLbl(st)}">${st === 2 ? '●' : st === 1 ? '◐' : '○'}</button>
+      <span class="hifz-name"><b>${s.n}. ${s.name}</b><small>${hifzAyat(s.n)} ${L({rur:'ayat', en:'ayahs'})} · ${stLbl(st)}</small></span>
+      <span class="hifz-ar">${s.ar}</span>
+      <span class="hifz-acts"><button type="button" data-hl="${s.n}" title="${L({rur:'Sunein (har ayat 3 baar)', en:'Listen (each ayah 3 times)'})}">🎧</button><button type="button" data-ho="${s.n}" title="${L({rur:'Padhein', en:'Read'})}">📖</button></span>
+    </div>`; }).join('') || `<div class="empty-state">${L({rur:'Koi surah nahi mili.', en:'No surah found.'})}</div>`}</div>
+    <div class="backup-note">${L({rur:'○ Baaki → ◐ Yaad ho rahi → ● Yaad hai: gol nishaan par tap karke badlein. 🎧 har ayat 3 baar sunata hai, yaad karne ke liye.', en:'○ Not yet → ◐ Learning → ● Memorised: tap the circle to change. 🎧 plays each ayah 3 times for memorising.'})}</div>`;
+  const body = document.getElementById('detailBody');
+  body.querySelectorAll('[data-hf]').forEach(b=> b.onclick = ()=>{ hifzFilter = b.dataset.hf; renderHifz(); });
+  const qi = body.querySelector('#hifzQ'); qi.oninput = ()=>{ hifzQ = qi.value; const pos = qi.selectionStart; renderHifz(); const n = document.getElementById('hifzQ'); n.focus(); try{ n.setSelectionRange(pos, pos); }catch(e){} };
+  body.querySelector('#hifzSort').onclick = ()=>{ hifzDesc = !hifzDesc; renderHifz(); };
+  body.querySelectorAll('[data-hs]').forEach(b=> b.onclick = ()=>{ const n = +b.dataset.hs, st = (hifzGet(n) || {}).s || 0; hifzSet(n, (st + 1) % 3); buzz(10); const y = body.scrollTop; renderHifz(); document.getElementById('detailBody').scrollTop = y; });
+  body.querySelectorAll('[data-hr]').forEach(b=> b.onclick = ()=>{ const n = +b.dataset.hr; state.hifz[n].r = dayKey(new Date()); saveState(); markLearnDay(); showToast(L({rur:'Dohraana mark ho gaya', en:'Revision marked'}), '✅'); renderHifz(); });
+  body.querySelectorAll('[data-hl]').forEach(b=> b.onclick = ()=>{ try{ qa.rep = 3; qa.repCount = 0; qaListenRef('Qur\u2019an ' + b.dataset.hl); showToast(L({rur:'Har ayat 3 baar sunai jayegi', en:'Each ayah will play 3 times'}), '🎧'); }catch(e){ showToast(L({rur:'Audio shuru nahi ho saka', en:'Could not start audio'})); } });
+  body.querySelectorAll('[data-ho]').forEach(b=> b.onclick = ()=>{ try{ renderQuranReader(QURAN_SURAHS[+b.dataset.ho - 1].page); }catch(e){} });
+}
+
+/* ------------------------------------------------------------
+   10c. Hadees quiz (opt-in): built from the app's own HADEES list
+   ------------------------------------------------------------ */
+const HQ_CAT = 'Hadees Pehchaanein';
+const HQ_BOOKS = [[/bukhari/i, 'Bukhari'], [/muslim/i, 'Muslim'], [/tirmi/i, 'Tirmizi'], [/abu ?daw/i, 'Abu Dawood'], [/nasa/i, 'Nasa\u2019i'], [/ibn ?majah/i, 'Ibn Majah'], [/ahmad/i, 'Ahmad'], [/muwatta|imam malik/i, 'Muwatta Malik'], [/hakim/i, 'Hakim'], [/bayhaqi/i, 'Bayhaqi'], [/tabarani/i, 'Tabarani'], [/darimi/i, 'Darimi']];
+function hqBooks(src){ const s = String(src || '').replace(/\(.*?\)/g, ''); if(/qur/i.test(s.slice(0, 6))) return []; return HQ_BOOKS.filter(([re])=> re.test(s)).map(([, n])=> n); }
+let hqBuilt = false;
+function hadithQuizBuild(){
+  if(hqBuilt) return; hqBuilt = true;
+  const cats = [...new Set(HADEES.map(h=> h.cat))];
+  const withBooks = HADEES.map(h=>({ h, b: hqBooks(h.src) })).filter(x=> x.b.length && x.b.length <= 2);
+  const lbl = b=> b.join(L({rur:' aur ', en:' and '}));
+  HADEES.forEach(h=>{
+    const mine = hadeesCats(h), wrong = shuffleArr(cats.filter(c=> !mine.includes(c))).slice(0, 3);
+    if(wrong.length < 3) return;
+    const opts = shuffleArr([h.cat, ...wrong]);
+    const why = `${hTxt(h)} (${L({rur:'Hawala', en:'Source'})}: ${h.src})`;
+    QUIZ_BANK.push([`${L({rur:'Yeh hadees kis mauzoo (topic) ki hai?', en:'Which topic is this hadith about?'})}\n\n${hTxt(h)}`, opts, opts.indexOf(h.cat), HQ_CAT, undefined, { u: why, e: why }]);
+  });
+  withBooks.forEach(x=>{
+    const right = lbl(x.b), seen = new Set([right]), wrong = [];
+    shuffleArr(withBooks).forEach(y=>{ const l = lbl(y.b); if(wrong.length < 3 && !seen.has(l) && !y.b.some(b=> x.b.includes(b))){ seen.add(l); wrong.push(l); } });
+    if(wrong.length < 3) return;
+    const opts = shuffleArr([right, ...wrong]);
+    const why = `${L({rur:'Hawala', en:'Source'})}: ${x.h.src}`;
+    QUIZ_BANK.push([`${L({rur:'Yeh hadees kis kitab mein hai?', en:'Which book is this hadith in?'})}\n\n${hTxt(x.h)}`, opts, opts.indexOf(right), HQ_CAT, undefined, { u: why, e: why }]);
+  });
+  if(!QUIZ_CATEGORIES.includes(HQ_CAT)) QUIZ_CATEGORIES.push(HQ_CAT);
+  QUIZ_CAT_ICON[HQ_CAT] = '📜';
+}
+function hadithQuizRemove(){
+  if(!hqBuilt) return; hqBuilt = false;
+  for(let i = QUIZ_BANK.length - 1; i >= 0; i--) if(QUIZ_BANK[i][3] === HQ_CAT) QUIZ_BANK.splice(i, 1);
+  const ci = QUIZ_CATEGORIES.indexOf(HQ_CAT); if(ci >= 0) QUIZ_CATEGORIES.splice(ci, 1);
+}
+queueQuizGen(function hadithQuizGen(){ xState(); if(state.extras.hadithQuiz) hadithQuizBuild(); });
+
+/* ------------------------------------------------------------
+   10d. Quiz result: category-wise breakdown (opt-in)
+   ------------------------------------------------------------ */
+const _xQuizResult = renderQuizResult;
+renderQuizResult = function(){
+  const qs = quizState;
+  const r = _xQuizResult.apply(this, arguments);
+  try{
+    xState(); if(!state.extras.quizBreakdown || !qs) return r;
+    const by = {};
+    qs.questions.forEach((q, i)=>{ const c = q[3] || '—'; by[c] = by[c] || [0, 0]; by[c][1]++; if(qs.results && qs.results[i]) by[c][0]++; });
+    const keys = Object.keys(by); if(keys.length < 2) return r;
+    const html = `<div class="ramzan-card x-break" style="margin:0 0 14px; text-align:left;"><div class="cal-detail-row-title" style="font-size:12.5px; color:var(--sub); margin-bottom:8px;">📊 ${L({rur:'Category ke hisaab se', en:'By category'})}</div>
+      ${keys.sort((a, b)=> by[a][0] / by[a][1] - by[b][0] / by[b][1]).map(c=>{ const [ok, n] = by[c], p = Math.round(ok / n * 100); return `<div class="x-br-row"><span>${(QUIZ_CAT_ICON[c] || '•')} ${c}</span><div class="x-br-bar"><i style="width:${p}%; background:${p >= 80 ? 'var(--green)' : p >= 50 ? 'var(--yellow)' : 'var(--red)'}"></i></div><b>${ok}/${n}</b></div>`; }).join('')}</div>`;
+    const btn = document.getElementById('quizRetry'); if(btn) btn.insertAdjacentHTML('beforebegin', html);
+  }catch(e){}
+  return r;
+};
+
+/* ------------------------------------------------------------
+   Settings: "Extra Features" (all off by default)
+   ------------------------------------------------------------ */
+function renderExtrasSettings(){
+  xState();
+  document.getElementById('detailTitle').textContent = L({rur:'Extra Features', en:'Extra Features'});
+  const E = state.extras;
+  document.getElementById('detailBody').innerHTML = `
+    <div class="backup-note" style="margin-top:0;">${L({rur:'Yeh sab shuru mein band hain. Jo chahiye use on karein.', en:'All of these start off. Turn on what you want.'})}</div>
+    <div class="ramzan-card" style="margin:0 0 14px;">
+      ${xRow('📿 ' + L({rur:'Namaz ke baad ke azkaar', en:'After-prayer adhkar'}), L({rur:'Farz ko "Padh li" mark karte hi chhoti checklist: Astaghfirullah, 33-33-34 tasbeeh, Ayat-ul-Kursi', en:'A short checklist when you mark a Fard as prayed: Astaghfirullah, 33-33-34 tasbih, Ayat al-Kursi'}), xSw('xAfter', E.afterSalah))}
+      ${xRow('📖 ' + L({rur:'Roz ki hadees ki notification', en:'Daily hadith notification'}), L({rur:'Roz ek hadees, Yaad-dahaniyan wale waqt par', en:'One hadith a day, at your learning-reminder time'}), xSw('xHadNotif', !!state.notif.hadees))}
+      ${xRow('📜 ' + L({rur:'Hadees quiz', en:'Hadith quiz'}), L({rur:'Quiz mein nayi category: hadees kis topic aur kis kitab ki hai', en:'A new quiz category: which topic and which book a hadith is from'}), xSw('xHadQuiz', E.hadithQuiz))}
+      ${xRow('📊 ' + L({rur:'Quiz ka category-wise nateeja', en:'Quiz result by category'}), L({rur:'Mix quiz ke baad har category mein kitne sahi', en:'After a mixed quiz, how many were right in each category'}), xSw('xBreak', E.quizBreakdown))}
+    </div>`;
+  const b = document.getElementById('detailBody');
+  b.querySelector('#xAfter').onclick = e=>{ E.afterSalah = !E.afterSalah; saveState(); e.currentTarget.classList.toggle('on', E.afterSalah); };
+  b.querySelector('#xBreak').onclick = e=>{ E.quizBreakdown = !E.quizBreakdown; saveState(); e.currentTarget.classList.toggle('on', E.quizBreakdown); };
+  b.querySelector('#xHadQuiz').onclick = e=>{ E.hadithQuiz = !E.hadithQuiz; saveState(); e.currentTarget.classList.toggle('on', E.hadithQuiz); if(quizBankReady){ E.hadithQuiz ? hadithQuizBuild() : hadithQuizRemove(); } };
+  b.querySelector('#xHadNotif').onclick = async e=>{
+    state.notif.hadees = !state.notif.hadees; saveState(); e.currentTarget.classList.toggle('on', state.notif.hadees);
+    if(state.notif.hadees && 'Notification' in window && Notification.permission === 'default'){ try{ await Notification.requestPermission(); }catch(err){} }
+    xResched();
+  };
+}
+
+/* ------------------------------------------------------------
+   5. Namaz ke waqt phone silent (Android app: SilentMode plugin in native/widget)
+   ------------------------------------------------------------ */
+function silentPlugin(){ try{ return xIsNative() && Capacitor.Plugins && Capacitor.Plugins.SilentMode || null; }catch(e){ return null; } }
+function silentWindows(now){
+  xState(); const S = state.silent, out = [];
+  if(!S.on) return out;
+  let iq = null; try{ iq = iqamahState(); }catch(e){}
+  for(let d = 0; d < 14; d++){
+    const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + d, 12, 0, 0);
+    buildSchedule(day).forEach(p=>{
+      if(!FIVE.includes(p.key)) return;
+      const c = S.p[p.key]; if(!c || !c.on) return;
+      let st;
+      if(c.start === 'jamaat'){ const j = iq && iq.on ? jamaatTime(p, day) : null; st = j ? j.getTime() - 2 * 60000 : p.start.getTime() + 10 * 60000; }
+      else st = p.start.getTime() + (+c.start || 0) * 60000;
+      const dur = (p.key === 'zuhr' && day.getDay() === 5 ? +S.juma || 45 : +c.dur || 20) * 60000;
+      if(st + dur > now.getTime()) out.push({ start: Math.max(st, now.getTime() + 5000), end: st + dur });
+    });
+  }
+  return out;
+}
+let silentSig = '';
+async function silentSync(force){
+  const P = silentPlugin(); if(!P) return;
+  try{
+    const w = silentWindows(new Date());
+    const sig = state.silent.mode + '|' + w.map(x=> x.start + '-' + x.end).join(',');
+    if(!force && sig === silentSig) return;
+    if(!w.length) await P.cancelAll(); else await P.schedule({ windows: w, mode: state.silent.mode || 'vibrate' });
+    silentSig = sig;
+  }catch(e){ console.warn('silent', e); }
+}
+if(xIsNative()){
+  setTimeout(()=> silentSync(), 2500);
+  document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) silentSync(); });
+  setInterval(()=> silentSync(), 15 * 60000);
+}
+async function renderSilentSettings(){
+  xState();
+  const S = state.silent, P = silentPlugin();
+  let st = null; if(P){ try{ st = await P.status(); }catch(e){} }
+  document.getElementById('detailTitle').textContent = L({rur:'Namaz mein Phone Silent', en:'Silence Phone for Prayer'});
+  let iqOn = false; try{ iqOn = iqamahState().on; }catch(e){}
+  const startOpts = [['0', L({rur:'Azaan par', en:'At Azaan'})], ...[5,10,15,20,30].map(m=>[String(m), L({rur:`Azaan + ${m} min`, en:`Azaan + ${m} min`})])].concat(iqOn ? [['jamaat', L({rur:'Jamaat − 2 min', en:'Jamaat − 2 min'})]] : []);
+  const durOpts = [10,15,20,30,45,60];
+  document.getElementById('detailBody').innerHTML = `
+    ${!P ? `<div style="font-size:11.5px; line-height:1.5; color:var(--sub); margin:0 0 12px; padding:8px 10px; border-radius:10px; background:color-mix(in srgb, var(--yellow) 12%, var(--card2));">📱 ${L({rur:'Yeh feature sirf Waqt24 Android app mein chalta hai, browser mein phone silent nahi kiya ja sakta. Settings yahan bhi save ho jati hain.', en:'This works only in the Waqt24 Android app; a browser cannot silence the phone. Settings are still saved here.'})}</div>` : ''}
+    <div class="ramzan-card" style="margin:0 0 14px;">
+      ${xRow(L({rur:'Namaz ke waqt phone silent karein', en:'Silence the phone during prayer'}), L({rur:'Waqt khatam hote hi phone pehle jaisa ho jata hai', en:'The phone goes back to normal afterwards'}), xSw('xSilOn', S.on))}
+      ${xRow(L({rur:'Tareeqa', en:'Mode'}), '', `<select class="az-select" id="xSilMode" style="flex:0 0 auto; width:auto;"><option value="vibrate" ${S.mode !== 'silent' ? 'selected' : ''}>${L({rur:'Vibrate', en:'Vibrate'})}</option><option value="silent" ${S.mode === 'silent' ? 'selected' : ''}>${L({rur:'Poora silent', en:'Fully silent'})}</option></select>`)}
+      ${S.mode === 'silent' && P && st && !st.dnd ? `<div style="font-size:11.5px; color:var(--sub); margin:4px 0 8px;">${L({rur:'Poora silent karne ke liye "Do Not Disturb" ki ijaazat chahiye. Ijaazat na ho to phone vibrate par jayega.', en:'Fully silent needs "Do Not Disturb" access. Without it the phone switches to vibrate.'})}</div><button type="button" class="res-btn" id="xSilDnd">🔓 ${L({rur:'Ijaazat dein', en:'Grant access'})}</button>` : ''}
+    </div>
+    ${FIVE.map(k=>{ const c = S.p[k]; return `<div class="ramzan-card x-sil-row" style="margin:0 0 8px;">
+      <div class="roza-toggle"><b>${xIcon(k)} ${xLabel(k)}</b>${xSw('xSil_' + k, c.on)}</div>
+      <div class="x-sil-sel"><label>${L({rur:'Kab se', en:'From'})}<select class="az-select" data-sils="${k}">${startOpts.map(([v, l])=>`<option value="${v}" ${String(c.start) === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+      <label>${L({rur:'Kitni der', en:'For'})}<select class="az-select" data-sild="${k}">${durOpts.map(m=>`<option value="${m}" ${+c.dur === m ? 'selected' : ''}>${m} min</option>`).join('')}</select></label></div>
+    </div>`; }).join('')}
+    <div class="ramzan-card" style="margin:0 0 14px;">${xRow('🕌 ' + L({rur:'Juma (Zuhr) par kitni der', en:'On Friday (Zuhr), for'}), L({rur:'Khutba ki wajah se zyada waqt', en:'Longer because of the khutbah'}), `<select class="az-select" id="xSilJuma" style="flex:0 0 auto; width:auto;">${[30,45,60,75,90].map(m=>`<option value="${m}" ${+S.juma === m ? 'selected' : ''}>${m} min</option>`).join('')}</select>`)}</div>
+    <div class="backup-note">${L({rur:'App har baar khulne par agle 14 din ka silent schedule bana deti hai. Phone restart ho to ek baar app khol lein. Agar aap khud beech mein awaaz badal dein to app use waapas nahi badlegi.', en:'Each time the app opens it plans the next 14 days. After a phone restart, open the app once. If you change the sound yourself in between, the app will not override it.'})}</div>`;
+  const b = document.getElementById('detailBody');
+  const save = ()=>{ saveState(); silentSync(true); };
+  b.querySelector('#xSilOn').onclick = e=>{ S.on = !S.on; e.currentTarget.classList.toggle('on', S.on); save(); };
+  b.querySelector('#xSilMode').onchange = e=>{ S.mode = e.target.value; save(); renderSilentSettings(); };
+  b.querySelector('#xSilJuma').onchange = e=>{ S.juma = +e.target.value; save(); };
+  const dnd = b.querySelector('#xSilDnd'); if(dnd) dnd.onclick = async ()=>{ try{ await P.openDndSettings(); }catch(e){} };
+  FIVE.forEach(k=>{ b.querySelector('#xSil_' + k).onclick = e=>{ S.p[k].on = !S.p[k].on; e.currentTarget.classList.toggle('on', S.p[k].on); save(); }; });
+  b.querySelectorAll('[data-sils]').forEach(s=> s.onchange = ()=>{ S.p[s.dataset.sils].start = s.value; save(); });
+  b.querySelectorAll('[data-sild]').forEach(s=> s.onchange = ()=>{ S.p[s.dataset.sild].dur = +s.value; save(); });
+}
+
+['renderHifz','renderSafarScreen'].forEach(n=> navWrap(n, 0));
+['renderExtrasSettings','renderSilentSettings'].forEach(n=> navWrap(n, 1));
+/* Home was already drawn before this file loaded: add the Friday / travel bars without a full re-render */
+try{ const now = new Date(), v = homeViewDate; const isT = isSameDay(v, now) || isSameDay(v, operatingDate(now)); renderJumaBar(v, isT); renderSafarBar(isT); }catch(e){}
+/* Quiz wajah (sourced) + clue for Seerat, Ahadees, Sahaba and Akhirat, keyed by the question text; and for the
+   generated Asma-ul-Husna / Asma-un-Nabi questions, built from the names data. Book names only, no hadith numbers:
+   where a detail is from a single or weaker source it says so. */
+const QZ_MORE = {"Hazrat Muhammad ﷺ ki wiladat kis shehar mein hui?": {"u": "Nabi ﷺ ki wiladat Makkah mein hui, Aam-ul-Feel (haathi wale saal) mein. Hawala: Seerat Ibn Hisham.", "e": "The Prophet ﷺ was born in Makkah, in the Year of the Elephant. Source: Seerat Ibn Hisham.", "cu": "Kaaba isi shehar mein hai.", "ce": "The Kaaba is in this city."}, "Hazrat Muhammad ﷺ ke walid ka naam kya tha?": {"u": "Aap ﷺ ke walid Abdullah bin Abdul Muttalib the; unka inteqal Aap ﷺ ki wiladat se pehle ho gaya tha. Hawala: Seerat Ibn Hisham.", "e": "His father was Abdullah ibn Abd al-Muttalib, who died before the Prophet ﷺ was born. Source: Seerat Ibn Hisham.", "cu": "Is naam ka matlab hai 'Allah ka banda'.", "ce": "The name means 'servant of Allah'."}, "Hazrat Muhammad ﷺ ki walida ka naam kya tha?": {"u": "Aap ﷺ ki walida Aaminah bint Wahb thin; Aap ﷺ chhe saal ke the jab unka inteqal hua. Hawala: Seerat Ibn Hisham.", "e": "His mother was Aminah bint Wahb; she died when he ﷺ was six. Source: Seerat Ibn Hisham.", "cu": "Naam 'amn' (aman) se juda hai.", "ce": "The name is linked to 'amn' (safety)."}, "Hazrat Muhammad ﷺ ke dada ka naam kya tha?": {"u": "Aap ﷺ ke dada Abdul Muttalib the, jinhon ne walida ke baad Aap ﷺ ki parwarish ki. Hawala: Seerat Ibn Hisham.", "e": "His grandfather was Abd al-Muttalib, who raised him after his mother died. Source: Seerat Ibn Hisham.", "cu": "Walid ka poora naam 'Abdullah bin ...' yaad karein.", "ce": "Recall his father's full name: 'Abdullah ibn ...'."}, "Hazrat Muhammad ﷺ ko bachpan mein kis mashhoor daai ne doodh pilaya?": {"u": "Bachpan mein Aap ﷺ ko Banu Sa'd qabeele ki Hazrat Halimah Sa'diyah ne doodh pilaya. Hawala: Seerat Ibn Hisham.", "e": "As a baby he ﷺ was nursed by Halimah of the Banu Sa'd tribe. Source: Seerat Ibn Hisham.", "cu": "Unke naam ke saath qabeela 'Sa'd' juda hai.", "ce": "Her name carries the tribe 'Sa'd'."}, "Hazrat Muhammad ﷺ par pehli wahi kis jagah nazil hui?": {"u": "Pehli wahi Ghaar-e-Hira mein aayi, jahan Aap ﷺ ibadat ke liye tanhaai mein jaate the. Hawala: Sahih Bukhari (Kitab Bad' al-Wahy).", "e": "The first revelation came in the Cave of Hira, where he ﷺ used to go for worship in seclusion. Source: Sahih Bukhari (Book of the Beginning of Revelation).", "cu": "Yeh ghaar Jabal-un-Noor par hai.", "ce": "This cave is on Jabal al-Nur."}, "Pehli wahi kis Farishte ke zariye aayi?": {"u": "Wahi Hazrat Jibreel AS laate the. Qur'an 2:97 mein hai ke Jibreel ne ise Allah ke hukm se Aap ﷺ ke dil par utaara. Hawala: Qur'an 2:97, Sahih Bukhari.", "e": "Revelation was brought by Jibril (AS). Qur'an 2:97 says he brought it down upon the Prophet's heart by Allah's leave. Source: Qur'an 2:97, Sahih Bukhari.", "cu": "Inhe 'Ruh-ul-Ameen' bhi kaha gaya hai.", "ce": "He is also called 'the Trustworthy Spirit'."}, "Pehli wahi mein sabse pehla lafz kya tha?": {"u": "Pehli nazil hone wali ayat Surah Alaq ki 'Iqra' (padhiye) hai. Hawala: Qur'an 96:1, Sahih Bukhari.", "e": "The first revealed word is 'Iqra' (Read), from Surah al-Alaq. Source: Qur'an 96:1, Sahih Bukhari.", "cu": "Iska matlab hai 'padhiye'.", "ce": "It means 'Read'."}, "Hazrat Muhammad ﷺ ki pehli biwi ka naam kya tha?": {"u": "Aap ﷺ ka pehla nikah Hazrat Khadijah RA se hua; unki zindagi mein Aap ﷺ ne doosra nikah nahi kiya. Hawala: Seerat Ibn Hisham; Sahih Muslim mein bhi zikr.", "e": "His first wife was Khadijah (RA); he did not marry anyone else during her life. Source: Seerat Ibn Hisham; also mentioned in Sahih Muslim.", "cu": "Sabse pehle Islam laane wali khatoon.", "ce": "The first woman to accept Islam."}, "Hijrat ke waqt Hazrat Muhammad ﷺ aur Hazrat Abu Bakr رَضِیَ ٱللَّٰهُ عَنْهُ ne kis ghaar mein panah li?": {"u": "Hijrat mein Aap ﷺ aur Abu Bakr RA teen raat Ghaar-e-Saur mein ruke. Qur'an 9:40 mein 'do mein doosre, jab woh dono ghaar mein the' aaya hai; ghaar ka naam Seerat ki kitabon mein hai.", "e": "During the Hijrah he ﷺ and Abu Bakr (RA) stayed three nights in the Cave of Thawr. Qur'an 9:40 mentions 'the second of two, when they were in the cave'; the cave's name comes from the Seerah books.", "cu": "Yeh Hira wala ghaar nahi, Makkah ke dakkhin mein ek pahaad par hai.", "ce": "Not the cave of Hira; it is on a mountain south of Makkah."}, "Hazrat Muhammad ﷺ ne Makkah se kis shehar ki taraf Hijrat farmayi?": {"u": "Aap ﷺ ne Makkah se Yasrib ki taraf Hijrat ki, jo baad mein Madinah-tul-Nabi kehlaya. Hawala: Sahih Bukhari, Seerat Ibn Hisham.", "e": "He ﷺ migrated from Makkah to Yathrib, later called Madinah. Source: Sahih Bukhari, Seerat Ibn Hisham.", "cu": "Iska purana naam Yasrib tha.", "ce": "Its old name was Yathrib."}, "Hazrat Muhammad ﷺ ko Allah Ta'ala ne kis haisiyat se bheja?": {"u": "Allah ne farmaya: 'Humne aapko tamam jahano ke liye rehmat bana kar bheja.' Hawala: Qur'an 21:107; aur 34:28 (tamam insaano ke liye).", "e": "Allah says: 'We have sent you only as a mercy to all the worlds.' Source: Qur'an 21:107; also 34:28 (to all mankind).", "cu": "Ek ayat mein 'Rahmatan lil-Aalameen' aaya hai.", "ce": "One verse says 'a mercy to the worlds'."}, "Mi'raj ke mauqe par ummat ko kaunsi aham ibadat mili?": {"u": "Mi'raj ki raat paanch waqt ki namaz farz hui (pehle pachaas, phir kam ho kar paanch). Hawala: Sahih Bukhari, Sahih Muslim.", "e": "On the night of the Mi'raj the five daily prayers were made obligatory (first fifty, then reduced to five). Source: Sahih Bukhari, Sahih Muslim.", "cu": "Pehle pachaas thin, phir kam ho kar...", "ce": "First it was fifty, then reduced to..."}, "Hazrat Muhammad ﷺ ka mashhoor laqab \"Al-Ameen\" kis sifat ki wajah se tha?": {"u": "Nubuwwat se pehle hi Makkah ke log Aap ﷺ ko sachchai aur amanatdari ki wajah se 'Al-Ameen' kehte the. Hawala: Seerat Ibn Hisham.", "e": "Even before prophethood the people of Makkah called him 'Al-Amin' for his honesty and trustworthiness. Source: Seerat Ibn Hisham.", "cu": "'Amanat' lafz se bana hai.", "ce": "It comes from the word 'amanah' (trust)."}, "Hazrat Muhammad ﷺ ki zindagi hamare liye kis cheez ka namoona hai?": {"u": "Allah ne farmaya: 'Tumhare liye Rasoolullah ki zindagi mein behtareen namoona (uswa-e-hasana) hai.' Hawala: Qur'an 33:21.", "e": "Allah says: 'In the Messenger of Allah you have an excellent example.' Source: Qur'an 33:21.", "cu": "Qur'an mein 'uswa-e-hasana' ka lafz aaya hai.", "ce": "The Qur'an uses the words 'uswatun hasanah'."}, "Mashhoor Hadith \"A'maal ka daromadar niyyat par hai\" kis cheez ki ahmiyat batati hai?": {"u": "'A'maal ka daromadar niyyaton par hai' Sahih Bukhari ki pehli hadees hai, Sahih Muslim mein bhi hai. Har amal ka sawab niyyat ke mutabiq milta hai.", "e": "'Actions are judged by intentions' is the first hadith of Sahih Bukhari and is also in Sahih Muslim. Each deed is rewarded according to its intention.", "cu": "Hadees ka pehla lafz 'Innamal a'maalu bin-...'", "ce": "The hadith begins 'Innamal a'malu bin-...'"}, "Sahih Bukhari kis Imam ne jama ki?": {"u": "Sahih Bukhari Imam Muhammad bin Ismail al-Bukhari (rahimahullah) ne jama ki; isi liye kitab unke naam se mashhoor hai.", "e": "Sahih al-Bukhari was compiled by Imam Muhammad ibn Isma'il al-Bukhari, which is why the book carries his name.", "cu": "Kitab ka naam hi jawab hai.", "ce": "The book's name is the answer."}, "Hadith mein ek Musalman ke liye doosre Musalman ke saath kaisa rawayya sikhaya gaya hai?": {"u": "Qur'an kehta hai: 'Momin aapas mein bhai hain' (Qur'an 49:10). Hadees: 'Musalman, Musalman ka bhai hai; na us par zulm kare na use akela chhode.' Hawala: Sahih Bukhari, Sahih Muslim.", "e": "The Qur'an says: 'The believers are brothers' (49:10). Hadith: 'A Muslim is the brother of a Muslim; he does not wrong him nor abandon him.' Source: Sahih Bukhari, Sahih Muslim.", "cu": "Qur'an 49:10 mein ek rishta bataya gaya hai.", "ce": "Qur'an 49:10 names a relationship."}, "Nabi ﷺ ne achhe akhlaaq ke bare mein kya ahmiyat batayi?": {"u": "Hadees: 'Imaan mein sabse kaamil woh hai jiske akhlaaq sabse achhe hain.' Hawala: Jami' at-Tirmizi, Sunan Abu Dawood.", "e": "Hadith: 'The most complete of believers in faith are those best in character.' Source: Jami' at-Tirmidhi, Sunan Abu Dawood.", "cu": "Kaamil imaan ka taalluq kis cheez se bataya gaya?", "ce": "What is complete faith linked to?"}, "Sunnat par amal karne ka bunyadi maqsad kya hai?": {"u": "Allah ne farmaya: 'Kaho, agar tum Allah se mohabbat karte ho to meri pairwi karo, Allah tum se mohabbat karega.' Sunnat par amal isi pairwi ka naam hai. Hawala: Qur'an 3:31.", "e": "Allah says: 'Say: if you love Allah, follow me; Allah will love you.' Following the Sunnah is this following. Source: Qur'an 3:31.", "cu": "Maqsad do hisson mein hai: Nabi ﷺ ka tareeqa aur Allah ki ...", "ce": "The aim has two parts: the Prophet's way and Allah's ..."}, "Hazrat Abu Bakr Siddiq رَضِیَ ٱللَّٰهُ عَنْهُ ka mashhoor laqab kya hai?": {"u": "Hazrat Abu Bakr RA ne Mi'raj ki khabar par foran tasdeeq ki, isliye 'As-Siddiq' (sachcha maanne wala) kehlaye. Bukhari ki ek riwayat mein Nabi ﷺ ne Uhud par unhein 'Siddiq' kaha.", "e": "Abu Bakr (RA) confirmed the news of the Mi'raj at once and so was called 'As-Siddiq' (the one who affirms the truth). In a report in Bukhari the Prophet ﷺ called him 'Siddiq' on Mount Uhud.", "cu": "Laqab 'sidq' (sach) se bana hai.", "ce": "The title comes from 'sidq' (truth)."}, "Hazrat Umar Farooq رَضِیَ ٱللَّٰهُ عَنْهُ ka mashhoor laqab kya hai?": {"u": "Hazrat Umar RA 'Al-Farooq' kehlaye, yaani haq aur baatil mein farq karne wale; unke Islam laane ke baad Musalman khule aam ibadat karne lage. Hawala: Tareekh aur Seerat ki kitabein.", "e": "Umar (RA) was called 'Al-Faruq', the one who distinguishes truth from falsehood; after he accepted Islam the Muslims began to worship openly. Source: books of history and Seerah.", "cu": "Matlab: farq karne wala.", "ce": "Meaning: the one who distinguishes."}, "Hazrat Usman Ghani رَضِیَ ٱللَّٰهُ عَنْهُ ko \"Zun-Noorain\" kyun kaha jata hai?": {"u": "Hazrat Usman RA ka nikah Nabi ﷺ ki sahibzadi Ruqayyah RA se hua, unke inteqal ke baad Umm Kulsoom RA se. Isliye 'Zun-Noorain' (do noor wale). Hawala: Tareekh aur Seerat ki kitabein.", "e": "Uthman (RA) married the Prophet's daughter Ruqayyah (RA) and, after her death, Umm Kulthum (RA); hence 'Dhun-Nurayn' (possessor of two lights). Source: books of history and Seerah.", "cu": "'Noorain' ka matlab hai 'do noor'.", "ce": "'Nurayn' means 'two lights'."}, "Hazrat Ali رَضِیَ ٱللَّٰهُ عَنْهُ Nabi ﷺ ke kya lagte the?": {"u": "Hazrat Ali RA Nabi ﷺ ke chacha Abu Talib ke bete the, aur Nabi ﷺ ki sahibzadi Hazrat Fatimah RA se unka nikah hua. Hawala: Seerat ki kitabein.", "e": "Ali (RA) was the son of the Prophet's uncle Abu Talib and married the Prophet's daughter Fatimah (RA). Source: books of Seerah.", "cu": "Unke walid Abu Talib the.", "ce": "His father was Abu Talib."}, "Muhajireen se murad kaun hain?": {"u": "Muhajireen woh Sahaba hain jo deen ki khaatir Makkah chhod kar Madinah aaye. Qur'an 59:8 mein unki tareef hai.", "e": "The Muhajirun are the Companions who left Makkah for Madinah for the sake of the faith. Qur'an 59:8 praises them.", "cu": "'Hijrat' lafz se bana hai.", "ce": "From the word 'hijrah'."}, "Ansar se murad kaun hain?": {"u": "Ansar Madinah ke woh Musalman hain jinhon ne Muhajireen ko panah di aur apna maal baanta. Qur'an 59:9 mein unki tareef hai.", "e": "The Ansar are the Muslims of Madinah who sheltered the Muhajirun and shared their wealth. Qur'an 59:9 praises them.", "cu": "'Nusrat' (madad) se bana lafz.", "ce": "A word from 'nusrah' (help)."}, "Nabi ﷺ ke Sahaba رَضِیَ ٱللَّٰهُ عَنْهُ ka adab karna Musalman ke liye kaisa rawayya hai?": {"u": "Nabi ﷺ ne farmaya: 'Mere Sahaba ko bura na kaho.' Hawala: Sahih Bukhari, Sahih Muslim. Qur'an 9:100 mein Allah ne unse raazi hone ka zikr kiya.", "e": "The Prophet ﷺ said: 'Do not revile my Companions.' Source: Sahih Bukhari, Sahih Muslim. In Qur'an 9:100 Allah says He is pleased with them.", "cu": "Qur'an 9:100: Allah unse raazi hua.", "ce": "Qur'an 9:100: Allah is pleased with them."}, "Hadith ke mutabiq ek doosre ko hadiya dene ka kya asar hota hai?": {"u": "Hadees: 'Ek doosre ko tohfa do, aapas mein mohabbat badhegi.' Hawala: Al-Adab al-Mufrad (Imam Bukhari).", "e": "Hadith: 'Give gifts to one another and you will love one another.' Source: Al-Adab al-Mufrad (Imam al-Bukhari).", "cu": "Tohfa dil ko kya karta hai?", "ce": "What does a gift do to hearts?"}, "Hadiya dene mein bunyadi taur par kis cheez ka khayal rakhna chahiye?": {"u": "Har amal ki tarah hadiya bhi niyyat se qeemti banta hai: 'A'maal ka daromadar niyyat par hai.' Hawala: Sahih Bukhari, Sahih Muslim.", "e": "Like every deed, a gift gains value from intention: 'Actions are judged by intentions.' Source: Sahih Bukhari, Sahih Muslim.", "cu": "Qeemat nahi, dil ki ...", "ce": "Not the price, but the heart's ..."}, "Kisi ko hadiya dene ke baad us par ehsan jatana kaisa rawayya hai?": {"u": "Allah ne farmaya: 'Apne sadqaat ko ehsan jata kar aur takleef de kar zaaya na karo.' Hawala: Qur'an 2:264.", "e": "Allah says: 'Do not cancel your charity with reminders of your generosity or with hurt.' Source: Qur'an 2:264.", "cu": "Qur'an 2:264 mein ehsan jatane se kya hota hai?", "ce": "In Qur'an 2:264, what does reminding of favours do?"}, "Qayamat ke din tamam log kis jagah jama kiye jayenge?": {"u": "Qayamat ke din sab logon ko ek maidan mein jama kiya jayega, jise Maidan-e-Hashr kehte hain ('hashr' yaani jama karna). Qur'an 18:47: 'Hum un sab ko jama karenge, kisi ko nahi chhodenge.'", "e": "On the Day of Judgment all people will be gathered on one plain, called the Plain of Gathering ('hashr' means gathering). Qur'an 18:47: 'We will gather them and leave none of them behind.'", "cu": "'Hashr' ka matlab hai jama karna.", "ce": "'Hashr' means gathering."}, "Qayamat ke din dobara zinda kiye jane ko kya kaha jata hai?": {"u": "Murdon ko dobara zinda karna 'Ba'th' hai. Qur'an 22:7: 'Allah qabron walon ko zaroor uthayega.'", "e": "Raising the dead to life again is called 'Ba'th'. Qur'an 22:7: 'Allah will resurrect those in the graves.'", "cu": "Arabic mein 'ba'atha' yaani uthaya.", "ce": "In Arabic 'ba'atha' means raised up."}, "Qayamat ke din insaan se uske aamaal ka hisaab liya jayega. Isay kya kehte hain?": {"u": "Aamaal ka hisaab 'Hisab' hai. Qur'an 84:7-8: 'Jiska naama-e-aamaal daayein haath mein diya gaya, uska hisaab aasaan liya jayega.'", "e": "The reckoning of deeds is called 'Hisab'. Qur'an 84:7-8: 'Whoever is given his record in his right hand will have an easy reckoning.'", "cu": "Urdu mein bhi isi lafz ka matlab 'hisaab-kitaab' hai.", "ce": "Even in Urdu this word means accounts."}, "Qayamat ke din aamaal tolne ke liye kis cheez ka zikr Qur’an mein hai?": {"u": "Qur'an 21:47: 'Hum Qayamat ke din insaaf ke tarazu (mawazeen) rakhenge.' Tarazu ko 'Mizan' kehte hain.", "e": "Qur'an 21:47: 'We will set up the scales of justice on the Day of Resurrection.' The scale is called 'Mizan'.", "cu": "Iska matlab tarazu hai.", "ce": "It means scale."}, "Maut ke baad Qayamat tak ki zindagi ko kya kaha jata hai?": {"u": "Maut aur Qayamat ke beech ke daur ko 'Barzakh' kehte hain. Qur'an 23:100: 'Unke peeche ek parda (barzakh) hai us din tak jab woh uthaye jayenge.'", "e": "The stage between death and Resurrection is called 'Barzakh'. Qur'an 23:100: 'Behind them is a barrier until the Day they are resurrected.'", "cu": "Lafz ka matlab hai do cheezon ke beech parda.", "ce": "The word means a barrier between two things."}, "Qabr mein insaan se sawalat karne wale Farishton ke naam kya mashhoor hain?": {"u": "Qabr mein sawal karne wale do farishton ke naam Munkar aur Nakir ek hadees mein aaye hain. Hawala: Jami' at-Tirmizi. Sawalon ka zikr Sahih Bukhari mein bhi hai.", "e": "The two angels who question in the grave are named Munkar and Nakir in a hadith. Source: Jami' at-Tirmidhi. The questioning itself is also in Sahih Bukhari.", "cu": "Dono naam 'n' aur 'k' ki awaaz wale hain.", "ce": "Both names share 'n' and 'k' sounds."}, "Qabr ke azaab se bachne ke liye Musalman ko kya karna chahiye?": {"u": "Nabi ﷺ qabr ke azaab se panah maangte the: 'Allahumma inni a'oodhu bika min adhaabil-qabr.' Hawala: Sahih Bukhari, Sahih Muslim. Saath mein imaan aur nek aamaal.", "e": "The Prophet ﷺ used to seek refuge from the punishment of the grave: 'Allahumma inni a'udhu bika min 'adhabil-qabr.' Source: Sahih Bukhari, Sahih Muslim, together with faith and good deeds.", "cu": "Jawab mein teen cheezein hain, ek dua bhi.", "ce": "The answer has three parts, one of them a dua."}, "Aakhirat ki zindagi ke bare mein Islam kya sikhata hai?": {"u": "Qur'an 87:17: 'Aur Aakhirat behtar aur hamesha baaqi rehne wali hai.'", "e": "Qur'an 87:17: 'And the Hereafter is better and more lasting.'", "cu": "Qur'an mein 'khairun wa abqa' aaya hai.", "ce": "The Qur'an says 'better and more lasting'."}, "Jahannam se bachne ke liye sabse bunyadi cheez kya hai?": {"u": "Qur'an 3:131-132: 'Us aag se daro jo kafiron ke liye tayyar ki gayi hai, aur Allah aur Rasool ki ita'at karo taake tum par rehm kiya jaye.'", "e": "Qur'an 3:131-132: 'Fear the Fire prepared for the disbelievers, and obey Allah and the Messenger so that you may receive mercy.'", "cu": "Imaan ke saath ek aur cheez: hukm maanna.", "ce": "Along with faith: obeying commands."}, "Jahannam ka darwaza rakhne wale Farishte ka naam kya hai?": {"u": "Jahannam ke nigraan farishte ka naam Qur'an mein 'Malik' aaya hai: 'Woh pukarenge: Aye Malik!' Hawala: Qur'an 43:77.", "e": "The angel in charge of Hellfire is named 'Malik' in the Qur'an: 'They will call: O Malik!' Source: Qur'an 43:77.", "cu": "Qur'an 43:77 mein yeh naam pukara gaya hai.", "ce": "This name is called out in Qur'an 43:77."}, "Jannat ke darwaze ki nigraani karne wale Farishte ko riwayat mein kis naam se jana jata hai?": {"u": "Jannat ke darbaan ka naam 'Ridwan' baaz riwayaton aur ulema ke aqwal mein mashhoor hai; Qur'an ya Sahihain mein naam se zikr nahi milta. Qur'an mein 'ridwan' Allah ki raza ke maane mein aaya hai.", "e": "The name 'Ridwan' for the keeper of Paradise is known from some reports and scholars' statements; it is not named in the Qur'an or in Bukhari and Muslim. In the Qur'an 'ridwan' means Allah's pleasure.", "cu": "Is lafz ka matlab 'raza' (khushnudi) hai.", "ce": "The word means 'pleasure' (approval)."}, "Jannat mein sabse buland darja kis naam se mashhoor hai?": {"u": "Nabi ﷺ ne farmaya: 'Jab Allah se maango to Firdaus maango, woh Jannat ka sabse beech ka aur sabse buland darja hai.' Hawala: Sahih Bukhari. Qur'an 18:107 mein bhi 'Jannat-ul-Firdaus' aaya hai.", "e": "The Prophet ﷺ said: 'When you ask Allah, ask for Firdaws; it is the middle and highest part of Paradise.' Source: Sahih Bukhari. Qur'an 18:107 also mentions 'Gardens of Firdaws'.", "cu": "Qur'an 18:107 mein 'Jannat-ul-...'", "ce": "Qur'an 18:107: 'Gardens of ...'"}, "Tasneem kya hai?": {"u": "Qur'an 83:27-28: 'Uski milawat Tasneem se hogi, ek chashma jisse muqarrab bande peeyenge.'", "e": "Qur'an 83:27-28: 'Its mixture is of Tasnim, a spring from which those brought near will drink.'", "cu": "Muqarrab bande isse peeyenge.", "ce": "Those brought near will drink from it."}, "Jannat ke bare mein Islam ka bunyadi aqeedah kya hai?": {"u": "Qur'an 2:82: imaan aur nek amal wale Jannat wale hain. Aur Nabi ﷺ ne farmaya ke koi apne amal ki wajah se nahi, Allah ki rehmat se Jannat mein jayega. Hawala: Sahih Bukhari, Sahih Muslim.", "e": "Qur'an 2:82: those who believe and do good are the people of Paradise. And the Prophet ﷺ said no one enters Paradise by deeds alone, but by Allah's mercy. Source: Sahih Bukhari, Sahih Muslim.", "cu": "Jawab mein 'Allah ke fazl' ka lafz hai.", "ce": "The answer mentions 'Allah's grace'."}, "Shaitan ka sabse bada maqsad kya hai?": {"u": "Qur'an 35:6: 'Shaitan tumhara dushman hai, to tum bhi use dushman samjho; woh apne giroh ko bulata hai taake woh dozakh wale banein.'", "e": "Qur'an 35:6: 'Satan is an enemy to you, so take him as an enemy; he only invites his followers to be among the people of the Blaze.'", "cu": "Woh insaan ka khula dushman hai.", "ce": "He is a clear enemy of man."}, "Shaitan ke waswason se bachne ke liye kya karna chahiye?": {"u": "Qur'an 7:200: 'Agar Shaitan ki taraf se koi waswasa aaye to Allah ki panah maango.' Aur Surah Naas Shaitan ke waswason se panah ki surah hai.", "e": "Qur'an 7:200: 'If an evil suggestion comes to you from Satan, seek refuge in Allah.' Surah an-Nas is itself a refuge from Satan's whispers.", "cu": "Surah Naas mein yahi sikhaya gaya hai.", "ce": "Surah an-Nas teaches exactly this."}, "Nafs se murad aam taur par kya hai?": {"u": "Qur'an 12:53 mein 'nafs-e-ammarah' (burai par uksaane wala nafs) aur 91:7-10 mein nafs ko paak karne ka zikr hai. Isliye nafs se murad insaan ka andaruni aap aur uski khwahishein.", "e": "Qur'an 12:53 speaks of the self that urges evil, and 91:7-10 of purifying the self; so 'nafs' means a person's inner self and desires.", "cu": "Yeh koi farishta, nabi ya kitab nahi.", "ce": "It is not an angel, a prophet or a book."}, "Dua karte waqt sabse aham cheezon mein se ek kya hai?": {"u": "Hadees: 'Allah se dua is yaqeen ke saath karo ke woh qubool karega.' Hawala: Jami' at-Tirmizi.", "e": "Hadith: 'Call upon Allah being certain that He will answer.' Source: Jami' at-Tirmidhi.", "cu": "Dil ki halat ka taalluq hai, awaaz ka nahi.", "ce": "It is about the heart, not the voice."}, "Dua ke bare mein Hadith ka mashhoor mafhoom kya hai?": {"u": "Hadees: 'Dua hi ibadat hai.' Hawala: Jami' at-Tirmizi, Sunan Abu Dawood. Phir Nabi ﷺ ne Qur'an 40:60 padhi: 'Mujhe pukaro, main qubool karoonga.'", "e": "Hadith: 'Dua is worship.' Source: Jami' at-Tirmidhi, Sunan Abu Dawood. The Prophet ﷺ then recited Qur'an 40:60: 'Call upon Me; I will respond to you.'", "cu": "Hadees teen lafzon ki hai: 'Ad-du'a'u huwal ...'", "ce": "The hadith is three words: 'Ad-du'a'u huwal ...'"}, "Aakhirat ki kamyabi ke liye Musalman ko kis cheez ki fikr karni chahiye?": {"u": "Qur'an 3:185: 'Jo aag se bacha liya gaya aur Jannat mein daakhil kiya gaya, wahi kaamyaab hua.' Iske liye imaan, taqwa, nek aamaal aur Allah ki raza.", "e": "Qur'an 3:185: 'Whoever is kept away from the Fire and admitted to Paradise has truly succeeded' — through faith, taqwa, good deeds and Allah's pleasure.", "cu": "Jawab mein chaar cheezein hain.", "ce": "The answer has four parts."}};
+function qzNameInfo(item){
+  const q = String(item[0]), cat = item[3];
+  if(cat !== 'Asma-ul-Husna' && cat !== 'Seerat-un-Nabi ﷺ') return null;
+  const ds = cat === 'Asma-ul-Husna' ? ASMA_UL_HUSNA : PROPHET_NAMES, isA = cat === 'Asma-ul-Husna';
+  const m = q.match(/^"(.+?)" \((.+?)\) ka matlab/);
+  if(m){ const w = ds.find(x=> x.tr === m[1]); if(w) return { w, kind:'m', isA }; }
+  if(/sahi naam (hai|NAHI hai)\?$/.test(q)){
+    const pick = item[1][item[2]], tr = String(pick).split(' (')[0];
+    return { kind: /NAHI/.test(q) ? 'not' : 'is', tr, isA, w: ds.find(x=> x.tr === tr) || null };
+  }
+  return null;
+}
+const QZ_ASMA_SRC = { rur:'99 naamon wali hadees Sahih Bukhari aur Sahih Muslim mein hai; naamon ki mashhoor list Jami\u2019 at-Tirmizi ki riwayat se hai.', en:'The hadith about the 99 names is in Sahih Bukhari and Sahih Muslim; the well-known list of names comes from a report in Jami\u2019 at-Tirmidhi.' };
+const _qzWhy0 = quizWhy;
+quizWhy = function(item){
+  const r = _qzWhy0.apply(this, arguments); if(r) return r;
+  try{
+    const x = QZ_MORE[String(item[0])]; if(x) return isEn() ? x.e : x.u;
+    const n = qzNameInfo(item); if(!n) return '';
+    const list = n.isA ? L({rur:'Allah ke naamon (Asma-ul-Husna)', en:'the Names of Allah (Asma-ul-Husna)'}) : L({rur:'Nabi ﷺ ke naamon (Asma-un-Nabi)', en:'the names of the Prophet ﷺ'});
+    const src = n.isA ? ' ' + L(QZ_ASMA_SRC) : '';
+    if(n.kind === 'm') return `${n.w.tr} (${n.w.ar}): ${isEn() && n.w.en ? n.w.en : n.w.m}.${src}`;
+    if(n.kind === 'is'){ const mean = n.w ? ' (' + (isEn() && n.w.en ? n.w.en : n.w.m) + ')' : ''; return L({rur:`${n.tr}${mean} ${list} mein se hai; baaki teen is list ke naam nahi.`, en:`${n.tr}${mean} is among ${list}; the other three are not.`}) + src; }
+    return L({rur:`${n.tr} ${list} ki list mein nahi hai; baaki teen naam isi list ke hain.`, en:`${n.tr} is not among ${list}; the other three are.`}) + src;
+  }catch(e){ return ''; }
+};
+const _qzClue0 = quizClue;
+quizClue = function(item){
+  const r = _qzClue0.apply(this, arguments); if(r) return r;
+  try{
+    const x = QZ_MORE[String(item[0])]; if(x) return isEn() ? x.ce : x.cu;
+    const n = qzNameInfo(item);
+    if(n && n.kind === 'm'){ const mm = String(isEn() && n.w.en ? n.w.en : n.w.m).trim(); return L({rur:'Matlab is harf se shuru hota hai', en:'The meaning starts with the letter'}) + ': "' + mm.charAt(0).toUpperCase() + '"'; }
+  }catch(e){}
+  return '';
+};
 /* ===== Salutation after the name of Allah: "Allah ﷻ" everywhere =====
    Every text on screen is covered: the names, the Qur'an translations (Hinglish / English, Hindi अल्लाह, Urdu اللہ), the quiz and
    all other screens. It is applied to the text of the page as it appears or changes, so nothing needs editing one by one.
@@ -15620,8 +16277,11 @@ function nativePlan(now){
     const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + d, 12, 0, 0);
     ramzanReminders(day).forEach(r=>{ if(r.at > now) out.push({ at:r.at, title:r.title, body:r.body, key:r.key, azan:null }); });
     if(typeof zakatReminders === 'function') zakatReminders(day).forEach(r=>{ if(r.at > now) out.push({ at:r.at, title:r.title, body:r.body, key:r.key, azan:null }); });
+    /* Azaan se pehle, Juma, jamaat and the daily word / hadith (09zs-extras.js) */
+    if(typeof extraNotifPlan === 'function'){ try{ extraNotifPlan(day, true).forEach(r=>{ if(r.at > now) out.push({ at:r.at, title:r.title, body:r.body, key:r.key, azan:null }); }); }catch(e){} }
   }
-  return out.sort((a, b)=> a.at - b.at);
+  /* Android keeps at most 500 alarms per app; stay well under it */
+  return out.sort((a, b)=> a.at - b.at).slice(0, 380);
 }
 async function nativeSchedule(force){
   const LN = nativeLN(); if(!LN || nativeBusy) return;

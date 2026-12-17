@@ -1422,6 +1422,11 @@ body{ font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Hel
 .quran-page-wrap:has(.quran-page-img:not(.loaded))::before{ content:''; position:absolute; inset:0 10px 14px; border-radius:12px; pointer-events:none;
   background:linear-gradient(90deg, var(--card2) 25%, var(--line) 50%, var(--card2) 75%); background-size:200% 100%; animation:shimmer 1.2s linear infinite; }
 
+.quran-page-img.failed{ opacity:0; }
+.qp-fail{ position:absolute; inset:0 10px 14px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding:20px; text-align:center; font-size:14px; color:var(--sub); background:var(--card2); border:1px dashed var(--line); border-radius:12px; }
+.qp-fail-ic{ font-size:28px; }
+.qp-fail button{ padding:8px 16px; border-radius:10px; border:1px solid var(--accent); background:var(--accent); color:var(--fardText,#fff); font-weight:700; font-size:13px; cursor:pointer; }
+
 /* ---- Fit: Inter is wider than the old system font, so the tight rows get a little room back ---- */
 .date-bar .greg{ font-size:13.5px; letter-spacing:-0.012em; }
 .bulkLabel{ font-size:12px; }
@@ -3369,3 +3374,77 @@ button:active:not(:disabled), .more-item:active, .aad-card:active, .hadees-item:
 .sp-clue{margin:8px 0;padding:9px 12px;border-radius:12px;background:rgba(160,130,230,.14);border:1px solid rgba(160,130,230,.4);font-size:13.5px;line-height:1.5}
 .sp-hintbar{margin:10px 0 4px;display:flex;flex-direction:column;gap:6px}
 .sp-hintbar .kh-act{width:100%}
+
+/* ---- Extras (09zs-extras.js): Juma / Safar bars, after-prayer sheet, month heatmap, Hifz, silent ---- */
+.x-bar{ margin:8px 12px 4px; padding:10px 12px; border-radius:14px; background:color-mix(in srgb, var(--accent) 10%, var(--card)); border:1px solid color-mix(in srgb, var(--accent) 40%, transparent); color:var(--text); }
+.safar-bar{ background:color-mix(in srgb, var(--nafil, #3f8fe0) 12%, var(--card)); border-color:color-mix(in srgb, var(--nafil, #3f8fe0) 45%, transparent); }
+.x-bar .xb-head{ display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:13.5px; }
+.x-bar .xb-head span{ display:flex; align-items:center; gap:4px; flex:0 0 auto; }
+.x-bar .xb-tog, .x-bar .xb-x{ background:none; border:0; color:var(--sub); font-size:15px; padding:2px 6px; cursor:pointer; }
+.x-bar .xb-mini button{ padding:5px 10px; border-radius:9px; border:1px solid var(--line); background:var(--card2); color:var(--text); font-size:11.5px; font-weight:700; cursor:pointer; }
+.x-bar .xb-sub{ font-size:11.5px; color:var(--sub); margin-top:5px; line-height:1.45; }
+.x-bar .xb-sub a{ color:var(--accentInk, var(--accent)); font-weight:700; }
+.xb-list{ margin-top:8px; display:flex; flex-direction:column; gap:2px; }
+.xb-item{ display:flex; align-items:flex-start; gap:10px; padding:7px 2px; font-size:13px; cursor:pointer; border-top:1px solid color-mix(in srgb, var(--line) 60%, transparent); }
+.xb-item:first-child{ border-top:0; }
+.xb-item input{ width:19px; height:19px; margin:1px 0 0; accent-color:var(--green); flex:0 0 auto; }
+.xb-item small{ display:block; font-size:10.5px; color:var(--sub); margin-top:2px; }
+.xb-item .x-ar{ display:block; font-family:'Scheherazade New', 'Scheherazade', serif; font-size:19px; direction:rtl; text-align:right; margin-top:3px; line-height:1.6; }
+.xb-acts{ display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
+.xb-acts button{ flex:1 1 auto; padding:9px 12px; border-radius:10px; border:1px solid var(--line); background:var(--card2); color:var(--text); font-size:12.5px; font-weight:700; cursor:pointer; }
+.xb-acts .xb-done{ background:var(--accent); border-color:var(--accent); color:var(--fardText, #fff); }
+.qasr-chip{ display:inline-block; margin-left:6px; padding:1px 6px; border-radius:6px; font-size:10px; font-weight:800; vertical-align:middle; background:color-mix(in srgb, var(--nafil, #3f8fe0) 22%, transparent); color:var(--text); }
+.x-big-toggle{ width:100%; display:flex; align-items:center; gap:14px; padding:16px; border-radius:16px; border:2px solid var(--line); background:var(--card); color:var(--text); text-align:left; cursor:pointer; font:inherit; }
+.x-big-toggle .x-bt-ic{ font-size:30px; }
+.x-big-toggle b{ display:block; font-size:15px; }
+.x-big-toggle small{ display:block; font-size:11.5px; color:var(--sub); margin-top:3px; }
+.x-big-toggle.on{ border-color:var(--green); background:color-mix(in srgb, var(--green) 12%, var(--card)); }
+.x-sheet{ position:fixed; inset:0; z-index:9990; display:flex; align-items:flex-end; justify-content:center; background:rgba(0,0,0,0); transition:background .2s ease; }
+.x-sheet.open{ background:rgba(0,0,0,.4); }
+.x-sheet-card{ width:100%; max-width:520px; max-height:82vh; overflow:auto; padding:14px 16px calc(16px + env(safe-area-inset-bottom)); border-radius:18px 18px 0 0; background:var(--card); color:var(--text); transform:translateY(100%); transition:transform .22s cubic-bezier(.2,.8,.2,1); }
+.x-sheet.open .x-sheet-card{ transform:none; }
+.x-sheet-head{ display:flex; justify-content:space-between; align-items:center; font-size:14.5px; margin-bottom:6px; }
+.x-sheet-x{ background:none; border:0; color:var(--sub); font-size:17px; padding:4px 8px; cursor:pointer; }
+.x-heat{ display:grid; grid-template-columns:repeat(7, 1fr); gap:4px; }
+.x-heat i{ font-style:normal; }
+.x-hd{ text-align:center; font-size:10px; color:var(--sub); font-weight:700; }
+.x-hc{ display:flex; align-items:center; justify-content:center; aspect-ratio:1; border-radius:7px; font-size:10.5px; font-weight:700; background:var(--meterBg, var(--card2)); color:var(--sub); }
+.x-hc.none{ background:var(--card2); }
+.x-hc.l0{ background:color-mix(in srgb, var(--red) 30%, var(--card2)); color:var(--text); }
+.x-hc.l1{ background:color-mix(in srgb, var(--green) 18%, var(--card2)); color:var(--text); }
+.x-hc.l2{ background:color-mix(in srgb, var(--green) 32%, var(--card2)); color:var(--text); }
+.x-hc.l3{ background:color-mix(in srgb, var(--green) 50%, var(--card2)); color:var(--text); }
+.x-hc.l4{ background:color-mix(in srgb, var(--green) 70%, var(--card2)); color:#fff; }
+.x-hc.l5{ background:var(--green); color:#fff; }
+.x-hc.fut{ background:transparent; opacity:.45; }
+.x-heat-key{ display:flex; align-items:center; justify-content:flex-end; gap:4px; margin-top:8px; font-size:10px; color:var(--sub); }
+.x-heat-key .x-hc{ width:14px; height:14px; aspect-ratio:auto; border-radius:4px; }
+.x-tip{ margin-top:10px; font-size:12px; line-height:1.5; }
+.x-heat-card .res-btn{ margin-top:10px; }
+.x-br-row{ display:flex; align-items:center; gap:8px; margin:6px 0; font-size:12px; }
+.x-br-row span{ flex:0 0 44%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.x-br-bar{ flex:1; height:8px; border-radius:4px; background:var(--meterBg, var(--card2)); overflow:hidden; }
+.x-br-bar i{ display:block; height:100%; }
+.x-br-row b{ flex:0 0 auto; font-size:11.5px; }
+.hifz-sum{ display:flex; justify-content:space-around; text-align:center; }
+.hifz-sum b{ display:block; font-size:22px; color:var(--accentInk, var(--accent)); }
+.hifz-sum span{ font-size:11px; color:var(--sub); }
+.hifz-due, .hifz-row{ display:flex; align-items:center; gap:10px; padding:8px 0; border-top:1px solid color-mix(in srgb, var(--line) 60%, transparent); }
+.hifz-due:first-of-type{ border-top:0; }
+.hifz-due > span:first-child, .hifz-name{ flex:1; min-width:0; }
+.hifz-due b, .hifz-name b{ display:block; font-size:13px; }
+.hifz-due small, .hifz-name small{ display:block; font-size:10.5px; color:var(--sub); margin-top:1px; }
+.hifz-list{ margin-top:6px; }
+.hifz-row{ padding:9px 2px; }
+.hifz-ar{ font-family:'Scheherazade New', 'Scheherazade', serif; font-size:18px; color:var(--sub); }
+.hifz-st{ width:32px; height:32px; border-radius:50%; border:1px solid var(--line); background:var(--card2); color:var(--sub); font-size:18px; line-height:1; cursor:pointer; flex:0 0 auto; }
+.hifz-row.st1 .hifz-st{ color:var(--yellow); border-color:var(--yellow); }
+.hifz-row.st2 .hifz-st{ color:var(--green); border-color:var(--green); }
+.hifz-acts{ display:flex; gap:6px; flex:0 0 auto; }
+.hifz-acts button{ min-width:34px; height:32px; padding:0 8px; border-radius:9px; border:1px solid var(--line); background:var(--card2); color:var(--text); font-size:13px; font-weight:700; cursor:pointer; }
+.hifz-acts button.ok{ background:var(--green); border-color:var(--green); color:#fff; }
+.x-sil-row .roza-toggle{ padding:2px 0 8px; }
+.x-sil-sel{ display:flex; gap:8px; }
+.x-sil-sel label{ flex:1; display:flex; flex-direction:column; gap:4px; font-size:11px; color:var(--sub); font-weight:600; }
+.x-sil-sel select{ width:100%; }
+.hifz-sort{ flex:0 0 auto; width:auto !important; min-width:62px; padding:0 10px !important; font-size:11.5px; font-weight:800; white-space:nowrap; border-radius:10px; }

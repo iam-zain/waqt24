@@ -1,5 +1,5 @@
 /* QUIZ from the Anbiya duas: show the dua and ask which prophet made it, and in which situation. Built from DUAS, so new Anbiya duas join the quiz automatically. */
-(function generateAnbiyaDuaQuiz(){
+queueQuizGen(function generateAnbiyaDuaQuiz(){
   const list = DUAS.filter(d=> d.cat === 'Anbiya (Mushkil Waqt)' && /: /.test(d.title)).map(d=>{
     const i = d.title.indexOf(': ');
     return { d, who:d.title.slice(0, i).replace('(AS)', 'AS'), when:d.title.slice(i + 2) };
@@ -16,4 +16,4 @@
   list.filter(x=> !/Muhammad/.test(x.who)).forEach(x=> mk('Ye dua kis Nabi ki hai?', x, 'who'));
   /* "Ye dua kis halat mein ki?" */
   list.forEach(x=> mk(`${x.who} ne ye dua kis halat mein ki?`, x, 'when'));
-})();
+});

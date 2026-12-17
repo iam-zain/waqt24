@@ -507,6 +507,16 @@ function scheduleNotifications(force){
     const delay = r.at - now; if(delay <= 0 || delay > 24*3600000) return;
     notifTimers.push(setTimeout(()=>{ try{ showNotif(r.title, { body:r.body, icon:'icons/icon-192.png', tag:'waqt24-' + r.key }); }catch(e){} }, delay));
   });
+  /* Azaan se pehle, Juma (see 09zs-extras.js): today and tomorrow, whatever falls in the next 24 hours */
+  if(typeof extraNotifPlan === 'function'){
+    const seen = new Set();
+    [new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12), new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 12)].forEach(day=>{
+      try{ extraNotifPlan(day, false).forEach(r=>{
+        const delay = r.at - now; if(delay <= 0 || delay > 24*3600000 || seen.has(r.key)) return; seen.add(r.key);
+        notifTimers.push(setTimeout(()=>{ try{ showNotif(r.title, { body:r.body, icon:'icons/icon-192.png', tag:'waqt24-' + r.key }); }catch(e){} }, delay));
+      }); }catch(e){}
+    });
+  }
   const iq = iqamahState();
   if(iq.on && iq.remind > 0){
     sched.filter(p=>FIVE.includes(p.key)).forEach(p=>{

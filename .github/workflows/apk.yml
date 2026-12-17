@@ -36,6 +36,10 @@ jobs:
           cp widget/waqt24_widget.xml android/app/src/main/res/layout/
           cp widget/waqt24_widget_bg.xml android/app/src/main/res/drawable/
           cp widget/waqt24_widget_info.xml android/app/src/main/res/xml/
+          # SilentMode plugin: phone on vibrate/silent during prayer (MainActivity registers it; receiver runs the alarms)
+          cp silent/SilentModePlugin.java silent/SilentReceiver.java silent/MainActivity.java "$J/"
+          sed -i 's#<application#<uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY"/>\n    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>\n    <application#' "$M"
+          sed -i 's#</application>#    <receiver android:name=".SilentReceiver" android:exported="true"><intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/></intent-filter></receiver>\n    </application>#' "$M"
           sed -i 's#</application>#    <receiver android:name=".NextPrayerWidget" android:exported="true" android:label="Waqt24 Agli Namaz"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/waqt24_widget_info"/></receiver>\n    </application>#' "$M"
           npx cap sync android
       - name: Build debug APK

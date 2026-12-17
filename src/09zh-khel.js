@@ -266,6 +266,7 @@ function khSurahShow(){
 let khF = null;
 function khSahiStart(){
   khTitle(L({ rur: 'Sahi ya Ghalat', en: 'True or False' })); khClear();
+  ensureQuizBank();
   const pool = QUIZ_BANK.filter(q=> q[1] && q[1].length >= 2 && typeof q[2] === 'number');
   khF = { pool: lzShuffle(pool), i: 0, ok: 0, lives: 3, t: 60, streak: 0, lock: false, over: false, log: [] };
   khSahiShow();

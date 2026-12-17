@@ -25,7 +25,7 @@ function quizProfile(){
     { ic:'🔟', n:'10 Quiz', d:'10 quiz poore karein', ok: log.length >= 10 },
     { ic:'💯', n:'Poore Number', d:'Kisi quiz mein sab jawab sahi', ok: log.some(x=> x.total >= 5 && x.score === x.total) },
     { ic:'🔥', n:'3 Din Lagataar', d:'3 din lagataar quiz khelein', ok: streak >= 3 || maxQuizStreak(days) >= 3 },
-    { ic:'🗺️', n:'Har Category', d:'Har category ka quiz khelein', ok: QUIZ_CATEGORIES.every(c=> tried.has(c)) },
+    { ic:'🗺️', n:'Har Category', d:'Har category ka quiz khelein', ok: (ensureQuizBank(), QUIZ_CATEGORIES).every(c=> tried.has(c)) },
     { ic:'📚', n:'100 Sahi Jawab', d:'Kul 100 sahi jawab', ok: correct >= 100 }
   ];
   return { correct, quizzes:log.length, streak, week, level:QUIZ_LEVELS[li], next, badges };
