@@ -46,7 +46,7 @@ function trpPanel(){
 function trpDockBottom(){
   const q = document.getElementById('qPlayer'), ov = document.getElementById('detailOverlay'), tb = document.getElementById('tabbar');
   const up = q && q.classList.contains('show') ? q.offsetHeight + parseFloat(getComputedStyle(q).marginBottom || 0) + 8 : 0;
-  return up || ((ov && ov.classList.contains('active')) ? 0 : (tb ? tb.offsetHeight : 0));
+  return up || ((ov && ov.classList.contains('active')) ? 0 : (window.tabbarSpace ? tabbarSpace() : (tb ? tb.offsetHeight : 0)));
 }
 const trpDockTop = h => innerHeight - trpDockBottom() - h;
 /* lay the panel out: docked at the bottom, or floating where the person put it */

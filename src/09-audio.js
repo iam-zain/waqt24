@@ -414,7 +414,7 @@ function qaPlace(){
   const el = document.getElementById('qPlayer'); if(!el) return;
   const ov = document.getElementById('detailOverlay'), tb = document.getElementById('tabbar');
   const overlayOn = ov && ov.classList.contains('active');
-  el.style.bottom = overlayOn ? '0px' : ((tb ? tb.offsetHeight : 0) + 'px');
+  el.style.bottom = overlayOn ? '0px' : ((window.tabbarSpace ? tabbarSpace() : (tb ? tb.offsetHeight : 0)) + 'px');
 }
 function qaUI(){
   document.body.classList.toggle('qp-on', qa.on);

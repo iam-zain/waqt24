@@ -3448,3 +3448,56 @@ button:active:not(:disabled), .more-item:active, .aad-card:active, .hadees-item:
 .x-sil-sel label{ flex:1; display:flex; flex-direction:column; gap:4px; font-size:11px; color:var(--sub); font-weight:600; }
 .x-sil-sel select{ width:100%; }
 .hifz-sort{ flex:0 0 auto; width:auto !important; min-width:62px; padding:0 10px !important; font-size:11.5px; font-weight:800; white-space:nowrap; border-radius:10px; }
+
+/* ---- Floating tab bar that folds while scrolling + tab dock in deep screens (16-tabdock.js) ---- */
+#tabbar.tb-float{ position:absolute; left:14px; right:auto; bottom:calc(12px + env(safe-area-inset-bottom)); z-index:40;
+  width:calc(100% - 28px); height:62px; padding:0 4px; border:1px solid color-mix(in srgb, var(--line) 85%, transparent) !important; border-radius:31px;
+  background:color-mix(in srgb, var(--tabbar) 86%, transparent); -webkit-backdrop-filter:blur(14px) saturate(1.2); backdrop-filter:blur(14px) saturate(1.2);
+  box-shadow:0 8px 26px rgba(0,0,0,.20) !important; overflow:hidden; align-items:center;
+  transition:width .36s cubic-bezier(.2,.8,.2,1), height .36s cubic-bezier(.2,.8,.2,1), padding .36s, border-radius .36s, opacity .2s; }
+body.ramadan #tabbar.tb-float{ border-color:#d4af37 !important; }
+#tabbar.tb-float #tabInd{ display:none; }
+#tabbar.tb-float .tab-btn{ height:52px; padding:0; gap:2px; border-radius:26px; min-width:0; overflow:hidden;
+  transition:flex .36s cubic-bezier(.2,.8,.2,1), opacity .18s ease, background-color .2s ease; }
+#tabbar.tb-float .tab-btn .lb{ font-size:11.5px; white-space:nowrap; transition:opacity .15s ease; }
+#tabbar.tb-float .tab-btn .ic{ height:25px; }
+#tabbar.tb-float .tab-btn .ic svg{ width:24px; height:24px; }
+#tabbar.tb-float .tab-btn.active{ background:color-mix(in srgb, var(--accent) 15%, transparent); }
+#tabbar.tb-float .tab-btn.active .ic{ transform:none; }
+/* folded: a small circle bottom-left showing the current tab */
+#tabbar.tb-float.tb-col{ width:46px; height:46px; padding:0; border-radius:23px; }
+#tabbar.tb-float.tb-col .tab-btn:not(.active){ flex:0 0 0; opacity:0; pointer-events:none; }
+#tabbar.tb-float.tb-col .tab-btn.active{ flex:0 0 44px; height:44px; background:none; }
+#tabbar.tb-float.tb-col .tab-btn .lb{ opacity:0; position:absolute; }
+#tabbar.tb-float.tb-col .tab-btn .ic svg{ width:21px; height:21px; }
+/* content runs under the pill; leave room at the end of each list */
+body.tb-floating .screen.scrollable{ padding-bottom:calc(84px + env(safe-area-inset-bottom)); }
+body.tb-floating #timesList{ padding-bottom:calc(80px + env(safe-area-inset-bottom)); }
+body.tb-floating #tab-home{ padding-bottom:0; }
+/* "upar jayein" on the same line as the circle: above the open pill, level with the folded one */
+body.tb-floating .to-top{ bottom:calc(86px + env(safe-area-inset-bottom)); transition:opacity .2s ease, transform .2s ease, bottom .36s cubic-bezier(.2,.8,.2,1); }
+body.tb-floating.tb-col .to-top, body.dk-on .to-top{ bottom:calc(14px + env(safe-area-inset-bottom)); }
+body.qp-on .to-top{ bottom:150px !important; }
+
+#tabDock{ position:absolute; left:14px; bottom:calc(14px + env(safe-area-inset-bottom)); z-index:61; display:none; flex-direction:column; align-items:stretch; }
+#tabDock.show{ display:flex; }
+#tabDock .dk-main{ width:42px; height:42px; border-radius:50%; padding:0; display:flex; align-items:center; justify-content:center; cursor:pointer;
+  border:1px solid color-mix(in srgb, var(--line) 70%, transparent); color:var(--accentInk);
+  background:color-mix(in srgb, var(--card) 55%, transparent); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
+  opacity:.42; transition:opacity .2s ease, transform .2s ease, box-shadow .2s ease; }
+#tabDock .dk-main svg{ width:20px; height:20px; }
+#tabDock .dk-main:active{ transform:scale(.92); }
+#tabDock .dk-items{ display:none; }
+#tabDock.open .dk-main{ opacity:1; background:var(--card); box-shadow:0 6px 18px rgba(0,0,0,.22); }
+#tabDock.open .dk-items{ display:flex; flex-direction:column; gap:2px; position:absolute; left:0; bottom:52px; width:190px; padding:6px;
+  border-radius:20px; border:1px solid var(--line); background:color-mix(in srgb, var(--card) 94%, transparent);
+  -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px); box-shadow:0 10px 30px rgba(0,0,0,.25); transform-origin:0 100%; animation:dkIn .2s cubic-bezier(.2,.8,.2,1); }
+@keyframes dkIn{ from{ opacity:0; transform:scale(.85) translateY(6px); } to{ opacity:1; transform:none; } }
+#tabDock .dk-it{ display:flex; align-items:center; gap:12px; padding:11px 12px; border:0; border-radius:14px; background:none; color:var(--text); font:inherit; font-size:14px; font-weight:700; text-align:left; cursor:pointer; }
+#tabDock .dk-it svg{ width:21px; height:21px; color:var(--sub); flex:0 0 auto; }
+#tabDock .dk-it.on{ background:color-mix(in srgb, var(--accent) 14%, transparent); color:var(--accentInk); }
+#tabDock .dk-it.on svg{ color:var(--accentInk); }
+@media (prefers-reduced-motion: reduce){
+  #tabbar.tb-float, #tabbar.tb-float .tab-btn, body.tb-floating .to-top{ transition:none !important; }
+  #tabDock.open .dk-items{ animation:none; }
+}

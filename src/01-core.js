@@ -696,7 +696,7 @@ function showToast(msg, ic){
   /* Sit just above whichever bottom bar is on screen: a detail's action bar, or the main tab bar */
   const detailOpen = document.getElementById('detailOverlay').classList.contains('active');
   const bar = detailOpen ? document.querySelector('#detailOverlay .pn-bar') : document.getElementById('tabbar');
-  const barH = bar && bar.offsetParent !== null ? bar.offsetHeight : 0;
+  const barH = !detailOpen && window.tabbarSpace ? tabbarSpace() : (bar && bar.offsetParent !== null ? bar.offsetHeight : 0);
   el.style.bottom = (barH + 14) + 'px';
   el.classList.add('show');
   clearTimeout(toastTimer);
