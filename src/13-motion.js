@@ -70,14 +70,15 @@
   new MutationObserver(()=>{
     const open = ov.classList.contains('active') && !ov.classList.contains('closing');
     document.body.classList.toggle('ov-open', open);
-    if(open && !wasOpen) ov.classList.remove('scrolled');
+    if(open && !wasOpen){ ov.classList.remove('scrolled'); ov.style.animation = ''; }
     if(open && !wasOpen && tapped && performance.now() - tapped.t < 800 && !reduced() && ov.animate){
       const o = ov.getBoundingClientRect(), r = tapped.r;
       if(o.width > 0 && r.width > 0 && r.height > 0){
         const from = `inset(${Math.max(0, r.top - o.top)}px ${Math.max(0, o.right - r.right)}px ${Math.max(0, o.bottom - r.bottom)}px ${Math.max(0, r.left - o.left)}px round 16px)`;
         ov.classList.add('ov-expand');
         const a = ov.animate([{ clipPath:from, opacity:.4 }, { clipPath:'inset(0px 0px 0px 0px round 0px)', opacity:1 }], { duration:360, easing:'cubic-bezier(.2,.8,.2,1)' });
-        const done = ()=> ov.classList.remove('ov-expand');
+        /* keep the CSS slide-in from starting again when the class goes (it re-ran and faded the screen a second time) */
+        const done = ()=>{ ov.style.animation = 'none'; ov.classList.remove('ov-expand'); };
         a.onfinish = done; a.oncancel = done;
       }
     }

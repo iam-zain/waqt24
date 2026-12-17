@@ -3650,3 +3650,12 @@ html body #tabbar.tb-float.tb-col{ transition:width .55s var(--tb-io) .05s, heig
   html body #tabbar.tb-float, html body #tabbar.tb-float.tb-col{ transition:width .3s ease, height .3s ease, padding .3s ease, border-radius .3s ease !important; }
 }
 :root{ --tb-io:cubic-bezier(.4,0,.2,1); }
+
+/* bar -> dock hand-over: no extra fade or pop on the dock at the moment it takes over */
+#tabDock.dk-swap, #tabDock.dk-swap .dk-main{ animation:none !important; transition:none !important; }
+#tabbar.tb-float.tb-ghost .tab-btn{ transition-duration:.3s !important; }
+
+/* room at the end of every tab so the last card clears the floating bar (a spacer, since some tabs override padding) */
+html body.tb-floating .screen.scrollable::after, html body.tb-floating #timesList::after{ content:''; display:block; flex:0 0 auto; height:calc(92px + env(safe-area-inset-bottom)); pointer-events:none; }
+html body.tb-floating .screen.scrollable, html body.tb-floating #timesList{ padding-bottom:0 !important; }
+body.qp-on.tb-floating .screen.scrollable::after{ height:calc(170px + env(safe-area-inset-bottom)); }

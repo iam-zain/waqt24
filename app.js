@@ -16614,14 +16614,15 @@ window.addEventListener('pageshow', paintNudge);
   new MutationObserver(()=>{
     const open = ov.classList.contains('active') && !ov.classList.contains('closing');
     document.body.classList.toggle('ov-open', open);
-    if(open && !wasOpen) ov.classList.remove('scrolled');
+    if(open && !wasOpen){ ov.classList.remove('scrolled'); ov.style.animation = ''; }
     if(open && !wasOpen && tapped && performance.now() - tapped.t < 800 && !reduced() && ov.animate){
       const o = ov.getBoundingClientRect(), r = tapped.r;
       if(o.width > 0 && r.width > 0 && r.height > 0){
         const from = `inset(${Math.max(0, r.top - o.top)}px ${Math.max(0, o.right - r.right)}px ${Math.max(0, o.bottom - r.bottom)}px ${Math.max(0, r.left - o.left)}px round 16px)`;
         ov.classList.add('ov-expand');
         const a = ov.animate([{ clipPath:from, opacity:.4 }, { clipPath:'inset(0px 0px 0px 0px round 0px)', opacity:1 }], { duration:360, easing:'cubic-bezier(.2,.8,.2,1)' });
-        const done = ()=> ov.classList.remove('ov-expand');
+        /* keep the CSS slide-in from starting again when the class goes (it re-ran and faded the screen a second time) */
+        const done = ()=>{ ov.style.animation = 'none'; ov.classList.remove('ov-expand'); };
         a.onfinish = done; a.oncancel = done;
       }
     }
@@ -16931,12 +16932,14 @@ function appBuildId(){ const s = document.querySelector('script[src*="app.js"]')
     const on = dockAllowed(), was = dock.classList.contains('show'), ovNow = overlayOn();
     if(on && !was){
       dockOpen = false; dock.classList.remove('open'); dockDraw();
+      const doMorph = !prevOv && !RM();
+      if(doMorph) dock.classList.add('dk-wait');   /* no own fade-in, and measured at its true place */
       dock.classList.add('show');
-      if(!prevOv) morph('in');            /* coming from a tab: the bar folds into the faded circle */
+      if(doMorph) morph('in');            /* coming from a tab: the bar folds into the faded circle */
     } else if(!on && was){
       const m = dock.querySelector('.dk-main'), from = m && m.getBoundingClientRect();
       if(dockOpen) dockSet(false);
-      dock.classList.remove('show');
+      dock.classList.remove('show'); dock.style.animation = '';
       if(!ovNow && from) morph('out', from);   /* back to the tab: the circle opens into the bar */
     }
     document.body.classList.toggle('dk-on', on);
@@ -16960,15 +16963,21 @@ function appBuildId(){ const s = document.querySelector('script[src*="app.js"]')
     g.setAttribute('aria-hidden', 'true');
     Object.assign(g.style, { left:'0px', top:'0px', bottom:'auto', right:'auto', width:bar.width + 'px', height:bar.height + 'px' });
     document.body.appendChild(g); ghost = g;
-    const A = { transform:`translate(${bar.left}px, ${bar.top}px)`, width:bar.width + 'px', height:bar.height + 'px', borderRadius:bar.height / 2 + 'px', opacity:1 };
-    const B = { transform:`translate(${d.left}px, ${d.top}px)`, width:d.width + 'px', height:d.height + 'px', borderRadius:d.height / 2 + 'px', opacity:.55 };
+    const A = { transform:`translate(${bar.left}px, ${bar.top}px)`, width:bar.width + 'px', height:bar.height + 'px', borderRadius:bar.height / 2 + 'px', opacity:1, boxShadow:'0 8px 26px rgba(0,0,0,.20)' };
+    const B = { transform:`translate(${d.left}px, ${d.top}px)`, width:d.width + 'px', height:d.height + 'px', borderRadius:d.height / 2 + 'px', opacity:.42, boxShadow:'0 0 0 rgba(0,0,0,0)' };
     if(dir === 'in'){ dock.classList.add('dk-wait'); requestAnimationFrame(()=> g.classList.add('tb-col')); }
     else { tb.style.visibility = 'hidden'; requestAnimationFrame(()=> requestAnimationFrame(()=> g.classList.remove('tb-col'))); }
-    ghostAnim = g.animate(dir === 'in' ? [A, B] : [B, A], { duration: RM() ? 320 : (dir === 'in' ? 640 : 700), easing:'cubic-bezier(.22,1,.36,1)', fill:'forwards' });
+    ghostAnim = g.animate(dir === 'in' ? [A, B] : [B, A], { duration: dir === 'in' ? 560 : 600, easing:'cubic-bezier(.4,0,.2,1)', fill:'forwards' });
     ghostAnim.onfinish = ()=>{
       if(ghost !== g) return;
-      dock.classList.remove('dk-wait'); tb.style.visibility = '';
-      g.animate([{ opacity: dir === 'in' ? .55 : 1 }, { opacity:0 }], { duration:200, easing:'ease-out', fill:'forwards' }).onfinish = ()=>{ g.remove(); if(ghost === g) ghost = null; };
+      if(dir === 'in'){
+        /* the stand-in now sits exactly where the dock is, at the same faintness: swap without any fade */
+        dock.style.animation = 'none';   /* stays off while shown, so the CSS fade-in doesn't start again */
+        dock.classList.add('dk-swap'); dock.classList.remove('dk-wait'); g.remove(); ghost = null;
+        requestAnimationFrame(()=> requestAnimationFrame(()=> dock.classList.remove('dk-swap')));
+      } else {
+        tb.style.visibility = ''; g.remove(); ghost = null;
+      }
     };
   }
   dock.addEventListener('click', e=>{
