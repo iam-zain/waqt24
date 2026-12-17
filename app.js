@@ -16958,22 +16958,47 @@ function appBuildId(){ const s = document.querySelector('script[src*="app.js"]')
     const bar = dir === 'in' ? tb.getBoundingClientRect() : barRect();
     const d = dir === 'in' ? m.getBoundingClientRect() : fromDock;
     if(!bar.width || !d || !d.width) return;
-    const g = tb.cloneNode(true); g.classList.add('tb-ghost'); g.classList.remove('tb-anim');
-    g.classList.toggle('tb-col', dir === 'out');
-    g.setAttribute('aria-hidden', 'true');
-    Object.assign(g.style, { left:'0px', top:'0px', bottom:'auto', right:'auto', width:bar.width + 'px', height:bar.height + 'px' });
-    document.body.appendChild(g); ghost = g;
+    const cs = getComputedStyle(tb), bw = parseFloat(cs.borderTopWidth) || 0;
+    /* the moving shell: only its size, place and faintness change; what is inside never re-flows */
+    const g = document.createElement('div');
+    g.className = 'tb-ghost2'; g.setAttribute('aria-hidden', 'true');
+    Object.assign(g.style, { position:'fixed', left:'0px', top:'0px', zIndex:62, pointerEvents:'none', overflow:'hidden', boxSizing:'border-box',
+      width:bar.width + 'px', height:bar.height + 'px', backgroundColor:cs.backgroundColor, borderStyle:cs.borderTopStyle, borderWidth:cs.borderTopWidth, borderColor:cs.borderTopColor,
+      backdropFilter:cs.backdropFilter, webkitBackdropFilter:cs.webkitBackdropFilter, willChange:'transform, width, height, opacity' });
+    /* the bar's own buttons, kept at full size and only faded */
+    const L = tb.cloneNode(true);
+    L.classList.remove('tb-anim', 'tb-ghost'); L.classList.toggle('tb-col', dir === 'in' && tb.classList.contains('tb-col')); L.classList.add('gh-layer');
+    Object.assign(L.style, { left:-bw + 'px', top:-bw + 'px', width:bar.width + 'px', height:bar.height + 'px' });
+    g.appendChild(L); document.body.appendChild(g); ghost = g;
+    const act = L.querySelector('.tab-btn.active .ic') || L.querySelector('.tab-btn .ic');
+    const ir = act.getBoundingClientRect();
+    const gr = g.getBoundingClientRect();   /* the shell is still at 0,0 here: measure the icon from its own corner */
+    const sx = ir.left + ir.width / 2 - gr.left - bw, sy = ir.top + ir.height / 2 - gr.top - bw;
+    act.style.visibility = 'hidden';
+    /* the active tab's icon travels on its own to the middle of the circle */
+    const ic = document.createElement('span');
+    ic.innerHTML = act.innerHTML;
+    Object.assign(ic.style, { position:'absolute', left:'0px', top:'0px', width:'24px', height:'24px', display:'flex', alignItems:'center', justifyContent:'center', color:getComputedStyle(act).color, willChange:'transform' });
+    const sv = ic.querySelector('svg'); if(sv){ sv.style.width = '24px'; sv.style.height = '24px'; }
+    g.appendChild(ic);
+    const k = 20 / 24, ex = d.width / 2 - bw - 12, ey = d.height / 2 - bw - 12;
+    const T = dir === 'in' ? 560 : 600, EASE = 'cubic-bezier(.4,0,.2,1)';
     const A = { transform:`translate(${bar.left}px, ${bar.top}px)`, width:bar.width + 'px', height:bar.height + 'px', borderRadius:bar.height / 2 + 'px', opacity:1, boxShadow:'0 8px 26px rgba(0,0,0,.20)' };
     const B = { transform:`translate(${d.left}px, ${d.top}px)`, width:d.width + 'px', height:d.height + 'px', borderRadius:d.height / 2 + 'px', opacity:.42, boxShadow:'0 0 0 rgba(0,0,0,0)' };
-    if(dir === 'in'){ dock.classList.add('dk-wait'); requestAnimationFrame(()=> g.classList.add('tb-col')); }
-    else { tb.style.visibility = 'hidden'; requestAnimationFrame(()=> requestAnimationFrame(()=> g.classList.remove('tb-col'))); }
-    ghostAnim = g.animate(dir === 'in' ? [A, B] : [B, A], { duration: dir === 'in' ? 560 : 600, easing:'cubic-bezier(.4,0,.2,1)', fill:'forwards' });
+    const I0 = { transform:`translate(${sx - 12 - bw}px, ${sy - 12 - bw}px) scale(1)` }, I1 = { transform:`translate(${ex}px, ${ey}px) scale(${k})` };
+    ghostAnim = g.animate(dir === 'in' ? [A, B] : [B, A], { duration:T, easing:EASE, fill:'forwards' });
+    ic.animate(dir === 'in' ? [I0, I1] : [I1, I0], { duration:T, easing:EASE, fill:'forwards' });
+    /* bar buttons go first when closing, come last when opening, so nothing is squeezed on screen */
+    L.animate(dir === 'in' ? [{ opacity:1 }, { opacity:0 }] : [{ opacity:0 }, { opacity:1 }],
+      dir === 'in' ? { duration:T * .42, easing:'cubic-bezier(.3,0,.6,1)', fill:'forwards' } : { duration:T * .45, delay:T * .55, easing:'cubic-bezier(.4,0,.7,1)', fill:'both' });
+    if(dir === 'in'){ dock.classList.add('dk-wait'); tb.style.visibility = 'hidden'; }
+    else tb.style.visibility = 'hidden';
     ghostAnim.onfinish = ()=>{
       if(ghost !== g) return;
       if(dir === 'in'){
-        /* the stand-in now sits exactly where the dock is, at the same faintness: swap without any fade */
-        dock.style.animation = 'none';   /* stays off while shown, so the CSS fade-in doesn't start again */
-        dock.classList.add('dk-swap'); dock.classList.remove('dk-wait'); g.remove(); ghost = null;
+        /* the shell now sits exactly where the dock is, at the same faintness: swap without any fade */
+        dock.style.animation = 'none';
+        dock.classList.add('dk-swap'); dock.classList.remove('dk-wait'); tb.style.visibility = ''; g.remove(); ghost = null;
         requestAnimationFrame(()=> requestAnimationFrame(()=> dock.classList.remove('dk-swap')));
       } else {
         tb.style.visibility = ''; g.remove(); ghost = null;

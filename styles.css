@@ -3659,3 +3659,8 @@ html body #tabbar.tb-float.tb-col{ transition:width .55s var(--tb-io) .05s, heig
 html body.tb-floating .screen.scrollable::after, html body.tb-floating #timesList::after{ content:''; display:block; flex:0 0 auto; height:calc(92px + env(safe-area-inset-bottom)); pointer-events:none; }
 html body.tb-floating .screen.scrollable, html body.tb-floating #timesList{ padding-bottom:0 !important; }
 body.qp-on.tb-floating .screen.scrollable::after{ height:calc(170px + env(safe-area-inset-bottom)); }
+
+/* morph shell: the copied bar inside it stays still (no re-flow, no transitions of its own) */
+html body #tabbar.tb-float.gh-layer{ position:absolute !important; right:auto !important; bottom:auto !important; margin:0 !important; transform:none !important; filter:none !important;
+  background:transparent !important; border-color:transparent !important; box-shadow:none !important; backdrop-filter:none !important; -webkit-backdrop-filter:none !important; transition:none !important; animation:none !important; }
+html body #tabbar.tb-float.gh-layer *{ transition:none !important; animation:none !important; }
