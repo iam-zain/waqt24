@@ -3578,3 +3578,46 @@ body.tb-floating .to-top{ transition:opacity .25s ease, transform .3s var(--tb-e
 
 .times-list > .x-bar{ margin:2px 0; flex:0 0 auto; }
 .xb-sub .xb-dates{ margin:0; color:var(--text); font-size:11.5px; }
+
+/* ---- Tab bar motion v3: slower, softer (no bounce on size), sliding highlight ---- */
+:root{ --tb-soft:cubic-bezier(.22,1,.36,1); --tb-pop:cubic-bezier(.34,1.22,.64,1); }
+#tabbar.tb-float{ transition:width .66s var(--tb-soft), height .66s var(--tb-soft), padding .66s var(--tb-soft), border-radius .66s var(--tb-soft), box-shadow .5s ease, background-color .5s ease; }
+#tabbar.tb-float.tb-col{ transition:width .62s var(--tb-soft) .08s, height .62s var(--tb-soft) .08s, padding .62s var(--tb-soft) .08s, border-radius .62s var(--tb-soft) .08s, box-shadow .5s ease, background-color .5s ease; }
+#tabbar.tb-float .tab-btn{ background:none !important; color:var(--sub); transition:flex-grow .66s var(--tb-soft), flex-basis .66s var(--tb-soft), opacity .4s ease, transform .55s var(--tb-pop), color .45s ease; }
+#tabbar.tb-float .tab-btn.active{ color:var(--accentInk); }
+#tabbar.tb-float .tab-btn .ic svg{ transition:stroke-width .45s ease, transform .45s var(--tb-soft); }
+#tabbar.tb-float:not(.tb-col) .tab-btn:nth-of-type(1){ transition-delay:0s, 0s, .14s, .14s, 0s; }
+#tabbar.tb-float:not(.tb-col) .tab-btn:nth-of-type(2){ transition-delay:0s, 0s, .21s, .21s, 0s; }
+#tabbar.tb-float:not(.tb-col) .tab-btn:nth-of-type(3){ transition-delay:0s, 0s, .28s, .28s, 0s; }
+#tabbar.tb-float:not(.tb-col) .tab-btn:nth-of-type(4){ transition-delay:0s, 0s, .35s, .35s, 0s; }
+#tabbar.tb-float.tb-col .tab-btn:not(.active){ transform:scale(.6); transition:flex-grow .62s var(--tb-soft) .08s, flex-basis .62s var(--tb-soft) .08s, opacity .28s ease, transform .4s var(--tb-soft), color .3s ease; }
+#tabbar.tb-float .tab-btn .lb{ transition:opacity .35s ease .22s, max-height .55s var(--tb-soft), transform .45s var(--tb-soft) .18s; }
+#tabbar.tb-float.tb-col .tab-btn .lb{ transition:opacity .18s ease, max-height .4s var(--tb-soft), transform .3s ease; }
+#tabbar.tb-float.tb-anim .tab-btn.active .ic{ animation:tbPop .7s var(--tb-soft); }
+@keyframes tbPop{ 0%{ transform:scale(.9); } 50%{ transform:scale(1.07); } 100%{ transform:scale(1); } }
+body.tb-floating .to-top{ transition:opacity .3s ease, transform .4s var(--tb-soft), bottom .66s var(--tb-soft); }
+/* sliding highlight pill (reuses #tabInd) */
+#tabbar.tb-float #tabInd{ display:block; position:absolute; left:0; top:4px; height:52px; border-radius:26px; z-index:0; pointer-events:none;
+  background:color-mix(in srgb, var(--accent) 16%, transparent); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--accent) 22%, transparent);
+  transition:opacity .35s ease; will-change:transform, width; }
+#tabbar.tb-float .tab-btn{ position:relative; z-index:1; }
+#tabbar.tb-float.tb-col #tabInd, #tabbar.tb-float.tb-opening #tabInd{ opacity:0; transition:opacity .15s ease; }
+/* dock: calmer open/close */
+#tabDock .dk-items{ transition:opacity .28s ease, transform .34s var(--tb-soft), visibility 0s linear .34s; }
+#tabDock.open .dk-items{ transition:opacity .32s ease, transform .5s var(--tb-soft), visibility 0s; }
+#tabDock .dk-it{ transition:opacity .2s ease, transform .3s var(--tb-soft), background-color .3s ease; }
+#tabDock.open .dk-it{ transition:opacity .35s ease, transform .5s var(--tb-soft), background-color .3s ease; }
+#tabDock.open .dk-it:nth-child(1){ transition-delay:.06s; }
+#tabDock.open .dk-it:nth-child(2){ transition-delay:.12s; }
+#tabDock.open .dk-it:nth-child(3){ transition-delay:.18s; }
+#tabDock.open .dk-it:nth-child(4){ transition-delay:.24s; }
+#tabDock .dk-main{ transition:opacity .4s ease, transform .4s var(--tb-soft), box-shadow .4s ease, background-color .4s ease; }
+/* phones set to "reduce motion": keep short, plain fades and size changes instead of jumping */
+@media (prefers-reduced-motion: reduce){
+  #tabbar.tb-float, #tabbar.tb-float.tb-col{ transition:width .3s ease, height .3s ease, padding .3s ease, border-radius .3s ease !important; }
+  #tabbar.tb-float .tab-btn, #tabbar.tb-float.tb-col .tab-btn:not(.active){ transition:flex-grow .3s ease, flex-basis .3s ease, opacity .2s ease, color .2s ease !important; transform:none !important; }
+  #tabbar.tb-float .tab-btn .lb{ transition:opacity .2s ease, max-height .3s ease !important; }
+  #tabDock .dk-items, #tabDock .dk-it{ transition:opacity .2s ease, visibility 0s linear .2s !important; transform:none !important; }
+  #tabDock.open .dk-items, #tabDock.open .dk-it{ transition:opacity .2s ease, visibility 0s !important; }
+  body.tb-floating .to-top{ transition:opacity .2s ease, bottom .3s ease !important; }
+}

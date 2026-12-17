@@ -23,14 +23,16 @@
     clearTimeout(fold._t); fold._t = setTimeout(()=> tb.classList.remove('tb-anim'), 560);
     tb.classList.toggle('tb-col', on);
     document.body.classList.toggle('tb-col', on);
-    if(!on) requestAnimationFrame(()=>{ try{ moveTabIndicator(); }catch(e){} });
+    clearTimeout(fold._o);
+    if(!on){ tb.classList.add('tb-opening'); fold._o = setTimeout(()=>{ tb.classList.remove('tb-opening'); indLast = null; try{ moveTabIndicator(); }catch(e){} }, 640); }
+    else tb.classList.remove('tb-opening');
   }
   function armIdle(){
     clearTimeout(idleT);
     if(!folded) return;
     idleT = setTimeout(()=>{ if(touching) return armIdle(); fold(false); }, IDLE);
   }
-  const lastTop = new WeakMap();
+  const lastTop = new WeakMap(); let acc = 0;
   /* only the person's own scrolling folds the bar (not the app scrolling the list to the live prayer) */
   let userAt = 0; const mark = ()=>{ userAt = Date.now(); };
   ['wheel','touchmove','keydown'].forEach(ev=> document.addEventListener(ev, mark, { passive:true, capture:true }));
@@ -41,9 +43,10 @@
     const y = el.scrollTop, prev = lastTop.has(el) ? lastTop.get(el) : y, dy = y - prev;
     lastTop.set(el, y);
     if(Date.now() - userAt > 700 && !touching) return;
+    acc = (dy > 0) === (acc > 0) ? acc + dy : dy;   /* distance scrolled in the same direction */
     if(y < 24) fold(false);
-    else if(dy > 6) fold(true);
-    else if(dy < -12) fold(false);
+    else if(acc > 30) fold(true);
+    else if(acc < -40) fold(false);
     armIdle();
   }, { capture:true, passive:true });
   document.addEventListener('touchstart', ()=>{ touching = true; }, { passive:true, capture:true });
@@ -56,6 +59,29 @@
     fold(false);
   }, true);
   document.querySelectorAll('.tab-btn').forEach(b=> b.addEventListener('click', ()=>{ if(!folded) setTimeout(()=> fold(false), 0); }));
+
+  /* ---------- 1b. the highlight behind the current tab slides to the new one, leading edge first ---------- */
+  let indLast = null;
+  moveTabIndicator = function(){
+    const a = tb.querySelector('.tab-btn.active'), ind = document.getElementById('tabInd');
+    if(!a || !ind || tb.classList.contains('tb-col') || tb.classList.contains('tb-opening')) return;
+    const n = { x:a.offsetLeft, w:a.offsetWidth };
+    ind.style.top = a.offsetTop + 'px'; ind.style.height = a.offsetHeight + 'px';
+    if(indLast && (indLast.x !== n.x || indLast.w !== n.w)){
+      const L0 = indLast.x, R0 = indLast.x + indLast.w, L1 = n.x, R1 = n.x + n.w, right = L1 > L0;
+      const ml = L0 + (L1 - L0) * (right ? .22 : .78), mr = R0 + (R1 - R0) * (right ? .78 : .22);
+      try{ ind.getAnimations().forEach(x=> x.cancel()); }catch(e){}
+      ind.animate([
+        { transform:`translateX(${L0}px)`, width:(R0 - L0) + 'px' },
+        { transform:`translateX(${ml}px)`, width:(mr - ml) + 'px', offset:.5 },
+        { transform:`translateX(${L1}px)`, width:(R1 - L1) + 'px' }
+      ], { duration: RM() ? 260 : 560, easing:'cubic-bezier(.45,0,.2,1)' });
+    }
+    ind.style.width = n.w + 'px'; ind.style.transform = `translateX(${n.x}px)`;
+    indLast = n;
+  };
+  requestAnimationFrame(()=> moveTabIndicator());
+  window.addEventListener('resize', ()=>{ indLast = null; moveTabIndicator(); });
 
   /* ---------- 2. the dock inside deep screens ---------- */
   const dock = document.createElement('div');
@@ -110,7 +136,6 @@
     return { left:a.left + 14, top:a.bottom - bottom - 62, width:a.width - 28, height:62 };
   }
   function morph(dir, fromDock){
-    if(RM()) return;
     if(ghost){ try{ ghostAnim && ghostAnim.cancel(); }catch(e){} ghost.remove(); ghost = null; }
     tb.style.visibility = '';
     const m = dock.querySelector('.dk-main'); if(!m) return;
@@ -126,11 +151,11 @@
     const B = { transform:`translate(${d.left}px, ${d.top}px)`, width:d.width + 'px', height:d.height + 'px', borderRadius:d.height / 2 + 'px', opacity:.55 };
     if(dir === 'in'){ dock.classList.add('dk-wait'); requestAnimationFrame(()=> g.classList.add('tb-col')); }
     else { tb.style.visibility = 'hidden'; requestAnimationFrame(()=> requestAnimationFrame(()=> g.classList.remove('tb-col'))); }
-    ghostAnim = g.animate(dir === 'in' ? [A, B] : [B, A], { duration: dir === 'in' ? 460 : 520, easing:'cubic-bezier(.32,.72,0,1)', fill:'forwards' });
+    ghostAnim = g.animate(dir === 'in' ? [A, B] : [B, A], { duration: RM() ? 320 : (dir === 'in' ? 640 : 700), easing:'cubic-bezier(.22,1,.36,1)', fill:'forwards' });
     ghostAnim.onfinish = ()=>{
       if(ghost !== g) return;
       dock.classList.remove('dk-wait'); tb.style.visibility = '';
-      g.animate([{ opacity: dir === 'in' ? .55 : 1 }, { opacity:0 }], { duration:140, fill:'forwards' }).onfinish = ()=>{ g.remove(); if(ghost === g) ghost = null; };
+      g.animate([{ opacity: dir === 'in' ? .55 : 1 }, { opacity:0 }], { duration:200, easing:'ease-out', fill:'forwards' }).onfinish = ()=>{ g.remove(); if(ghost === g) ghost = null; };
     };
   }
   dock.addEventListener('click', e=>{

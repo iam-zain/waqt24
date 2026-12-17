@@ -9,6 +9,7 @@ function xState(){
   if(!state.juma.done) state.juma.done = {};
   if(!state.safar || typeof state.safar !== 'object') state.safar = { on:false, mode:'manual', from:'', to:'' };
   if(!state.safar.mode) state.safar.mode = 'manual';
+  if(state.safar.mode === 'auto' && state.safar.from && !state.safar.home){ state.safar.mode = 'manual'; state.safar.dated = true; }   /* earlier 'auto' meant dates */
   if(!state.hifz || typeof state.hifz !== 'object') state.hifz = {};
   if(!state.extras || typeof state.extras !== 'object') state.extras = { afterSalah:false, hadithQuiz:false, quizBreakdown:false };
   if(!state.afterSalah || typeof state.afterSalah !== 'object') state.afterSalah = {};
@@ -134,38 +135,58 @@ function renderJumaBar(viewDate, isToday){
 /* ------------------------------------------------------------
    12. Safar (musafir) mode
    ------------------------------------------------------------ */
-/* Two ways: Manual (the person switches it on and off) or Automatic (on from one date to another, both days included) */
+/* Two ways:
+   Manual: an ON/OFF switch, or (optional) from-to dates when it turns on and off by itself.
+   Automatic: GPS. Farther than the safar distance (Hanafi ~78 km) from "ghar" turns it on; back home turns it off. */
 const ymd = d=> d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 function safarAuto(){ return !!(state.safar && state.safar.mode === 'auto'); }
+function safarDated(){ const s = state.safar; return !!(s && s.mode !== 'auto' && s.dated); }
 function safarOn(){
   const s = state.safar; if(!s) return false;
-  if(s.mode === 'auto'){ const t = ymd(new Date()); return !!(s.from && s.to && s.from <= s.to && t >= s.from && t <= s.to); }
+  if(s.mode === 'auto') return !!s.autoOn;
+  if(s.dated){ const t = ymd(new Date()); return !!(s.from && s.to && s.from <= s.to && t >= s.from && t <= s.to); }
   return !!s.on;
 }
 function safarDateLbl(k){ if(!k) return '--'; const [y, m, d] = k.split('-').map(Number); return d + ' ' + MON[m - 1].slice(0, 3) + (y !== new Date().getFullYear() ? ' ' + y : ''); }
 function safarToggle(force){
   xState();
-  state.safar.mode = 'manual';
-  state.safar.on = force === undefined ? !state.safar.on : !!force;
-  state.safar.since = state.safar.on ? Date.now() : 0;
+  const s = state.safar;
+  s.mode = 'manual'; s.dated = false;
+  s.on = force === undefined ? !s.on : !!force;
+  s.since = s.on ? Date.now() : 0;
   saveState();
-  if(state.safar.on){ showToast(L({rur:'Safar mode on: Zuhr, Asr, Isha 2 rakaat (qasr)', en:'Travel mode on: Zuhr, Asr, Isha are 2 rak\u2019ahs (qasr)'}), '🧳'); safarLocate(true); }
+  if(s.on) showToast(L({rur:'Safar mode on: Zuhr, Asr, Isha 2 rakaat (qasr)', en:'Travel mode on: Zuhr, Asr, Isha are 2 rak\u2019ahs (qasr)'}), '🧳');
   else showToast(L({rur:'Safar mode band', en:'Travel mode off'}), '🏠');
   renderHome();
 }
-/* While travelling, refresh the location from GPS when the app opens (at most every 20 minutes) */
+const kmBetween = (a, b)=> Math.hypot((a.lat - b.lat) * 111, (a.lon - b.lon) * 111 * Math.cos(a.lat * Math.PI / 180));
+/* Location while travelling. Manual mode: only when the person taps "Jagah" on Home.
+   Automatic: on app open (at most every 20 min) GPS decides on/off and refreshes the prayer times. */
 function safarLocate(manual){
-  if(!safarOn() || !navigator.geolocation) return;
-  if(!manual && state.safar.lastFix && Date.now() - state.safar.lastFix < 20 * 60000) return;
+  xState(); const s = state.safar;
+  if(!navigator.geolocation) return;
+  if(!manual && !safarAuto()) return;
+  if(!manual && s.lastFix && Date.now() - s.lastFix < 20 * 60000) return;
   const go = ()=> navigator.geolocation.getCurrentPosition(pos=>{
-    const lat = pos.coords.latitude, lon = pos.coords.longitude, old = state.location || {};
-    state.safar.lastFix = Date.now();
-    const km = old.lat === undefined ? 999 : Math.hypot((lat - old.lat) * 111, (lon - old.lon) * 111 * Math.cos(lat * Math.PI / 180));
-    if(km > 5 || manual){
-      state.location = { name:L({rur:'Safar: maujooda jagah', en:'Travel: current location'}), lat, lon, source:'gps', tz:deviceTZ() };
-      saveState(); renderHome(); try{ renderCalendar(); }catch(e){} xResched();
-      if(km > 5) showToast(L({rur:'Nayi jagah ke hisaab se waqt badal diye', en:'Times updated for your new location'}), '📍');
-    } else saveState();
+    const here = { lat:pos.coords.latitude, lon:pos.coords.longitude }, old = state.location || {};
+    s.lastFix = Date.now();
+    const wasOn = safarOn();
+    if(safarAuto() && s.home){
+      s.lastKm = Math.round(kmBetween(here, s.home));
+      s.autoOn = s.lastKm >= (+s.km || 78);
+    }
+    const nowOn = safarOn();
+    const moved = old.lat === undefined ? 999 : kmBetween(here, old);
+    if(nowOn && (moved > 5 || manual)){
+      state.location = { name:L({rur:'Safar: maujooda jagah', en:'Travel: current location'}), lat:here.lat, lon:here.lon, source:'gps', tz:deviceTZ() };
+      if(moved > 5) showToast(L({rur:'Nayi jagah ke hisaab se waqt badal diye', en:'Times updated for your new location'}), '📍');
+    } else if(!nowOn && wasOn && safarAuto() && s.home){
+      state.location = Object.assign({}, s.home);   /* back home: the home city again */
+    }
+    saveState();
+    if(nowOn !== wasOn){ showToast(nowOn ? L({rur:'Ghar se door: Safar mode khud on', en:'Away from home: travel mode on'}) : L({rur:'Ghar wapas: Safar mode khud band', en:'Back home: travel mode off'}), nowOn ? '🧳' : '🏠'); }
+    renderHome(); try{ renderCalendar(); }catch(e){} xResched();
+    if(document.getElementById('xSafarMan')) renderSafarScreen();
   }, ()=>{ if(manual) showToast(L({rur:'Location nahi mil saki', en:'Could not get the location'}), '📍'); }, { timeout:12000, maximumAge:10 * 60000 });
   if(manual || !navigator.permissions) return go();
   navigator.permissions.query({ name:'geolocation' }).then(r=>{ if(r.state === 'granted') go(); }).catch(()=>{});
@@ -176,9 +197,10 @@ function renderSafarBar(isToday){
   const old = document.getElementById('safarBar'); if(old) old.remove();
   if(!safarOn() || !isToday) return;
   const bar = document.createElement('div'); bar.id = 'safarBar'; bar.className = 'x-bar safar-bar';
-  const auto = safarAuto(), s = state.safar;
-  bar.innerHTML = `<div class="xb-head"><b>🧳 ${L({rur:'Safar mode', en:'Travel mode'})}</b><span class="xb-mini"><button type="button" class="xb-loc">📍 ${L({rur:'Jagah', en:'Location'})}</button>${auto ? `<button type="button" class="xb-edit">${L({rur:'Badlein', en:'Edit'})}</button>` : `<button type="button" class="xb-off">${L({rur:'Band', en:'Off'})}</button>`}</span></div>
-    <div class="xb-sub">${auto ? `<b class="xb-dates">📅 ${safarDateLbl(s.from)} – ${safarDateLbl(s.to)}</b> · ` : ''}${L({rur:'Zuhr, Asr, Isha: 2 rakaat farz (qasr). Fajr 2, Maghrib 3, Witr 3 poori.', en:'Zuhr, Asr, Isha: 2 rak\u2019ahs fard (qasr). Fajr 2, Maghrib 3, Witr 3 in full.'})} <a href="#" class="xb-more">${L({rur:'Tafseel', en:'Details'})}</a></div>`;
+  const s = state.safar, fixedOff = safarAuto() || safarDated();
+  const note = safarDated() ? `<b class="xb-dates">📅 ${safarDateLbl(s.from)} – ${safarDateLbl(s.to)}</b> · ` : safarAuto() ? `<b class="xb-dates">📡 ${L({rur:'Ghar se', en:'From home'})} ${s.lastKm || '?'} km</b> · ` : '';
+  bar.innerHTML = `<div class="xb-head"><b>🧳 ${L({rur:'Safar mode', en:'Travel mode'})}</b><span class="xb-mini"><button type="button" class="xb-loc">📍 ${L({rur:'Jagah', en:'Location'})}</button>${fixedOff ? `<button type="button" class="xb-edit">${L({rur:'Badlein', en:'Edit'})}</button>` : `<button type="button" class="xb-off">${L({rur:'Band', en:'Off'})}</button>`}</span></div>
+    <div class="xb-sub">${note}${L({rur:'Zuhr, Asr, Isha: 2 rakaat farz (qasr). Fajr 2, Maghrib 3, Witr 3 poori.', en:'Zuhr, Asr, Isha: 2 rak\u2019ahs fard (qasr). Fajr 2, Maghrib 3, Witr 3 in full.'})} <a href="#" class="xb-more">${L({rur:'Tafseel', en:'Details'})}</a></div>`;
   bar.onclick = e=>{
     if(e.target.closest('.xb-off')){ safarToggle(false); return; }
     if(e.target.closest('.xb-edit')){ openOverlay(renderSafarScreen); return; }
@@ -195,31 +217,41 @@ function renderSafarScreen(){
   xState();
   const s = state.safar, auto = safarAuto(), on = safarOn(), today = ymd(new Date());
   document.getElementById('detailTitle').textContent = L({rur:'Safar (Musafir) Mode', en:'Travel (Musafir) Mode'});
-  let autoNote = '';
-  if(auto){
-    if(!s.from || !s.to) autoNote = L({rur:'Safar shuru aur khatam hone ki tareekh chunein.', en:'Choose the start and end dates of the trip.'});
-    else if(s.from > s.to) autoNote = '⚠️ ' + L({rur:'"Tak" wali tareekh "Se" ke baad honi chahiye.', en:'The "To" date must be after the "From" date.'});
-    else if(today < s.from) autoNote = '⏳ ' + L({rur:`${safarDateLbl(s.from)} ko khud on hoga aur ${safarDateLbl(s.to)} ke baad khud band.`, en:`Turns on by itself on ${safarDateLbl(s.from)} and off after ${safarDateLbl(s.to)}.`});
-    else if(today > s.to) autoNote = '✅ ' + L({rur:'Yeh safar khatam ho chuka. Naye safar ki tareekh chunein.', en:'This trip has ended. Choose dates for a new one.'});
-    else autoNote = '🧳 ' + L({rur:`Abhi on hai, ${safarDateLbl(s.to)} ke baad khud band ho jayega.`, en:`On now; turns off by itself after ${safarDateLbl(s.to)}.`});
+  let dateNote = '';
+  if(s.dated){
+    if(!s.from || !s.to) dateNote = L({rur:'Safar shuru aur khatam hone ki tareekh chunein.', en:'Choose the start and end dates of the trip.'});
+    else if(s.from > s.to) dateNote = '⚠️ ' + L({rur:'"Tak" wali tareekh "Se" ke baad honi chahiye.', en:'The "To" date must be after the "From" date.'});
+    else if(today < s.from) dateNote = '⏳ ' + L({rur:`${safarDateLbl(s.from)} ko khud on hoga aur ${safarDateLbl(s.to)} ke baad khud band.`, en:`Turns on by itself on ${safarDateLbl(s.from)} and off after ${safarDateLbl(s.to)}.`});
+    else if(today > s.to) dateNote = '✅ ' + L({rur:'Yeh safar khatam ho chuka. Naye safar ki tareekh chunein.', en:'This trip has ended. Choose dates for a new one.'});
+    else dateNote = '🧳 ' + L({rur:`Abhi on hai, ${safarDateLbl(s.to)} ke baad khud band ho jayega.`, en:`On now; turns off by itself after ${safarDateLbl(s.to)}.`});
   }
+  const manualHtml = `
+    <div class="ramzan-card x-safar-sw ${on ? 'on' : ''}" style="margin:0 0 12px;">
+      <div class="roza-toggle" style="padding:4px 0;"><span><span style="font-size:24px; vertical-align:middle;">🧳</span> <b style="font-size:15px;">${L({rur:'Safar mode', en:'Travel mode'})}</b><span style="display:block; font-size:11.5px; color:var(--sub); margin-top:3px;">${on ? L({rur:'ON hai: Zuhr, Asr, Isha 2 rakaat', en:'ON: Zuhr, Asr, Isha are 2 rak\u2019ahs'}) : L({rur:'OFF hai', en:'OFF'})}</span></span>${xSw('xSafarSw', s.dated ? on : !!s.on)}</div>
+      ${s.dated ? `<div style="font-size:11px; color:var(--sub); margin-top:4px;">${L({rur:'Tareekhein lagi hain, isliye yeh unke hisaab se khud on/off hota hai. Switch dabane par tareekhein hat jayengi.', en:'Dates are set, so this follows them. Using the switch removes the dates.'})}</div>` : ''}
+    </div>
+    <div class="ramzan-card" style="margin:0 0 14px;">
+      ${xRow('📅 ' + L({rur:'Tareekh se on/off (optional)', en:'On/off by dates (optional)'}), L({rur:'Safar ke din chunein; pehle din khud on, aakhri din ke baad khud band', en:'Pick the trip days; on by itself on the first day, off after the last'}), xSw('xSafarDated', !!s.dated))}
+      ${s.dated ? `<div class="x-sil-sel x-dates" style="margin-top:6px;"><label>${L({rur:'Se', en:'From'})}<input type="date" id="xSafarFrom" value="${s.from || ''}"></label><label>${L({rur:'Tak', en:'To'})}<input type="date" id="xSafarTo" value="${s.to || ''}" min="${s.from || ''}"></label></div>
+      <div class="x-tip">${dateNote}</div>` : ''}
+    </div>`;
+  const homeName = s.home ? s.home.name : '';
+  const autoHtml = `
+    <div class="ramzan-card ${on ? 'x-safar-sw on' : ''}" style="margin:0 0 12px;">
+      <div class="stats-row"><span>🏠 ${L({rur:'Ghar', en:'Home'})}</span><b>${homeName || L({rur:'Chuna nahi', en:'Not set'})}</b></div>
+      <button type="button" class="res-btn" id="xSafarHome" style="margin-top:8px;">🏠 ${homeName ? L({rur:'Abhi wali jagah ko ghar banayein', en:'Make the current place home'}) : L({rur:'Abhi wali jagah ko ghar banayein', en:'Set the current place as home'})}</button>
+      <div class="stats-row" style="margin-top:8px;"><span>📏 ${L({rur:'Safar ki doori', en:'Travel distance'})}</span><select class="az-select" id="xSafarKm" style="flex:0 0 auto; width:auto;">${[78,80,90,100].map(k=>`<option value="${k}" ${(+s.km || 78) === k ? 'selected' : ''}>${k} km${k === 78 ? ' (Hanafi)' : ''}</option>`).join('')}</select></div>
+      <div class="stats-row"><span>📡 ${L({rur:'Pichhli baar ghar se doori', en:'Last distance from home'})}</span><b>${s.lastKm !== undefined ? s.lastKm + ' km' : '--'}</b></div>
+      <div class="stats-row"><span>🧳 ${L({rur:'Abhi', en:'Now'})}</span><b>${on ? L({rur:'Safar mode ON', en:'Travel mode ON'}) : L({rur:'OFF (ghar ke paas)', en:'OFF (near home)'})}</b></div>
+      <button type="button" class="res-btn" id="xSafarCheck" style="margin-top:8px;">📡 ${L({rur:'Abhi GPS se check karein', en:'Check with GPS now'})}</button>
+      <div style="font-size:11px; color:var(--sub); margin-top:6px; line-height:1.5;">${L({rur:'App khulte hi (20 minute mein ek baar) GPS se ghar se doori dekhi jati hai: tay ki hui doori se zyada ho to Safar mode khud on, aur namaz ke waqt nayi jagah ke hisaab se; ghar lautne par khud band. Yeh sirf andaza hai; asal hukm safar ki niyyat aur rukne ke dinon par hai.', en:'When the app opens (once every 20 minutes) GPS checks the distance from home: beyond the set distance travel mode turns on and times follow your location; back home it turns off. This is only an estimate; the ruling depends on your intention and days of stay.'})}</div>
+    </div>`;
   document.getElementById('detailBody').innerHTML = `
     <div class="cal-toggle" style="padding:0 0 12px;">
       <button id="xSafarMan" class="${auto ? '' : 'active'}">✋ ${L({rur:'Manual', en:'Manual'})}</button>
-      <button id="xSafarAuto" class="${auto ? 'active' : ''}">📅 ${L({rur:'Automatic', en:'Automatic'})}</button>
+      <button id="xSafarAuto" class="${auto ? 'active' : ''}">📡 ${L({rur:'Automatic (GPS)', en:'Automatic (GPS)'})}</button>
     </div>
-    ${auto ? `<div class="ramzan-card" style="margin:0 0 14px;">
-      <div class="cal-detail-row-title" style="font-size:12.5px; color:var(--sub); margin-bottom:10px;">${L({rur:'Safar ki tareekhein (dono din shamil)', en:'Trip dates (both days included)'})}</div>
-      <div class="x-sil-sel x-dates"><label>${L({rur:'Se', en:'From'})}<input type="date" id="xSafarFrom" value="${s.from || ''}"></label><label>${L({rur:'Tak', en:'To'})}<input type="date" id="xSafarTo" value="${s.to || ''}" min="${s.from || ''}"></label></div>
-      <div class="x-tip" id="xSafarNote">${autoNote}</div>
-      ${s.from || s.to ? `<button type="button" class="res-btn" id="xSafarClear" style="margin-top:10px;">🗑️ ${L({rur:'Tareekhein hatayein', en:'Clear dates'})}</button>` : ''}
-    </div>`
-    : `<button type="button" class="x-big-toggle ${on ? 'on' : ''}" id="xSafarBig"><span class="x-bt-ic">🧳</span><span><b>${on ? L({rur:'Safar mode ON hai', en:'Travel mode is ON'}) : L({rur:'Safar mode shuru karein', en:'Start travel mode'})}</b><small>${on ? L({rur:'Band karne ke liye tap karein', en:'Tap to turn off'}) : L({rur:'Ek tap: qasr ki yaad aur GPS se waqt', en:'One tap: qasr reminder and GPS times'})}</small></span></button>`}
-    <div class="ramzan-card" style="margin:14px 0;">
-      <div class="stats-row"><span>📍 ${L({rur:'Maujooda jagah', en:'Current location'})}</span><b>${state.location.name}</b></div>
-      <button type="button" class="res-btn" id="xSafarLoc" style="margin-top:8px;">📡 ${L({rur:'GPS se abhi jagah lein', en:'Get location from GPS now'})}</button>
-      <div style="font-size:11px; color:var(--sub); margin-top:6px;">${L({rur:'Safar mode on ho to app khulte hi (20 minute mein ek baar) GPS se jagah dekhi jati hai, aur 5 km se zyada badli ho to waqt khud badal jate hain.', en:'While travel mode is on, the app checks GPS when it opens (once every 20 minutes) and updates the times if you moved more than 5 km.'})}</div>
-    </div>
+    ${auto ? autoHtml : manualHtml}
     <div class="ramzan-card" style="margin:0 0 14px;">
       <div class="cal-detail-row-title" style="font-size:12.5px; color:var(--sub); margin-bottom:8px;">${L({rur:'Musafir ki namaz (Hanafi)', en:'The traveller\u2019s prayer (Hanafi)'})}</div>
       <div class="stats-row"><span>Zuhr, Asr, Isha</span><b>${L({rur:'2 rakaat farz', en:'2 rak\u2019ahs fard'})}</b></div>
@@ -228,15 +260,21 @@ function renderSafarScreen(){
       <button type="button" class="res-btn" id="xSafarGuide" style="margin-top:10px;">🕌 ${L({rur:'Poora Safar ki Namaz guide', en:'Full guide: prayer while travelling'})}</button>
     </div>`;
   const b = document.getElementById('detailBody');
-  const after = (wasOn)=>{ saveState(); const now = safarOn(); if(now && !wasOn){ showToast(L({rur:'Safar mode on: Zuhr, Asr, Isha 2 rakaat (qasr)', en:'Travel mode on: Zuhr, Asr, Isha are 2 rak\u2019ahs (qasr)'}), '🧳'); safarLocate(true); } renderHome(); renderSafarScreen(); };
-  b.querySelector('#xSafarMan').onclick = ()=>{ if(!safarAuto()) return; const w = safarOn(); s.mode = 'manual'; s.on = false; after(w); };
-  b.querySelector('#xSafarAuto').onclick = ()=>{ if(safarAuto()) return; const w = safarOn(); s.mode = 'auto'; if(!s.from) s.from = today; after(w); };
-  const big = b.querySelector('#xSafarBig'); if(big) big.onclick = ()=>{ safarToggle(); renderSafarScreen(); };
+  const after = (wasOn)=>{ saveState(); const now = safarOn(); if(now !== wasOn) showToast(now ? L({rur:'Safar mode on: Zuhr, Asr, Isha 2 rakaat (qasr)', en:'Travel mode on: Zuhr, Asr, Isha are 2 rak\u2019ahs (qasr)'}) : L({rur:'Safar mode band', en:'Travel mode off'}), now ? '🧳' : '🏠'); renderHome(); renderSafarScreen(); };
+  b.querySelector('#xSafarMan').onclick = ()=>{ if(!safarAuto()) return; const w = safarOn(); s.mode = 'manual'; if(w && s.home && s.autoOn) state.location = Object.assign({}, s.home); s.autoOn = false; after(w); };
+  b.querySelector('#xSafarAuto').onclick = ()=>{ if(safarAuto()) return; const w = safarOn(); s.mode = 'auto'; if(!s.home && state.location) s.home = Object.assign({}, state.location); s.km = s.km || 78; after(w); safarLocate(true); };
+  const sw = b.querySelector('#xSafarSw'); if(sw) sw.onclick = ()=>{ const w = safarOn(); s.dated = false; s.on = !w; after(w); };
+  const dt = b.querySelector('#xSafarDated'); if(dt) dt.onclick = ()=>{ const w = safarOn(); s.dated = !s.dated; if(s.dated && !s.from){ s.from = today; } after(w); };
   const fr = b.querySelector('#xSafarFrom'), to = b.querySelector('#xSafarTo');
   if(fr) fr.onchange = ()=>{ const w = safarOn(); s.from = fr.value; if(s.to && s.from && s.to < s.from) s.to = s.from; after(w); };
   if(to) to.onchange = ()=>{ const w = safarOn(); s.to = to.value; after(w); };
-  const cl = b.querySelector('#xSafarClear'); if(cl) cl.onclick = ()=>{ const w = safarOn(); s.from = ''; s.to = ''; after(w); };
-  b.querySelector('#xSafarLoc').onclick = ()=>{ if(!safarOn() && !safarAuto()) safarToggle(true); else safarLocate(true); setTimeout(()=>{ if(document.getElementById('xSafarMan')) renderSafarScreen(); }, 1500); };
+  const hm = b.querySelector('#xSafarHome'); if(hm) hm.onclick = ()=>{
+    if(!navigator.geolocation){ s.home = Object.assign({}, state.location); saveState(); renderSafarScreen(); return; }
+    navigator.geolocation.getCurrentPosition(pos=>{ s.home = { name:L({rur:'Ghar', en:'Home'}) + ' (GPS)', lat:pos.coords.latitude, lon:pos.coords.longitude, source:'gps', tz:deviceTZ() }; s.autoOn = false; s.lastKm = 0; saveState(); showToast(L({rur:'Yeh jagah ghar ban gayi', en:'This place is now home'}), '🏠'); renderHome(); renderSafarScreen(); },
+      ()=> showToast(L({rur:'Location nahi mil saki', en:'Could not get the location'}), '📍'), { timeout:12000 });
+  };
+  const km = b.querySelector('#xSafarKm'); if(km) km.onchange = ()=>{ s.km = +km.value; if(s.lastKm !== undefined) s.autoOn = s.lastKm >= s.km; after(safarOn()); };
+  const ck = b.querySelector('#xSafarCheck'); if(ck) ck.onclick = ()=> safarLocate(true);
   b.querySelector('#xSafarGuide').onclick = ()=>{ const g = IBADAT_GUIDES.find(x=>x.id === 'qasr'); if(g) openIbadatDetail(g); };
 }
 
