@@ -1386,6 +1386,7 @@ function renderSettingsMenu(){
     ['pinlock',uiIcon('pinlock'),L({rur:'PIN Lock', en:'PIN Lock'}), (()=>{ try{ return pinSet() ? L({rur:'Laga hai', en:'On'}) : L({rur:'Amal ko dikhawe se bachayein', en:'Keep your deeds private'}); }catch(e){ return ''; } })()],
     ['extras',uiIcon('about'),L({rur:'Mazeed Features', en:'More Features'}), (()=>{ const e = xState().extras, n = [e.afterSalah, e.hadithQuiz, e.quizBreakdown, state.notif.hadees].filter(Boolean).length; return n ? n + ' on' : L({rur:'Sab band', en:'All off'}); })()],
     ['howto',uiIcon('howto'),'Istemal ka Tareeqa', ''],
+    ['tour',uiIcon('compass'),L({rur:'Tour dobara dekhein', en:'Show the tour again'}), L({rur:'App ka chhota sa taaruf', en:'A short walk through the app'})],
     ['backup',uiIcon('backup'),'Data Backup', ''],
     ['about',uiIcon('about'),'Iske Baare Mein', ''],
   ];
@@ -1394,9 +1395,9 @@ function renderSettingsMenu(){
     [L({rur:'Namaz aur shahar', en:'Prayer and city'}), ['location','calc','iqamah','nafil','notif','silent','qibla']   /* Azaan, Safar and Khawateen live in Deegar > Khidmaat (Azaan's settings: the button on its screen) */],
     [L({rur:'Dikhawat aur awaaz', en:'Look and sound'}), ['lang','timefmt','textsize','homecard','feedback']],
     [L({rur:'Privacy aur Mazeed', en:'Privacy and more'}), ['pinlock','extras']],
-    [L({rur:'Madad aur data', en:'Help and data'}), ['howto','backup','about']],
+    [L({rur:'Madad aur data', en:'Help and data'}), ['howto','tour','backup','about']],
   ];
-  const SET_KW = { pinlock:'pin lock privacy chhupayein riyakari dikhawa password', khawateen:'khawateen aurat women maaf haiz nifaas period', safar:'safar musafir travel qasr', silent:'silent vibrate dnd awaaz band phone', extras:'extra tasbeeh azkaar hadees quiz category notification', location:'city shahar gps location', calc:'method hisaab asr hanafi shafi hijri fajr isha time calculation', iqamah:'jamaat iqamah masjid', nafil:'nafil ishraq chasht tahajjud', azaan:'adhan azan awaaz', notif:'reminder alert yaad notification', qibla:'compass direction rukh', lang:'language zubaan english urdu hinglish', timefmt:'12 24 hour clock time format', textsize:'font size arabic bara chhota', homecard:'home card hero strip', feedback:'vibration haptic sound awaaz', howto:'help guide tareeqa', backup:'backup restore export import data', about:'privacy version sources naya kya hai whats new' };
+  const SET_KW = { tour:'tour guide taaruf madad help', pinlock:'pin lock privacy chhupayein riyakari dikhawa password', khawateen:'khawateen aurat women maaf haiz nifaas period', safar:'safar musafir travel qasr', silent:'silent vibrate dnd awaaz band phone', extras:'extra tasbeeh azkaar hadees quiz category notification', location:'city shahar gps location', calc:'method hisaab asr hanafi shafi hijri fajr isha time calculation', iqamah:'jamaat iqamah masjid', nafil:'nafil ishraq chasht tahajjud', azaan:'adhan azan awaaz', notif:'reminder alert yaad notification', qibla:'compass direction rukh', lang:'language zubaan english urdu hinglish', timefmt:'12 24 hour clock time format', textsize:'font size arabic bara chhota', homecard:'home card hero strip', feedback:'vibration haptic sound awaaz', howto:'help guide tareeqa', backup:'backup restore export import data', about:'privacy version sources naya kya hai whats new' };
   const byKey = {}; items.forEach(it=>{ byKey[it[0]] = it; });
   document.getElementById('detailBody').innerHTML = `<div class="set-search"><input id="setQ" type="search" autocomplete="off" placeholder="${L({rur:'Settings dhoondhiye...', en:'Search settings...'})}" aria-label="${L({rur:'Settings dhoondhiye', en:'Search settings'})}"></div>
     ${SET_GROUPS.map(([gl, keys])=>`<div class="set-grp${setGrpOpen.has(gl) ? '' : ' closed'}" data-g="${gl}"><button type="button" class="set-grp-t" aria-expanded="${setGrpOpen.has(gl)}"><span>${gl}</span><span class="cr-chev" aria-hidden="true"></span></button><div class="more-list set-list">${keys.filter(k=>byKey[k]).map(k=>{ const [kk,ic,l,sub] = byKey[k]; return `<div class="more-item" data-sec="${kk}" data-kw="${SET_KW[kk] || ''}" role="button" tabindex="0"><div class="ic">${ic}</div><div class="lbl">${l}${sub?`<span class="lblSub">${sub}</span>`:''}</div><div class="chev">›</div></div>`; }).join('')}</div></div>`).join('')}
@@ -1436,6 +1437,7 @@ function renderSettingsMenu(){
       if(k==='backup') renderBackup();
       else if(k==='qibla') renderQibla();
       else if(k==='howto') renderHowTo();
+      else if(k==='tour'){ closeModal(); setTimeout(()=> startTour(true), 350); }
       else if(k==='about') renderMoreAbout();
       else if(k==='azaan') renderAzaanSettings();
       else if(k==='nafil') renderNafilSettings();
