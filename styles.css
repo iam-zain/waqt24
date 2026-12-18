@@ -3760,3 +3760,5 @@ body.ctrl-fold #tab-home .controlBar .cb-tog{ height:24px; }
 #tab-home > .missed-bar.mb-slim .mb-ok{ margin-right:6px; }
 #safarStrip .hs-ic, #homeHero .hs-ic{ width:22px; text-align:center; }
 #safarStrip .hero-strip, #homeHero .hero-strip{ gap:0; } #safarStrip .hs-ic, #homeHero .hs-ic{ margin-right:8px; } #homeHero .hs-next, #safarStrip .ss-set{ margin-left:8px; }
+.hero-cd b{ white-space:nowrap; } .hero-cd b .dg{ white-space:pre; }   /* spaces between the rolling digits keep their width ("10h 17 min", not "10h17min") */
+.hero-cd b .dg{ font-size:inherit; color:inherit; font-weight:inherit; }   /* the label rule ".hero-cd span" must not shrink the rolling digits */

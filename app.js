@@ -16676,14 +16676,14 @@ window.addEventListener('pageshow', paintNudge);
   /* ---- 2. Countdown digits roll: only the characters that changed move ---- */
   function rollCountdown(b){
     if(!b) return;
-    const t = b.textContent;
+    const t = b.textContent.replace(/\u00a0/g, ' ');   /* our spaces are non-breaking (see below); compare as plain text */
     if(b.children.length && b.dataset.v === t) return;          /* our own wrapping, nothing to do */
     const prev = b.dataset.v || '';
     b.dataset.v = t;
     if(reduced() || !prev){ if(b.children.length) b.textContent = t; return; }
     b.innerHTML = '';
     [...t].forEach((ch, i)=>{
-      const s = document.createElement('span'); s.className = 'dg'; s.textContent = ch;
+      const s = document.createElement('span'); s.className = 'dg'; s.textContent = ch === ' ' ? '\u00a0' : ch;   /* a plain space would shrink to nothing in its own little box */
       if(prev.length === t.length && prev[i] !== ch) s.classList.add('roll');
       else if(prev.length !== t.length) s.classList.add('roll');
       b.appendChild(s);
