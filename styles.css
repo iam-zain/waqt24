@@ -4002,3 +4002,4 @@ body.easy #timesList .rowMain > .dotsSlot{ grid-area:d; }
 body.easy #timesList .rowMain > div[style*="flex:1"]{ display:none; }
 body.easy #timesList .dot-btn{ width:34px; height:34px; }
 body.easy #homeHero .hero-n{ font-size:22px; } body.easy #homeHero .hero-cd b{ font-size:24px; }
+.backup-btn.drive{ background:color-mix(in srgb, var(--accent) 16%, var(--card)); border-color:var(--accent); color:var(--text); }

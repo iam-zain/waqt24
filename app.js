@@ -5933,11 +5933,36 @@ function renderBackup(){
   document.getElementById('detailBody').innerHTML = `
     <div class="backup-note">Aapka poora data (namaz status, roza, tasbeeh, quiz scores, yaad kiye lafz, pasandeeda, settings) sirf isi phone/browser mein save hota hai. Backup file bana kar rakh lein taake data delete/lost na ho, ya naye phone mein restore kar sakein.</div>
     <button class="backup-btn" id="backupExportBtn">⬇️ Backup Banayein (Export)</button>
+    <button class="backup-btn drive" id="backupDriveBtn">☁️ ${L({rur:'Google Drive par rakhein', en:'Keep it on Google Drive'})}</button>
     <button class="backup-btn secondary" id="backupImportBtn">⬆️ Backup Restore Karein (Import)</button>
-    <input type="file" id="backupFileInput" accept="application/json" style="display:none;">
+    <input type="file" id="backupFileInput" accept=".json,.txt,application/json,text/plain" style="display:none;">
+    <div class="backup-note">☁️ ${L({rur:'<b>Drive par:</b> upar wala button dabayein aur Share list mein <b>Drive</b> chunein. <b>Wapas laane ke liye:</b> "Backup Restore Karein" dabayein aur file chunne wali screen mein <b>Google Drive</b> se wahi file chunein. Phone badalne ya kho jaane par bhi data bacha rahega.', en:'<b>To Drive:</b> tap the button above and choose <b>Drive</b> in the share list. <b>To restore:</b> tap "Restore" and pick the file from <b>Google Drive</b> in the file picker. Your data survives a lost or new phone.'})}</div>
     <div class="backup-note" id="backupMsg"></div>
   `;
+  /* the backup as text + a dated file name; shared to Drive (or anywhere) from the share sheet */
+  const backupPayload = ()=>{ state.lastBackup = Date.now(); state.backupDataCount = backupDataCount(); saveState(); return JSON.stringify({ app:'waqt24', schema: STATE_VERSION, exportedAt: new Date().toISOString(), state, hijriOffset: hijriOffset() }, null, 2); };
+  const backupName = ()=>{ const d = new Date(); return `waqt24-backup-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`; };
+  document.getElementById('backupDriveBtn').onclick = async ()=>{
+    const msg = document.getElementById('backupMsg'), text = backupPayload(), name = backupName();
+    const C = window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform() && Capacitor.Plugins;
+    try{
+      if(C && C.Filesystem && C.Share){   /* Android app: write to cache, then the share sheet (Drive is in it) */
+        const w = await C.Filesystem.writeFile({ path:name, data:text, directory:'CACHE', encoding:'utf8' });
+        await C.Share.share({ title:'Waqt24 backup', files:[w.uri], dialogTitle:L({rur:'Drive chunein', en:'Choose Drive'}) });
+        msg.textContent = L({rur:'Share list se Drive chunein; file wahan save ho jayegi.', en:'Pick Drive in the share list; the file is saved there.'}); return;
+      }
+      for(const type of ['application/json', 'text/plain']){   /* browsers: the web share sheet with the file */
+        const f = new File([text], type === 'text/plain' ? name.replace(/\.json$/, '.txt') : name, { type });
+        if(navigator.canShare && navigator.canShare({ files:[f] })){ await navigator.share({ files:[f], title:'Waqt24 backup' }); msg.textContent = L({rur:'Share list se Drive chunein; file wahan save ho jayegi.', en:'Pick Drive in the share list; the file is saved there.'}); return; }
+      }
+    }catch(e){ if(e && e.name === 'AbortError') return; }
+    const blob = new Blob([text], { type:'application/json' }), a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=> URL.revokeObjectURL(a.href), 1500);
+    msg.textContent = L({rur:'Is browser mein seedha share nahi ho saka: file download ho gayi, use Drive app se upload kar dein.', en:'Direct sharing is not available here: the file was downloaded; upload it with the Drive app.'});
+  };
   document.getElementById('backupExportBtn').onclick = ()=>{
+    /* the Android app's WebView cannot download files: there the same share sheet saves it (Files, Drive, ...) */
+    if(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform() && Capacitor.Plugins.Filesystem && Capacitor.Plugins.Share){ document.getElementById('backupDriveBtn').click(); return; }
     state.lastBackup = Date.now(); state.backupDataCount = backupDataCount(); saveState();
     const payload = { app:'waqt24', schema: STATE_VERSION, exportedAt: new Date().toISOString(), state, hijriOffset: hijriOffset() };
     const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
