@@ -4007,3 +4007,4 @@ body.easy #homeHero .hero-n{ font-size:22px; } body.easy #homeHero .hero-cd b{ f
 .qr-in .qr-adj{ display:flex; gap:8px; align-items:center; }
 .qr-m{ flex:1; min-width:0; height:40px; text-align:center; font:inherit; font-size:19px; font-weight:800; border-radius:12px; border:1px solid var(--line); background:var(--card2); color:var(--text); -moz-appearance:textfield; }
 .qr-m::-webkit-outer-spin-button, .qr-m::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+.qr-reset{ display:flex; flex-direction:column; gap:8px; margin-top:12px; }
