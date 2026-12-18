@@ -3974,3 +3974,11 @@ button.set-grp-t:active{ background:color-mix(in srgb, var(--text) 6%, transpare
 .set-list > .theme-block > .section-title{ margin-top:2px; }
 .theme-block .disp-tour{ display:none; }
 .set-list > .theme-block .pal-row{ flex-wrap:nowrap; gap:5px; } .set-list > .theme-block .pal-row > *{ flex:1 1 0; min-width:0; width:auto; max-width:38px; height:auto; aspect-ratio:1; }
+
+/* Sadqa (src/09zz6-sadqa.js) */
+.sq-mh{ font-size:12.5px; color:var(--sub); font-weight:700; margin-bottom:8px; }
+.sq-stats{ display:grid; grid-template-columns:1fr 1fr; gap:8px; } .sq-stats div{ background:var(--card2); border-radius:12px; padding:10px; text-align:center; display:flex; flex-direction:column; }
+.sq-stats b{ font-size:24px; font-weight:800; color:var(--green); } .sq-stats span{ font-size:11px; color:var(--sub); }
+.sq-row{ display:flex; gap:8px; } .sq-row input{ flex:1 1 50%; min-width:0; }
+.sq-n{ min-width:0; overflow-wrap:anywhere; } .sq-n small{ color:var(--sub); margin-right:6px; font-variant-numeric:tabular-nums; }
+.md-form .md-save{ background:var(--accent); border-color:var(--accent); color:var(--fardText, #fff); }

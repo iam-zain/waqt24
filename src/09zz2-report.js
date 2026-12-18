@@ -5,7 +5,7 @@
    ------------------------------------------------------------ */
 let rpMonthOff = 0;   /* 0 = this month, 1 = last month */
 function rpStats(y, m, upTo){
-  const out = { farz:0, farzOf:0, late:0, qazaAda:0, pages:0, tasbeeh:0, roza:0, fullDays:0 };
+  const out = { farz:0, farzOf:0, late:0, qazaAda:0, pages:0, tasbeeh:0, roza:0, fullDays:0, sadqa:0 };
   const tl = tasbeehLog(), qr = state.qread || {}, qm = state.qmanual || {}, today = new Date(); today.setHours(0,0,0,0);
   for(let d = 1; d <= upTo; d++){
     const day = new Date(y, m, d); if(day > today) break;
@@ -19,6 +19,7 @@ function rpStats(y, m, upTo){
     out.pages += (qr[dk] || []).length + (qm[dk] || 0);
     out.tasbeeh += tl[dk] || 0;
     if(state.roza && state.roza[dk]) out.roza++;
+    if(Array.isArray(state.sadqa)){ const k2 = ymd(day); out.sadqa += state.sadqa.filter(x=> x.d === k2).length; }
   }
   return out;
 }
@@ -42,6 +43,7 @@ function monthReportHtml(){
     ${row('🧎', L({rur:'Purani qaza ada', en:'Old qaza made up'}), a.qazaAda, a.qazaAda, b.qazaAda, true)}
     ${row('📖', L({rur:'Qur\u2019an ke safhe', en:'Qur\u2019an pages'}), a.pages, a.pages, b.pages, true)}
     ${row('📿', L({rur:'Tasbeeh', en:'Tasbeeh'}), a.tasbeeh, a.tasbeeh, b.tasbeeh, true)}
+    ${(a.sadqa || b.sadqa) && !(typeof pinLocked === 'function' && pinLocked('sadqa')) ? row('🤲', L({rur:'Sadqa (baar)', en:'Sadaqah (times)'}), a.sadqa, a.sadqa, b.sadqa, true) : ''}
     ${a.roza || b.roza ? row('🌙', L({rur:'Roze', en:'Fasts'}), a.roza, a.roza, b.roza, true) : ''}
     <button type="button" class="qz-btn full rp-share" id="rpShare">📤 ${L({rur:'Report share karein', en:'Share report'})}</button>
   </div>`;

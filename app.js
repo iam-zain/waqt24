@@ -8874,6 +8874,7 @@ function reloadSmooth(backToSettings){
     refresh:   'M20 11a8 8 0 0 0-14-4.5L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4.5L20 15M20 20v-5h-5',
     khawateen: '<circle cx="12" cy="12" r="2.3"/><ellipse cx="12" cy="6.4" rx="2.7" ry="3.7" transform="rotate(0 12 12)"/><ellipse cx="12" cy="6.4" rx="2.7" ry="3.7" transform="rotate(72 12 12)"/><ellipse cx="12" cy="6.4" rx="2.7" ry="3.7" transform="rotate(144 12 12)"/><ellipse cx="12" cy="6.4" rx="2.7" ry="3.7" transform="rotate(216 12 12)"/><ellipse cx="12" cy="6.4" rx="2.7" ry="3.7" transform="rotate(288 12 12)"/>',
     pinlock:   '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3M12 14.5v2.5"/>',
+    sadqa:     '<path d="M3.5 14.5h3l4.2 3h5.3a1.8 1.8 0 0 0 0-3.6h-3.8M6.5 14.5V20h-3"/><path d="M14 4.6c1.1-1.5 3.8-1.1 3.8 1 0 2-3.8 4.4-3.8 4.4s-3.8-2.4-3.8-4.4c0-2.1 2.7-2.5 3.8-1z"/>',
     mydua:     '<path d="M5 4h10l4 4v12H5z"/><path d="M15 4v4h4M8.5 12h7M8.5 15.5h5"/>',
     sun:       '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>',
     moon:      'M20 14.5A8 8 0 1 1 9.5 4 6.5 6.5 0 0 0 20 14.5z',
@@ -16930,7 +16931,7 @@ function qazaPlanCard(){
    ------------------------------------------------------------ */
 let rpMonthOff = 0;   /* 0 = this month, 1 = last month */
 function rpStats(y, m, upTo){
-  const out = { farz:0, farzOf:0, late:0, qazaAda:0, pages:0, tasbeeh:0, roza:0, fullDays:0 };
+  const out = { farz:0, farzOf:0, late:0, qazaAda:0, pages:0, tasbeeh:0, roza:0, fullDays:0, sadqa:0 };
   const tl = tasbeehLog(), qr = state.qread || {}, qm = state.qmanual || {}, today = new Date(); today.setHours(0,0,0,0);
   for(let d = 1; d <= upTo; d++){
     const day = new Date(y, m, d); if(day > today) break;
@@ -16944,6 +16945,7 @@ function rpStats(y, m, upTo){
     out.pages += (qr[dk] || []).length + (qm[dk] || 0);
     out.tasbeeh += tl[dk] || 0;
     if(state.roza && state.roza[dk]) out.roza++;
+    if(Array.isArray(state.sadqa)){ const k2 = ymd(day); out.sadqa += state.sadqa.filter(x=> x.d === k2).length; }
   }
   return out;
 }
@@ -16967,6 +16969,7 @@ function monthReportHtml(){
     ${row('🧎', L({rur:'Purani qaza ada', en:'Old qaza made up'}), a.qazaAda, a.qazaAda, b.qazaAda, true)}
     ${row('📖', L({rur:'Qur\u2019an ke safhe', en:'Qur\u2019an pages'}), a.pages, a.pages, b.pages, true)}
     ${row('📿', L({rur:'Tasbeeh', en:'Tasbeeh'}), a.tasbeeh, a.tasbeeh, b.tasbeeh, true)}
+    ${(a.sadqa || b.sadqa) && !(typeof pinLocked === 'function' && pinLocked('sadqa')) ? row('🤲', L({rur:'Sadqa (baar)', en:'Sadaqah (times)'}), a.sadqa, a.sadqa, b.sadqa, true) : ''}
     ${a.roza || b.roza ? row('🌙', L({rur:'Roze', en:'Fasts'}), a.roza, a.roza, b.roza, true) : ''}
     <button type="button" class="qz-btn full rp-share" id="rpShare">📤 ${L({rur:'Report share karein', en:'Share report'})}</button>
   </div>`;
@@ -16995,7 +16998,7 @@ function wireMonthReport(){
    - 5 wrong tries -> wait 30 s. Forgot PIN -> the only way out is to erase the locked parts' data (asked twice).
    This is a screen guard against someone picking up the phone, not encryption: the data is still on the phone.
    ------------------------------------------------------------ */
-const PIN_PARTS = ()=>[['qaza', '🧎', L({rur:'Qaza Namaz ka hisaab', en:'Qaza count'})], ['maaf', '🌸', L({rur:'Maaf Din', en:'Excused Days'})], ['myduas', '🤲', L({rur:'Apni Duayein', en:'My Duas'})], ['calnotes', '📝', L({rur:'Calendar notes', en:'Calendar notes'})], ['zakat', '💰', L({rur:'Zakat ka hisaab', en:'Zakat'})], ['fitr', '🐐', L({rur:'Fitrah aur Qurbani', en:'Fitrah and Qurbani'})]];
+const PIN_PARTS = ()=>[['qaza', '🧎', L({rur:'Qaza Namaz ka hisaab', en:'Qaza count'})], ['maaf', '🌸', L({rur:'Maaf Din', en:'Excused Days'})], ['myduas', '🤲', L({rur:'Apni Duayein', en:'My Duas'})], ['calnotes', '📝', L({rur:'Calendar notes', en:'Calendar notes'})], ['sadqa', '🤲', L({rur:'Sadqa ka hisaab', en:'Sadaqah log'})], ['zakat', '💰', L({rur:'Zakat ka hisaab', en:'Zakat'})], ['fitr', '🐐', L({rur:'Fitrah aur Qurbani', en:'Fitrah and Qurbani'})]];
 let pinOpenNow = false, pinHiddenAt = 0, pinFails = 0, pinWaitUntil = 0;
 function pinSet(){ return !!(state.pin && state.pin.h); }
 function pinLocked(part){ return pinSet() && !pinOpenNow && !!(state.pin.lock && state.pin.lock[part]); }
@@ -17053,6 +17056,7 @@ function pinForgot(){
   if(lk.maaf && state.maaf) state.maaf.periods = [];
   if(lk.myduas) state.myDuas = [];
   if(lk.calnotes) state.calNotes = {};
+  if(lk.sadqa) state.sadqa = [];
   if(lk.zakat){ delete state.zakat; }
   if(lk.fitr){ delete state.fitrQurbani; delete state.fq; }
   state.pin = null; pinOpenNow = false; saveState();
@@ -17071,6 +17075,7 @@ function pinForgot(){
   guard('renderQaza', 'qaza', ()=> 'Qaza Namaz');
   guard('renderMaafScreen', 'maaf', ()=> L({rur:'Maaf Din', en:'Excused Days'}));
   guard('renderMyDuas', 'myduas', ()=> L({rur:'Apni Duayein', en:'My Duas'}));
+  guard('renderSadqa', 'sadqa', ()=> L({rur:'Sadqa', en:'Sadaqah'}));
   guard('renderZakat', 'zakat', ()=> L({rur:'Zakat', en:'Zakat'}));
   guard('renderFitrQurbani', 'fitr', ()=> L({rur:'Fitrah aur Qurbani', en:'Fitrah and Qurbani'}));
   /* outside hints */
@@ -17106,7 +17111,7 @@ function renderPinSettings(step){
       if(!/^\d{4}$/.test(a)){ err.textContent = L({rur:'4 ank ka PIN chunein', en:'Choose a 4-digit PIN'}); return; }
       if(a !== b){ err.textContent = L({rur:'Dono PIN alag hain', en:'The PINs do not match'}); return; }
       const salt = [...crypto.getRandomValues(new Uint8Array(16))].map(x=> x.toString(16).padStart(2, '0')).join('');
-      const lock = (state.pin && state.pin.lock) || { qaza:true, maaf:true, myduas:true, calnotes:true, zakat:false, fitr:false };
+      const lock = (state.pin && state.pin.lock) || { qaza:true, maaf:true, myduas:true, calnotes:true, sadqa:true, zakat:false, fitr:false };
       state.pin = { h:await pinHash(a, salt), salt, lock }; pinOpenNow = true; saveState();
       showToast(L({rur:'PIN lag gaya', en:'PIN set'}), '🔒'); renderPinSettings();
     };
@@ -17247,6 +17252,53 @@ function nrFastsOn(d){
   if(typeof navOrig !== 'undefined' && navOrig.renderExtrasSettings) navOrig.renderExtrasSettings = hook(navOrig.renderExtrasSettings);
   renderExtrasSettings = hook(renderExtrasSettings);
 })();
+/* ------------------------------------------------------------
+   Sadqa ka hisaab: a private log of charity (what, when, and an amount if wanted), with this month's count and
+   total and a month-by-month history. Lives in Deegar > Khidmaat; can sit behind the PIN (riyakari se bachao).
+   state.sadqa = [{ id, d:'YYYY-MM-DD', n:'text', a:number|null }]
+   ------------------------------------------------------------ */
+function sadqaList(){ if(!Array.isArray(state.sadqa)) state.sadqa = []; return state.sadqa; }
+const sqEsc = s=> String(s || '').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const sqMoney = n=> '₹' + Math.round(n).toLocaleString('en-IN');
+function syncSadqaMenu(){
+  if(document.querySelector('.more-item[data-open="sadqa"]')) return;
+  const after = document.querySelector('.more-item[data-open="maaf"]') || document.querySelector('.more-item[data-open="qaza"]'); if(!after) return;
+  const it = document.createElement('div'); it.className = 'more-item'; it.dataset.open = 'sadqa'; it.setAttribute('role', 'button'); it.tabIndex = 0;
+  it.innerHTML = `<div class="ic">${(typeof uiIcon === 'function' && uiIcon('sadqa')) || '🤲'}</div><div class="lbl">${L({rur:'Sadqa', en:'Sadaqah'})}<span class="lblSub">${L({rur:'Apne sadqe ka chhupa hisaab', en:'A private log of your charity'})}</span></div><div class="chev">›</div>`;
+  it.onclick = ()=> openOverlay(()=> renderSadqa());
+  after.after(it);
+}
+function renderSadqa(){
+  const list = sadqaList(), today = ymd(new Date()), mk = today.slice(0, 7);
+  document.getElementById('detailTitle').textContent = L({rur:'Sadqa', en:'Sadaqah'});
+  const thisM = list.filter(x=> x.d.slice(0, 7) === mk), sum = arr=> arr.reduce((n, x)=> n + (+x.a || 0), 0);
+  const byMonth = {}; list.slice().sort((a, b)=> b.d.localeCompare(a.d) || b.id.localeCompare(a.id)).forEach(x=>{ (byMonth[x.d.slice(0, 7)] = byMonth[x.d.slice(0, 7)] || []).push(x); });
+  const mName = k=>{ const [y, m] = k.split('-').map(Number); return MON[m - 1] + ' ' + y; };
+  document.getElementById('detailBody').innerHTML = `
+    <div class="pin-why">🤍 ${L({rur:'Chhupa kar diya gaya sadqa ka bada ajr hai. Yeh hisaab sirf aapke liye hai; chahein to PIN Lock se ise chhupa lein.', en:'Charity given in secret carries great reward. This log is only for you; you can hide it with PIN Lock.'})}</div>
+    <div class="ramzan-card sq-month" style="margin:0 0 12px;">
+      <div class="sq-mh">${L({rur:'Is mahine', en:'This month'})} · ${mName(mk)}</div>
+      <div class="sq-stats"><div><b>${thisM.length}</b><span>${L({rur:'baar', en:'times'})}</span></div><div><b>${sum(thisM) ? sqMoney(sum(thisM)) : '–'}</b><span>${L({rur:'kul raqam', en:'total'})}</span></div></div>
+    </div>
+    <div class="ramzan-card md-form" style="margin:0 0 12px;">
+      <div class="md-lbl">${L({rur:'Naya sadqa likhein', en:'Add a sadaqah'})}</div>
+      <input id="sqN" maxlength="80" placeholder="${L({rur:'Kya diya? jaise: masjid mein, kisi zaroorat-mand ko khana...', en:'What? e.g. at the masjid, food for someone in need...'})}">
+      <div class="sq-row"><input type="number" id="sqA" min="0" step="1" inputmode="numeric" placeholder="${L({rur:'₹ (agar chahein)', en:'₹ (optional)'})}"><input type="date" id="sqD" value="${today}" max="${today}"></div>
+      <button type="button" class="qz-btn full md-save" id="sqAdd">＋ ${L({rur:'Jodein', en:'Add'})}</button>
+    </div>
+    ${Object.keys(byMonth).length ? Object.keys(byMonth).map(k=>`<div class="mf-yr">${mName(k)} · ${byMonth[k].length} ${L({rur:'baar', en:'times'})}${sum(byMonth[k]) ? ' · ' + sqMoney(sum(byMonth[k])) : ''}</div>
+      <div class="ramzan-card sq-list" style="margin:0 0 10px;">${byMonth[k].map(x=>`<div class="stats-row"><span class="sq-n"><small>${+x.d.slice(8)} ${MON[+x.d.slice(5, 7) - 1].slice(0, 3)}</small> ${sqEsc(x.n) || L({rur:'Sadqa', en:'Sadaqah'})}</span><span style="display:flex; align-items:center; gap:10px;">${x.a ? `<b>${sqMoney(x.a)}</b>` : ''}<button type="button" class="mf-del" data-id="${x.id}" aria-label="${L({rur:'Hatayein', en:'Remove'})}">✕</button></span></div>`).join('')}</div>`).join('')
+      : `<div class="mf-empty" style="text-align:center; padding:16px 0;">${L({rur:'Abhi koi sadqa nahi likha.', en:'Nothing logged yet.'})}</div>`}`;
+  const b = document.getElementById('detailBody');
+  b.querySelector('#sqAdd').onclick = ()=>{
+    const n = b.querySelector('#sqN').value.trim(), a = Math.max(0, Math.round(+b.querySelector('#sqA').value || 0)), d = b.querySelector('#sqD').value || today;
+    if(!n && !a){ showToast(L({rur:'Kya diya ya kitna, kuch to likhiye', en:'Write what or how much'})); return; }
+    list.push({ id:Date.now().toString(36), d:d > today ? today : d, n, a:a || null }); saveState(); buzz('mark');
+    showToast(L({rur:'Allah qubool farmaye', en:'May Allah accept it'}), '🤲'); renderSadqa();
+  };
+  b.querySelectorAll('.mf-del').forEach(x=> x.onclick = ()=>{ if(!confirm(L({rur:'Yeh entry hata dein?', en:'Remove this entry?'}))) return; const i = list.findIndex(e=> e.id === x.dataset.id); if(i >= 0){ list.splice(i, 1); saveState(); renderSadqa(); } });
+}
+try{ syncSadqaMenu(); }catch(e){}
 /* ===== Salutation after the name of Allah: "Allah ﷻ" everywhere =====
    Every text on screen is covered: the names, the Qur'an translations (Hinglish / English, Hindi अल्लाह, Urdu اللہ), the quiz and
    all other screens. It is applied to the text of the page as it appears or changes, so nothing needs editing one by one.
