@@ -462,7 +462,7 @@ document.getElementById('bulkYellow').onclick = ()=> bulkSetFive('yellow', homeV
 document.getElementById('bulkRed').onclick = ()=> bulkSetFive('red', homeViewDate, renderHome);
 document.getElementById('bulkClear').onclick = ()=> bulkClearFive(homeViewDate, renderHome);
 renderHome();
-/* Pull-to-refresh on Home: drag the prayer list down from the top to recalculate and jump to now */
+/* Pull-to-refresh on Home: drag the prayer list down from the top to reload the app (loading screen plays, updates load) */
 (()=>{
   const list = document.getElementById('timesList'), ptr = document.getElementById('homePtr');
   if(!list || !ptr) return;
@@ -477,17 +477,17 @@ renderHome();
     const ready = pull > 55;
     ic.textContent = ready ? '↻' : '↓';
     ptr.classList.toggle('ready', ready);
-    txt.textContent = ready ? L({rur:'Chhod dein, waqt taaza karte hain', en:'Release to refresh'}) : L({rur:'Taaza karne ke liye neeche kheenchein', en:'Pull down to refresh'});
+    txt.textContent = ready ? L({rur:'Chhod dein, app taaza karte hain', en:'Release to refresh'}) : L({rur:'Taaza karne ke liye neeche kheenchein', en:'Pull down to refresh'});
   }, { passive:true });
   list.addEventListener('touchend', ()=>{
     if(y0 === null) return;
     y0 = null;
     ptr.style.transition = 'height .25s ease, opacity .25s ease';
     if(pull > 55){
+      /* a real refresh: the page reloads, so the loading screen plays and any new app update is picked up */
       ptr.classList.add('spin');
-      homeFollowsToday = true; homeViewDate = operatingDate(new Date()); lastLiveKey = null;
-      renderHome(); scheduleNotifications(true);
-      setTimeout(()=>{ ptr.classList.remove('spin', 'ready'); set(0); showToast(L({rur:'Waqt taaza kar diye', en:'Times refreshed'}), '↻'); }, 450);
+      try{ saveState(); }catch(e){}
+      setTimeout(()=>{ try{ location.reload(); }catch(e){ homeFollowsToday = true; homeViewDate = operatingDate(new Date()); lastLiveKey = null; renderHome(); scheduleNotifications(true); ptr.classList.remove('spin', 'ready'); set(0); } }, 250);
     } else { set(0); ptr.classList.remove('ready'); }
     pull = 0;
   });
