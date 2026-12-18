@@ -17212,14 +17212,20 @@ function qazaRozaCard(){
   const el = document.createElement('div'); el.className = 'ramzan-card qr-card'; el.id = 'qrCard';
   el.innerHTML = `<div class="qzp-head">🌙 ${L({rur:'Qaza Roze', en:'Missed fasts'})}</div>
     <div class="qr-top"><div class="qr-big">${left}<span>${L({rur:'baaki', en:'left'})}</span></div>
-      <div class="qr-adj"><button type="button" class="qz-btn" id="qrMinus" aria-label="${L({rur:'Ek kam', en:'One less'})}">−</button><button type="button" class="qz-btn" id="qrPlus" aria-label="${L({rur:'Ek jodein', en:'Add one'})}">＋</button></div></div>
-    <div class="qr-parts">${L({rur:`Khud jode: ${q.m}`, en:`Added: ${q.m}`})}${auto ? ' · ' + L({rur:`Ramzan ke maaf din: ${auto}`, en:`Ramadan excused days: ${auto}`}) : ''} · ${L({rur:`Ada kiye: ${q.d}`, en:`Made up: ${q.d}`})}${today ? ' · ' + L({rur:`aaj ${today}`, en:`today ${today}`}) : ''}</div>
+    </div>
+    <div class="qr-in"><label for="qrM">${L({rur:'Kitne roze qaza hain? (likh sakte hain)', en:'How many fasts to make up? (type it)'})}</label>
+      <div class="qr-adj"><button type="button" class="qz-btn" id="qrMinus" aria-label="${L({rur:'Ek kam', en:'One less'})}">−</button><input type="number" id="qrM" class="qr-m" min="0" max="9999" step="1" inputmode="numeric" value="${q.m}"><button type="button" class="qz-btn" id="qrPlus" aria-label="${L({rur:'Ek jodein', en:'Add one'})}">＋</button></div></div>
+    <div class="qr-parts">${L({rur:`Likhe hue: ${q.m}`, en:`Entered: ${q.m}`})}${auto ? ' · ' + L({rur:`Ramzan ke maaf din: ${auto}`, en:`Ramadan excused days: ${auto}`}) : ''} · ${L({rur:`Ada kiye: ${q.d}`, en:`Made up: ${q.d}`})}${today ? ' · ' + L({rur:`aaj ${today}`, en:`today ${today}`}) : ''}</div>
     <button type="button" class="qz-btn full qr-done" id="qrDone" ${left ? '' : 'disabled'}>✓ ${L({rur:'Aaj ek qaza roza rakha', en:'Made up one fast today'})}</button>
     <div class="qzp-hint" style="margin-top:8px;">${L({rur:'Khawateen mein Ramzan ke jo din maaf mark hon, woh yahan khud jud jaate hain. Kaffarah / fidya ke masail ke liye ulema se mashwara karein.', en:'Ramadan days marked as excused (For Women) are added here by themselves. For kaffarah / fidya, ask a scholar.'})}</div>`;
   anchor.after(el);
   const redo = ()=>{ saveState(); el.remove(); qazaRozaCard(); try{ updateQazaBadge(); }catch(e){} const pane = document.getElementById('qzRozePane'), card = document.getElementById('qrCard'); if(pane && card && card.parentElement !== pane) pane.appendChild(card); const t = document.querySelector('#qzTabs [data-qt="roze"]'); if(t){ const n = qrLeft(); t.textContent = '🌙 ' + L({rur:'Roze', en:'Fasts'}) + (n ? ' · ' + n : ''); t.classList.add('active'); } };
   el.querySelector('#qrPlus').onclick = ()=>{ q.m++; redo(); };
-  el.querySelector('#qrMinus').onclick = ()=>{ if(q.m > 0) q.m--; else if(left > 0) q.d++; redo(); };
+  el.querySelector('#qrMinus').onclick = ()=>{ if(q.m > 0){ q.m--; redo(); } };
+  const mIn = el.querySelector('#qrM');
+  mIn.oninput = ()=>{ mIn.value = mIn.value.replace(/\D/g, '').slice(0, 4); };
+  mIn.onchange = ()=>{ q.m = Math.max(0, Math.min(9999, parseInt(mIn.value, 10) || 0)); redo(); };
+  mIn.onkeydown = e=>{ if(e.key === 'Enter') mIn.blur(); };
   el.querySelector('#qrDone').onclick = ()=>{ if(!qrLeft()) return; q.d++; const k = dayKey(new Date()); q.log[k] = (q.log[k] || 0) + 1; buzz('mark'); showToast(L({rur:'Allah qubool farmaye', en:'May Allah accept it'}), '🌙'); redo(); };
 }
 (()=>{

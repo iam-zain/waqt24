@@ -4003,3 +4003,7 @@ body.easy #timesList .rowMain > div[style*="flex:1"]{ display:none; }
 body.easy #timesList .dot-btn{ width:34px; height:34px; }
 body.easy #homeHero .hero-n{ font-size:22px; } body.easy #homeHero .hero-cd b{ font-size:24px; }
 .backup-btn.drive{ background:color-mix(in srgb, var(--accent) 16%, var(--card)); border-color:var(--accent); color:var(--text); }
+.qr-in{ margin-top:10px; } .qr-in label{ display:block; font-size:12.5px; color:var(--sub); margin-bottom:6px; }
+.qr-in .qr-adj{ display:flex; gap:8px; align-items:center; }
+.qr-m{ flex:1; min-width:0; height:40px; text-align:center; font:inherit; font-size:19px; font-weight:800; border-radius:12px; border:1px solid var(--line); background:var(--card2); color:var(--text); -moz-appearance:textfield; }
+.qr-m::-webkit-outer-spin-button, .qr-m::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
