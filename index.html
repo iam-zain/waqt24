@@ -41,7 +41,9 @@
 #bootSplash .bs-dot:nth-child(2){ animation-delay:.6s } #bootSplash .bs-dot:nth-child(3){ animation-delay:1.2s } #bootSplash .bs-dot:nth-child(4){ animation-delay:1.8s } #bootSplash .bs-dot:nth-child(5){ animation-delay:.9s }
 @keyframes bsRise{ 0%{ opacity:0; transform:translateY(0) } 20%{ opacity:.85 } 100%{ opacity:0; transform:translateY(-46px) } }
 @keyframes bsBreath{ 0%,100%{ transform:scale(.9) } 50%{ transform:scale(1.12) } }
-#bootSplash .bs-word{ height:70px; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; margin-top:14px; text-align:center; }
+#bootSplash .bs-line{ max-width:min(78vw,300px); font:600 16px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; letter-spacing:.01em; text-wrap:balance; }
+#bootSplash .bs-line::before, #bootSplash .bs-line::after{ content:'\201C'; color:var(--accent,#3a9bd9); font-size:20px; margin-right:3px; } #bootSplash .bs-line::after{ content:'\201D'; margin:0 0 0 3px; }
+#bootSplash .bs-word{ height:70px; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; margin-top:18px; text-align:center; }
 #bootSplash .bs-ar{ font-family:'Scheherazade New','Noto Naskh Arabic','Amiri',serif; font-size:30px; line-height:1.25; color:var(--accent,#3a9bd9); direction:rtl; }
 #bootSplash .bs-ro{ font:700 15px/1.3 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; letter-spacing:.06em; }
 #bootSplash .bs-ro i{ font-style:normal; font-weight:500; opacity:.6; letter-spacing:0; margin-left:6px; font-size:12.5px; }
@@ -70,12 +72,12 @@
 <style>#bootSplash .bs-s1{ stop-color:var(--accent,#3a9bd9); stop-opacity:.55 } #bootSplash .bs-s2{ stop-color:var(--accent,#3a9bd9); stop-opacity:.12 }</style>
 <script>(function(){
 var el=document.getElementById('bootSplash');if(!el)return;
-var W=[['انتظار','Intizaar','Waiting'],['صبر','Sabr','Patience'],['بركة','Barakah','Blessings'],['نور','Noor','Divine light'],['هداية','Hidayah','Guidance'],['تجلّي','Tajalli','Radiance'],['تیاری','Tayari','Preparation'],['إن شاء الله','InshaAllah','If Allah wills'],['علم','Ilm','Knowledge'],['سكون','Sukoon','Tranquillity']];
+var W=[["Duniya ka intezaar chand lamhon ka hai.", "This world's wait lasts only a few moments."], ["Duniya aarzi hai, Aakhirat hamesha ki hai.", "This world is passing; the Hereafter is forever."], ["Aakhirat ki tayyari aaj se karo.", "Prepare for the Hereafter, starting today."], ["Maut ka waqt kisi ko maloom nahi.", "No one knows the hour of death."], ["Aaj amal, kal hisaab.", "Deeds today, account tomorrow."], ["Nek aamaal jama karte raho.", "Keep gathering good deeds."], ["Apne nafs ka muhasaba karo.", "Take account of your own self."], ["Allah sabr karne walon ke saath hai.", "Allah is with those who are patient."], ["Sabr karne walon ka ajr be-hisaab hai.", "The reward of the patient is beyond measure."], ["Har mushkil ke saath aasani hai.", "With every hardship comes ease."], ["Sabr bhi ek khoobsurat ibadat hai.", "Patience too is a beautiful worship."], ["Sabr karne walon ke liye khushkhabri hai.", "Glad tidings for those who are patient."], ["Sabr karo, Allah par bharosa rakho.", "Be patient, and put your trust in Allah."], ["Momin har haal mein behtar paata hai.", "A believer finds good in every state."], ["Bechaini mein bhi Allah ko yaad karo.", "Even when restless, remember Allah."], ["Zikr se dilon ko sukoon milta hai.", "Hearts find rest in the remembrance of Allah."]];var EN=false;try{EN=(JSON.parse(localStorage.getItem('namazState')||'{}').lang==='en')}catch(e){}
 var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 var t0=performance.now(),shown=0,target=.06,done=false,ended=false,lvl=document.getElementById('bsLevel'),wd=document.getElementById('bsWord');
 var i=Math.floor(Math.random()*W.length);
-function word(){var w=W[i%W.length];i++;wd.innerHTML='<div class="bs-ar"></div><div class="bs-ro"></div>';wd.firstChild.textContent=w[0];wd.lastChild.textContent=w[1]+'\u2026';var m=document.createElement('i');m.textContent=w[2];wd.lastChild.appendChild(m);wd.classList.remove('swap');void wd.offsetWidth;wd.classList.add('swap');}
-word();var wt=rm?0:setInterval(word,1300);
+function word(){var w=W[i%W.length];i+=1+Math.floor(Math.random()*3);wd.innerHTML='<div class="bs-line"></div>';wd.firstChild.textContent=EN?w[1]:w[0];wd.classList.remove('swap');void wd.offsetWidth;wd.classList.add('swap');}
+word();var wt=rm?0:setInterval(word,2600);
 function bump(v){if(v>target)target=v;}
 document.addEventListener('DOMContentLoaded',function(){bump(.4);});
 window.addEventListener('load',function(){bump(.8);});
