@@ -93,7 +93,7 @@ function pinForgot(){
 
 /* ---- settings screen ---- */
 function renderPinSettings(step){
-  document.getElementById('detailTitle').textContent = L({rur:'PIN se chhupayein', en:'Hide with a PIN'});
+  document.getElementById('detailTitle').textContent = L({rur:'PIN Lock', en:'PIN Lock'});
   const body = document.getElementById('detailBody');
   if(!pinOk()){ body.innerHTML = `<div class="backup-note">${L({rur:'Is browser mein PIN nahi lag sakta.', en:'A PIN is not available in this browser.'})}</div>`; return; }
   if(!pinSet() || step === 'new'){
@@ -135,20 +135,9 @@ function renderPinSettings(step){
 navWrap('renderPinSettings', 2);
 /* the settings themselves sit behind the PIN too, otherwise anyone could switch the locks off */
 (()=>{
-  const f = window.renderPinSettings, wrap = g=> function(step){ if(pinSet() && !pinOpenNow){ pinGate('settings', L({rur:'PIN se chhupayein', en:'Hide with a PIN'}), ()=> g.call(this, step)); return; } return g.apply(this, arguments); };
+  const f = window.renderPinSettings, wrap = g=> function(step){ if(pinSet() && !pinOpenNow){ pinGate('settings', L({rur:'PIN Lock', en:'PIN Lock'}), ()=> g.call(this, step)); return; } return g.apply(this, arguments); };
   if(navOrig.renderPinSettings) navOrig.renderPinSettings = wrap(navOrig.renderPinSettings);
   window.renderPinSettings = wrap(f);
 })();
-/* entry in Settings > Extra Features */
-(()=>{
-  const hook = orig=> function(){
-    const r = orig.apply(this, arguments);
-    const card = document.querySelector('#detailBody .ramzan-card'); if(!card || document.getElementById('xPin')) return r;   /* both hooks can run on one open: add the row once */
-    card.insertAdjacentHTML('beforeend', `<div class="roza-toggle pin-entry" style="padding:8px 0; gap:10px; cursor:pointer;" id="xPin"><span style="font-size:14px; font-weight:600;">🔒 ${L({rur:'PIN se chhupayein', en:'Hide with a PIN'})}<span style="display:block; font-size:11px; color:var(--sub); font-weight:500; margin-top:2px;">${pinSet() ? L({rur:'PIN laga hai · amal dikhawe se mehfooz', en:'PIN is on · your deeds kept private'}) : L({rur:'Apne amal ko dikhawe (riyakari) se bachane ke liye: Qaza, Maaf din, Apni Duayein, Calendar notes chhupayein', en:'Keep your deeds private, away from showing off (riya): hide Qaza, Excused days, My Duas, Calendar notes'})}</span></span><b class="chev" style="color:var(--sub);">›</b></div>`);
-    document.getElementById('xPin').onclick = ()=> renderPinSettings();
-    return r;
-  };
-  if(typeof navOrig !== 'undefined' && navOrig.renderExtrasSettings) navOrig.renderExtrasSettings = hook(navOrig.renderExtrasSettings);   /* Back calls this one */
-  renderExtrasSettings = hook(renderExtrasSettings);
-})();
+/* entry: Settings > Privacy aur Mazeed > PIN Lock (05-learn.js) */
 try{ updateQazaBadge(); }catch(e){}

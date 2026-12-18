@@ -1363,6 +1363,8 @@ function notifPermLabel(){
   return 'Yaad-dahaniyan abhi off hain';
 }
 let settingsTab = 'location'; // location | notif | lang
+/* Settings groups start folded; the ones opened stay open while the app is open (so Back from a setting keeps them) */
+const setGrpOpen = new Set();
 function renderSettingsMenu(){
   document.getElementById('detailTitle').textContent = 'Settings';
   const items = [
@@ -1381,7 +1383,8 @@ function renderSettingsMenu(){
     ['safar',uiIcon('location'),L({rur:'Safar (Musafir) Mode', en:'Travel (Musafir) Mode'}), (safarAuto() ? 'Auto · ' : '') + (safarOn() ? 'On' : 'Off')],
     ['khawateen','<span style="font-size:19px;">🌸</span>',L({rur:'Khawateen (Maaf Din)', en:'For Women (Excused Days)'}), (()=>{ try{ if(typeof pinLocked === 'function' && pinLocked('maaf')) return '🔒'; const c = maafCurrent(); return c ? L({rur:'On', en:'On'}) : (maafState().periods.some(p=> p.f > ymd(new Date())) ? L({rur:'Tareekh tay hai', en:'Dates set'}) : L({rur:'Band', en:'Off'})); }catch(e){ return ''; } })()],
     ['silent',uiIcon('notif'),L({rur:'Namaz mein Phone Silent', en:'Silence Phone for Prayer'}), (xState().silent.on ? 'On' : 'Off') + ' · Android app'],
-    ['extras',uiIcon('about'),L({rur:'Extra Features', en:'Extra Features'}), (()=>{ const e = xState().extras, n = [e.afterSalah, e.hadithQuiz, e.quizBreakdown, state.notif.hadees].filter(Boolean).length; return n ? n + ' on' : L({rur:'Sab band', en:'All off'}); })()],
+    ['pinlock','<span style="font-size:18px;">🔒</span>',L({rur:'PIN Lock', en:'PIN Lock'}), (()=>{ try{ return pinSet() ? L({rur:'Laga hai', en:'On'}) : L({rur:'Amal ko dikhawe se bachayein', en:'Keep your deeds private'}); }catch(e){ return ''; } })()],
+    ['extras',uiIcon('about'),L({rur:'Mazeed Features', en:'More Features'}), (()=>{ const e = xState().extras, n = [e.afterSalah, e.hadithQuiz, e.quizBreakdown, state.notif.hadees].filter(Boolean).length; return n ? n + ' on' : L({rur:'Sab band', en:'All off'}); })()],
     ['howto',uiIcon('howto'),'Istemal ka Tareeqa', ''],
     ['backup',uiIcon('backup'),'Data Backup', ''],
     ['about',uiIcon('about'),'Iske Baare Mein', ''],
@@ -1390,13 +1393,13 @@ function renderSettingsMenu(){
   const SET_GROUPS = [
     [L({rur:'Namaz aur shahar', en:'Prayer and city'}), ['location','calc','iqamah','nafil','azaan','notif','silent','safar','khawateen','qibla']],
     [L({rur:'Dikhawat aur awaaz', en:'Look and sound'}), ['lang','timefmt','textsize','homecard','feedback']],
-    [L({rur:'Extra', en:'Extra'}), ['extras']],
+    [L({rur:'🔒 Privacy aur Mazeed', en:'🔒 Privacy and more'}), ['pinlock','extras']],
     [L({rur:'Madad aur data', en:'Help and data'}), ['howto','backup','about']],
   ];
-  const SET_KW = { khawateen:'khawateen aurat women maaf haiz nifaas period', safar:'safar musafir travel qasr', silent:'silent vibrate dnd awaaz band phone', extras:'extra tasbeeh azkaar hadees quiz category notification', location:'city shahar gps location', calc:'method hisaab asr hanafi shafi hijri fajr isha time calculation', iqamah:'jamaat iqamah masjid', nafil:'nafil ishraq chasht tahajjud', azaan:'adhan azan awaaz', notif:'reminder alert yaad notification', qibla:'compass direction rukh', lang:'language zubaan english urdu hinglish', timefmt:'12 24 hour clock time format', textsize:'font size arabic bara chhota', homecard:'home card hero strip', feedback:'vibration haptic sound awaaz', howto:'help guide tareeqa', backup:'backup restore export import data', about:'privacy version sources naya kya hai whats new' };
+  const SET_KW = { pinlock:'pin lock privacy chhupayein riyakari dikhawa password', khawateen:'khawateen aurat women maaf haiz nifaas period', safar:'safar musafir travel qasr', silent:'silent vibrate dnd awaaz band phone', extras:'extra tasbeeh azkaar hadees quiz category notification', location:'city shahar gps location', calc:'method hisaab asr hanafi shafi hijri fajr isha time calculation', iqamah:'jamaat iqamah masjid', nafil:'nafil ishraq chasht tahajjud', azaan:'adhan azan awaaz', notif:'reminder alert yaad notification', qibla:'compass direction rukh', lang:'language zubaan english urdu hinglish', timefmt:'12 24 hour clock time format', textsize:'font size arabic bara chhota', homecard:'home card hero strip', feedback:'vibration haptic sound awaaz', howto:'help guide tareeqa', backup:'backup restore export import data', about:'privacy version sources naya kya hai whats new' };
   const byKey = {}; items.forEach(it=>{ byKey[it[0]] = it; });
   document.getElementById('detailBody').innerHTML = `<div class="set-search"><input id="setQ" type="search" autocomplete="off" placeholder="${L({rur:'Settings dhoondhiye...', en:'Search settings...'})}" aria-label="${L({rur:'Settings dhoondhiye', en:'Search settings'})}"></div>
-    ${SET_GROUPS.map(([gl, keys])=>`<div class="set-grp"><div class="set-grp-t">${gl}</div><div class="more-list set-list">${keys.filter(k=>byKey[k]).map(k=>{ const [kk,ic,l,sub] = byKey[k]; return `<div class="more-item" data-sec="${kk}" data-kw="${SET_KW[kk] || ''}" role="button" tabindex="0"><div class="ic">${ic}</div><div class="lbl">${l}${sub?`<span class="lblSub">${sub}</span>`:''}</div><div class="chev">›</div></div>`; }).join('')}</div></div>`).join('')}
+    ${SET_GROUPS.map(([gl, keys])=>`<div class="set-grp${setGrpOpen.has(gl) ? '' : ' closed'}" data-g="${gl}"><button type="button" class="set-grp-t" aria-expanded="${setGrpOpen.has(gl)}"><span>${gl}</span><span class="cr-chev" aria-hidden="true"></span></button><div class="more-list set-list">${keys.filter(k=>byKey[k]).map(k=>{ const [kk,ic,l,sub] = byKey[k]; return `<div class="more-item" data-sec="${kk}" data-kw="${SET_KW[kk] || ''}" role="button" tabindex="0"><div class="ic">${ic}</div><div class="lbl">${l}${sub?`<span class="lblSub">${sub}</span>`:''}</div><div class="chev">›</div></div>`; }).join('')}</div></div>`).join('')}
     <div class="empty-state" id="setNone" hidden>${L({rur:'Koi setting nahi mili.', en:'No setting found.'})}</div>`;
   const setQ = document.getElementById('setQ');
   setQ.oninput = ()=>{
@@ -1405,9 +1408,14 @@ function renderSettingsMenu(){
       let vis = 0;
       g.querySelectorAll('.more-item').forEach(el=>{ const hit = !q || (el.textContent + ' ' + (el.dataset.kw || '')).toLowerCase().includes(q); el.hidden = !hit; if(hit) vis++; });
       g.hidden = !vis; if(vis) any = true;
+      g.classList.toggle('closed', q ? false : !setGrpOpen.has(g.dataset.g));   /* while searching every group with a hit is open */
     });
     document.getElementById('setNone').hidden = any;
   };
+  document.querySelectorAll('#detailBody .set-grp-t').forEach(h=> h.onclick = ()=>{
+    const g = h.parentElement, k = g.dataset.g, open = g.classList.contains('closed');
+    g.classList.toggle('closed', !open); h.setAttribute('aria-expanded', open); open ? setGrpOpen.add(k) : setGrpOpen.delete(k);
+  });
   document.querySelectorAll('#detailBody [data-sec]').forEach(el=>{
     el.onclick = ()=>{
       const k = el.dataset.sec;
@@ -1423,6 +1431,7 @@ function renderSettingsMenu(){
       else if(k==='khawateen') renderMaafScreen();
       else if(k==='silent') renderSilentSettings();
       else if(k==='extras') renderExtrasSettings();
+      else if(k==='pinlock') renderPinSettings();
       else { settingsTab = k; renderMoreSettings(); }
     };
   });

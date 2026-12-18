@@ -524,7 +524,7 @@ renderQuizResult = function(){
    ------------------------------------------------------------ */
 function renderExtrasSettings(){
   xState();
-  document.getElementById('detailTitle').textContent = L({rur:'Extra Features', en:'Extra Features'});
+  document.getElementById('detailTitle').textContent = L({rur:'Mazeed Features', en:'More Features'});
   const E = state.extras;
   document.getElementById('detailBody').innerHTML = `
     <div class="backup-note" style="margin-top:0;">${L({rur:'Yeh sab shuru mein band hain. Jo chahiye use on karein.', en:'All of these start off. Turn on what you want.'})}</div>

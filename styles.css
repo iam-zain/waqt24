@@ -3930,3 +3930,13 @@ html:not([data-tone="light"]) #ambient{ opacity:.45; }
 .mf-tag{ display:inline-block; font-size:11px; font-weight:700; padding:1px 7px; border-radius:99px; background:var(--card2); color:var(--sub); margin-right:6px; } .mf-tag.up{ background:color-mix(in srgb, #e58fb5 20%, transparent); color:#e58fb5; }
 .pin-why{ font-size:14px; line-height:1.55; padding:12px 14px; border-radius:14px; background:color-mix(in srgb, var(--accent) 10%, var(--card)); border:1px solid color-mix(in srgb, var(--accent) 30%, transparent); margin:0 0 12px; }
 .pin-why.sm{ font-size:12.5px; padding:6px 12px; margin:0 0 4px; background:none; border:0; color:var(--sub); }
+
+/* Settings groups fold behind their heading (chevron) */
+button.set-grp-t{ display:flex; width:100%; align-items:center; justify-content:space-between; border:0; background:none; cursor:pointer; padding:10px 6px; margin-bottom:2px; color:var(--sub); font:inherit; font-size:11px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; border-radius:10px; -webkit-tap-highlight-color:transparent; }
+button.set-grp-t:active{ background:color-mix(in srgb, var(--text) 6%, transparent); }
+.set-grp-t .cr-chev{ color:var(--accentInk, var(--accent)); }
+.set-grp:not(.closed) .set-grp-t .cr-chev{ transform:translateY(2px) rotate(-135deg); }
+.set-grp.closed > .set-list{ display:none; }
+.set-grp{ margin-bottom:6px; border-bottom:1px solid var(--line); } .set-grp:last-of-type{ border-bottom:0; }
+.set-grp:not(.closed){ padding-bottom:8px; }
+.set-grp:not(.closed){ padding-bottom:2px; } .set-grp .set-list > .more-item:last-child{ margin-bottom:8px; }
