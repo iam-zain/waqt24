@@ -462,7 +462,7 @@ function renderGoalCard(){
   const n = tasks.filter(t=>t.done).length;
   const week = goalWeek();
   el.innerHTML = `<div class="hd-card ${goalOpenCard ? 'open' : ''}">
-    <button class="wk-head" id="goalHead" aria-expanded="${goalOpenCard}"><span class="wk-hi">🎯</span><span class="wk-ht">${L({rur:'Rozana Hadaf', en:'Daily Goal'})}</span><span class="hd-i ${goalInfoOpen ? 'on' : ''}" id="goalInfoBtn" role="button" tabindex="0" aria-label="Jaankari">i</span><span class="wk-left" id="goalLeft">${goalLeftTxt()}</span><span class="wk-hc">${n}/${tasks.length}</span><b class="goal-arrow wk-car">›</b></button>
+    <button class="wk-head" id="goalHead" aria-expanded="${goalOpenCard}"><span class="wk-hi">${uiIcon('target') || '🎯'}</span><span class="wk-ht">${L({rur:'Rozana Hadaf', en:'Daily Goal'})}</span><span class="hd-i ${goalInfoOpen ? 'on' : ''}" id="goalInfoBtn" role="button" tabindex="0" aria-label="Jaankari">i</span><span class="wk-left" id="goalLeft">${goalLeftTxt()}</span><span class="wk-hc">${n}/${tasks.length}</span><b class="goal-arrow wk-car">›</b></button>
     ${goalInfoOpen ? `<div class="hd-info">Roz ke chhote chhote kaam, jo aap ko deen ki aadat par rakhte hain: panchon namaz mark karna, ek khaas shabd (lafz) seekhna, ek qaza ada karna, aur aaj ki Du'a aur Hadees padhna. Kaam karke circle par tick karein. Koi kaam na ho paye to 🔄 se doosra chun lein. Neeche ke 7 dot pichhle 7 din ka hisaab dikhate hain.</div>` : ''}
     <div class="wk-body">
       ${tasks.map((t,i)=>`<div class="goal-row"><button class="goal-item ${t.done?'done':''}" data-go="${i}"><span class="gi-check">${t.done?'✓':''}</span><span class="gi-txt">${L(t.label)}</span><b class="goal-arrow">›</b></button><button class="wk-sm" data-sw="${i}" aria-label="Badlein">${uiIcon('refresh')}</button></div>`).join('')}
@@ -1054,6 +1054,7 @@ function reloadSmooth(backToSettings){
     moon:      'M20 14.5A8 8 0 1 1 9.5 4 6.5 6.5 0 0 0 20 14.5z',
     auto:      '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z"/>',
     leaf:      'M5 19c0-9 5-14 15-14 0 10-5 15-14 15M5 19c2-4 5-7 9-9',
+    sunnah:    'M5 19c0-9 5-14 15-14 0 10-5 15-14 15M5 19c2-4 5-7 9-9',
     compass:   '<circle cx="12" cy="12" r="9"/><path d="M15.6 8.4l-2 5.2-5.2 2 2-5.2z"/>',
     ibadat:    '<rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M12 8c-2 0-3 1.5-3 3.2V15h6v-3.8C15 9.5 14 8 12 8zM9 18h6"/>',
     kids:      '<rect x="4" y="11.5" width="7" height="8" rx="1.5"/><rect x="13" y="11.5" width="7" height="8" rx="1.5"/><rect x="8.5" y="4" width="7" height="6.5" rx="1.5"/>',

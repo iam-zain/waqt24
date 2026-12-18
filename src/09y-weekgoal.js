@@ -36,7 +36,7 @@ function renderWeekGoal(){
   const el = document.getElementById('weekGoalCard'); if(!el) return;
   const w = wkState(), n = w.items.filter(x=> x.done).length, tot = w.items.length, dayN = ((new Date().getDay() + 6) % 7) + 1;
   el.innerHTML = `<div class="hd-card wk-card ${wkOpenCard ? 'open' : ''}">
-    <button class="wk-head" id="wkHead" aria-expanded="${wkOpenCard}"><span class="wk-hi">📅</span><span class="wk-ht">Haftawar Hadaf</span><span class="hd-i ${wkInfoOpen ? 'on' : ''}" id="wkInfoBtn" role="button" tabindex="0" aria-label="Jaankari">i</span><span class="wk-left">${dayN === 7 ? 'Aakhri din' : (7 - dayN) + ' din baaqi'}</span><span class="wk-hc">${tot ? `${n}/${tot}` : '0'}</span><b class="goal-arrow wk-car">›</b></button>
+    <button class="wk-head" id="wkHead" aria-expanded="${wkOpenCard}"><span class="wk-hi">${uiIcon('calendar') || '📅'}</span><span class="wk-ht">Haftawar Hadaf</span><span class="hd-i ${wkInfoOpen ? 'on' : ''}" id="wkInfoBtn" role="button" tabindex="0" aria-label="Jaankari">i</span><span class="wk-left">${dayN === 7 ? 'Aakhri din' : (7 - dayN) + ' din baaqi'}</span><span class="wk-hc">${tot ? `${n}/${tot}` : '0'}</span><b class="goal-arrow wk-car">›</b></button>
     ${wkInfoOpen ? `<div class="hd-info">Ek hafte (Monday se Sunday) ka hadaf: koi dua, hadees ya surah padhna ya yaad karna. Naam dabane par wo khulta hai. Yaad karne ke liye chhote hisse mein baant kar roz dohraein, aur yaad hone par tick karein. 🔄 se doosra chunein, ✕ se hatayein, ＋ se apna hadaf likhein, 🎲 se random jodein. Header mein bache hue din dikhte hain.</div>` : ''}
     <div class="wk-body">
     ${tot ? w.items.map((x, i)=>{ const l = wkLabel(x), m = WK_TYPES[x.t]; return `<div class="wk-item goal-item ${x.done ? 'done' : ''}" data-i="${i}">
