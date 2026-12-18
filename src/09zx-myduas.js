@@ -56,7 +56,7 @@ function renderMyDuas(editId){
   let rem = ed.rem;
   b.querySelectorAll('.md-rem button').forEach(x=> x.onclick = ()=>{ rem = x.dataset.r; b.querySelectorAll('.md-rem button').forEach(y=> y.classList.toggle('active', y === x)); b.querySelector('#mdTime').hidden = rem !== 'daily'; });
   b.querySelector('#mdCancel').onclick = ()=> renderMyDuas();
-  const del = b.querySelector('#mdDel'); if(del) del.onclick = ()=>{ if(!confirm(L({rur:'Yeh dua hata dein?', en:'Delete this dua?'}))) return; const i = list.findIndex(d=> d.id === ed.id); if(i >= 0) list.splice(i, 1); saveState(); mdResched(); renderMyDuas(); };
+  const del = b.querySelector('#mdDel'); if(del) del.onclick = ()=>{ const i = list.findIndex(d=> d.id === ed.id); if(i < 0) return; const [gone] = list.splice(i, 1); saveState(); mdResched(); renderMyDuas(); undoToast(L({rur:'Dua hata di', en:'Dua deleted'}), ()=>{ list.splice(i, 0, gone); saveState(); mdResched(); if(document.querySelector('#detailBody .md-item, #detailBody .md-form, #detailBody .md-empty, #mdAdd')) renderMyDuas(); }); };
   b.querySelector('#mdSave').onclick = async ()=>{
     const t = b.querySelector('#mdT').value.trim(), body = b.querySelector('#mdB').value.trim();
     if(!t && !body){ showToast(L({rur:'Kuch to likhiye', en:'Write something first'})); return; }

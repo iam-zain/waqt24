@@ -706,6 +706,15 @@ function showToast(msg, ic){
   clearTimeout(toastTimer);
   toastTimer = setTimeout(()=> el.classList.remove('show'), 2100);
 }
+/* toast with a "Wapas" (undo) button, kept for 5 s */
+function undoToast(msg, undo){
+  showToast(msg, '🗑️');
+  const el = document.getElementById('appToast'); if(!el) return;
+  const b = document.createElement('button'); b.type = 'button'; b.className = 't-undo'; b.textContent = L({rur:'Wapas', en:'Undo'});
+  b.onclick = e=>{ e.stopPropagation(); clearTimeout(toastTimer); el.classList.remove('show', 'has-undo'); try{ undo(); }catch(x){} showToast(L({rur:'Wapas aa gaya', en:'Restored'}), '↩️'); };
+  el.appendChild(b); el.classList.add('has-undo');
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=> el.classList.remove('show', 'has-undo'), 5000);
+}
 function computeStreak(){
   const today = new Date(); today.setHours(0,0,0,0);
   let current = 0;

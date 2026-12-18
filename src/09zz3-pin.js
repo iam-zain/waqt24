@@ -54,10 +54,10 @@ function pinGate(part, title, onOpen){
   inp.onkeydown = e=>{ if(e.key === 'Enter') go(); };
   body.querySelector('#pinForgot').onclick = ()=> pinForgot();
 }
-function pinForgot(){
+async function pinForgot(){
   const parts = PIN_PARTS().filter(([k])=> state.pin.lock && state.pin.lock[k]).map(([, ic, l])=> ic + ' ' + l).join(', ');
-  if(!confirm(L({rur:`PIN wapas paane ka koi tareeqa nahi hai.\n\nPIN hatane ke liye in chhupi cheezon ka data hamesha ke liye mit jayega:\n${parts}\n\nAage badhein?`, en:`There is no way to recover the PIN.\n\nRemoving it erases the data of these locked parts for good:\n${parts}\n\nContinue?`}))) return;
-  if(!confirm(L({rur:'Pakka? Yeh wapas nahi hoga. (Agar backup liya hai to baad mein restore kar sakte hain.)', en:'Sure? This cannot be undone. (If you have a backup you can restore it later.)'}))) return;
+  if(!await appConfirm(L({rur:`PIN wapas paane ka koi tareeqa nahi hai.\n\nPIN hatane ke liye in chhupi cheezon ka data hamesha ke liye mit jayega:\n${parts}\n\nAage badhein?`, en:`There is no way to recover the PIN.\n\nRemoving it erases the data of these locked parts for good:\n${parts}\n\nContinue?`}).replace(/\n/g, '<br>'), L({rur:'Aage badhein', en:'Continue'}))) return;
+  if(!await appConfirm(L({rur:'Pakka? Yeh wapas nahi hoga. (Agar backup liya hai to baad mein restore kar sakte hain.)', en:'Sure? This cannot be undone. (If you have a backup you can restore it later.)'}), L({rur:'Haan, mita dein', en:'Yes, erase'}))) return;
   const lk = state.pin.lock || {};
   if(lk.qaza){ try{ const q = qazaState(); QAZA_KEYS.forEach(([k])=> q[k] = 0); }catch(e){} state.qazaPlan = 0; }
   if(lk.maaf && state.maaf) state.maaf.periods = [];
@@ -137,7 +137,7 @@ function renderPinSettings(step){
   PIN_PARTS().forEach(([k])=>{ body.querySelector('#pinP_' + k).onclick = e=>{ lk[k] = !lk[k]; saveState(); e.currentTarget.classList.toggle('on', lk[k]); pinRefreshOutside(); }; });
   body.querySelector('#pinLockNow').onclick = ()=>{ pinOpenNow = false; pinRefreshOutside(); showToast(L({rur:'Band kar diya', en:'Locked'}), '🔒'); closeModal(); };
   body.querySelector('#pinChange').onclick = ()=> renderPinSettings('new');
-  body.querySelector('#pinRemove').onclick = ()=>{ if(!confirm(L({rur:'PIN hata dein? Chhupi cheezein sab ke liye khul jayengi.', en:'Remove the PIN? Locked parts will be open to anyone.'}))) return; state.pin = null; saveState(); pinRefreshOutside(); renderPinSettings(); };
+  body.querySelector('#pinRemove').onclick = async ()=>{ if(!await appConfirm(L({rur:'PIN hata dein? Chhupi cheezein sab ke liye khul jayengi.', en:'Remove the PIN? Locked parts will be open to anyone.'}), L({rur:'PIN hatayein', en:'Remove PIN'}))) return; state.pin = null; saveState(); pinRefreshOutside(); renderPinSettings(); };
 }
 navWrap('renderPinSettings', 2);
 /* the settings themselves sit behind the PIN too, otherwise anyone could switch the locks off */

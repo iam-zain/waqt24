@@ -42,6 +42,6 @@ function renderSadqa(){
     list.push({ id:Date.now().toString(36), d:d > today ? today : d, n, a:a || null }); saveState(); buzz('mark');
     showToast(L({rur:'Allah qubool farmaye', en:'May Allah accept it'}), '🤲'); renderSadqa();
   };
-  b.querySelectorAll('.mf-del').forEach(x=> x.onclick = ()=>{ if(!confirm(L({rur:'Yeh entry hata dein?', en:'Remove this entry?'}))) return; const i = list.findIndex(e=> e.id === x.dataset.id); if(i >= 0){ list.splice(i, 1); saveState(); renderSadqa(); } });
+  b.querySelectorAll('.mf-del').forEach(x=> x.onclick = ()=>{ const i = list.findIndex(e=> e.id === x.dataset.id); if(i < 0) return; const [gone] = list.splice(i, 1); saveState(); renderSadqa(); undoToast(L({rur:'Entry hata di', en:'Entry removed'}), ()=>{ list.splice(i, 0, gone); saveState(); renderSadqa(); }); });
 }
 try{ syncSadqaMenu(); }catch(e){}

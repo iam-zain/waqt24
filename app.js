@@ -707,6 +707,15 @@ function showToast(msg, ic){
   clearTimeout(toastTimer);
   toastTimer = setTimeout(()=> el.classList.remove('show'), 2100);
 }
+/* toast with a "Wapas" (undo) button, kept for 5 s */
+function undoToast(msg, undo){
+  showToast(msg, '🗑️');
+  const el = document.getElementById('appToast'); if(!el) return;
+  const b = document.createElement('button'); b.type = 'button'; b.className = 't-undo'; b.textContent = L({rur:'Wapas', en:'Undo'});
+  b.onclick = e=>{ e.stopPropagation(); clearTimeout(toastTimer); el.classList.remove('show', 'has-undo'); try{ undo(); }catch(x){} showToast(L({rur:'Wapas aa gaya', en:'Restored'}), '↩️'); };
+  el.appendChild(b); el.classList.add('has-undo');
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=> el.classList.remove('show', 'has-undo'), 5000);
+}
 function computeStreak(){
   const today = new Date(); today.setHours(0,0,0,0);
   let current = 0;
@@ -13660,7 +13669,7 @@ function renderWeekGoal(){
       const x = w.items[i], a = b.dataset.a;
       if(a === 'tick'){ x.done = !x.done; }
       else if(a === 'open'){ wkOpen(x); if(x.t === 'own') return; return; }
-      else if(a === 'del'){ w.items.splice(i, 1); }
+      else if(a === 'del'){ const [gone] = w.items.splice(i, 1); saveState(); renderWeekGoal(); undoToast(L({rur:'Hadaf hataya', en:'Goal removed'}), ()=>{ w.items.splice(i, 0, gone); saveState(); renderWeekGoal(); }); return; }
       else if(a === 'swap'){ const r = wkRnd((Date.now() & 0xffffff) + i), y = wkItemFor(x.t, r, new Set()); delete y.i; y.done = false; w.items[i] = y; }
       saveState(); renderWeekGoal();
     });
@@ -16738,7 +16747,7 @@ function renderMaafScreen(){
   endBtn('#mfEndToday', maafAddDays(today, -1)); endBtn('#mfEndTomorrow', today);
   b.querySelector('#mfHistT').onclick = e=>{ mfHistOpen = !mfHistOpen; const h = e.currentTarget.parentElement; h.classList.toggle('closed', !mfHistOpen); e.currentTarget.setAttribute('aria-expanded', mfHistOpen); };
   b.querySelector('#mfQuiet').onclick = ()=>{ M.quiet = !M.quiet; done(); };
-  b.querySelectorAll('.mf-del').forEach(x=> x.onclick = ()=>{ const i = M.periods.findIndex(p=> p.f === x.dataset.f && (p.t || '') === x.dataset.t); if(i >= 0){ M.periods.splice(i, 1); done(); } });
+  b.querySelectorAll('.mf-del').forEach(x=> x.onclick = ()=>{ const i = M.periods.findIndex(p=> p.f === x.dataset.f && (p.t || '') === x.dataset.t); if(i < 0) return; const [gone] = M.periods.splice(i, 1); done(); undoToast(L({rur:'Tareekhen hata di gayin', en:'Dates removed'}), ()=>{ M.periods.splice(i, 0, gone); done(); }); });
   b.querySelector('#mfAdd').onclick = ()=>{
     const f = b.querySelector('#mfF').value, t = b.querySelector('#mfT').value;
     if(!f || !t || t < f){ showToast(L({rur:'Sahi "Se" aur "Tak" tareekh chunein', en:'Pick a valid From and To date'})); return; }
@@ -16808,7 +16817,7 @@ function renderMyDuas(editId){
   let rem = ed.rem;
   b.querySelectorAll('.md-rem button').forEach(x=> x.onclick = ()=>{ rem = x.dataset.r; b.querySelectorAll('.md-rem button').forEach(y=> y.classList.toggle('active', y === x)); b.querySelector('#mdTime').hidden = rem !== 'daily'; });
   b.querySelector('#mdCancel').onclick = ()=> renderMyDuas();
-  const del = b.querySelector('#mdDel'); if(del) del.onclick = ()=>{ if(!confirm(L({rur:'Yeh dua hata dein?', en:'Delete this dua?'}))) return; const i = list.findIndex(d=> d.id === ed.id); if(i >= 0) list.splice(i, 1); saveState(); mdResched(); renderMyDuas(); };
+  const del = b.querySelector('#mdDel'); if(del) del.onclick = ()=>{ const i = list.findIndex(d=> d.id === ed.id); if(i < 0) return; const [gone] = list.splice(i, 1); saveState(); mdResched(); renderMyDuas(); undoToast(L({rur:'Dua hata di', en:'Dua deleted'}), ()=>{ list.splice(i, 0, gone); saveState(); mdResched(); if(document.querySelector('#detailBody .md-item, #detailBody .md-form, #detailBody .md-empty, #mdAdd')) renderMyDuas(); }); };
   b.querySelector('#mdSave').onclick = async ()=>{
     const t = b.querySelector('#mdT').value.trim(), body = b.querySelector('#mdB').value.trim();
     if(!t && !body){ showToast(L({rur:'Kuch to likhiye', en:'Write something first'})); return; }
@@ -17084,10 +17093,10 @@ function pinGate(part, title, onOpen){
   inp.onkeydown = e=>{ if(e.key === 'Enter') go(); };
   body.querySelector('#pinForgot').onclick = ()=> pinForgot();
 }
-function pinForgot(){
+async function pinForgot(){
   const parts = PIN_PARTS().filter(([k])=> state.pin.lock && state.pin.lock[k]).map(([, ic, l])=> ic + ' ' + l).join(', ');
-  if(!confirm(L({rur:`PIN wapas paane ka koi tareeqa nahi hai.\n\nPIN hatane ke liye in chhupi cheezon ka data hamesha ke liye mit jayega:\n${parts}\n\nAage badhein?`, en:`There is no way to recover the PIN.\n\nRemoving it erases the data of these locked parts for good:\n${parts}\n\nContinue?`}))) return;
-  if(!confirm(L({rur:'Pakka? Yeh wapas nahi hoga. (Agar backup liya hai to baad mein restore kar sakte hain.)', en:'Sure? This cannot be undone. (If you have a backup you can restore it later.)'}))) return;
+  if(!await appConfirm(L({rur:`PIN wapas paane ka koi tareeqa nahi hai.\n\nPIN hatane ke liye in chhupi cheezon ka data hamesha ke liye mit jayega:\n${parts}\n\nAage badhein?`, en:`There is no way to recover the PIN.\n\nRemoving it erases the data of these locked parts for good:\n${parts}\n\nContinue?`}).replace(/\n/g, '<br>'), L({rur:'Aage badhein', en:'Continue'}))) return;
+  if(!await appConfirm(L({rur:'Pakka? Yeh wapas nahi hoga. (Agar backup liya hai to baad mein restore kar sakte hain.)', en:'Sure? This cannot be undone. (If you have a backup you can restore it later.)'}), L({rur:'Haan, mita dein', en:'Yes, erase'}))) return;
   const lk = state.pin.lock || {};
   if(lk.qaza){ try{ const q = qazaState(); QAZA_KEYS.forEach(([k])=> q[k] = 0); }catch(e){} state.qazaPlan = 0; }
   if(lk.maaf && state.maaf) state.maaf.periods = [];
@@ -17167,7 +17176,7 @@ function renderPinSettings(step){
   PIN_PARTS().forEach(([k])=>{ body.querySelector('#pinP_' + k).onclick = e=>{ lk[k] = !lk[k]; saveState(); e.currentTarget.classList.toggle('on', lk[k]); pinRefreshOutside(); }; });
   body.querySelector('#pinLockNow').onclick = ()=>{ pinOpenNow = false; pinRefreshOutside(); showToast(L({rur:'Band kar diya', en:'Locked'}), '🔒'); closeModal(); };
   body.querySelector('#pinChange').onclick = ()=> renderPinSettings('new');
-  body.querySelector('#pinRemove').onclick = ()=>{ if(!confirm(L({rur:'PIN hata dein? Chhupi cheezein sab ke liye khul jayengi.', en:'Remove the PIN? Locked parts will be open to anyone.'}))) return; state.pin = null; saveState(); pinRefreshOutside(); renderPinSettings(); };
+  body.querySelector('#pinRemove').onclick = async ()=>{ if(!await appConfirm(L({rur:'PIN hata dein? Chhupi cheezein sab ke liye khul jayengi.', en:'Remove the PIN? Locked parts will be open to anyone.'}), L({rur:'PIN hatayein', en:'Remove PIN'}))) return; state.pin = null; saveState(); pinRefreshOutside(); renderPinSettings(); };
 }
 navWrap('renderPinSettings', 2);
 /* the settings themselves sit behind the PIN too, otherwise anyone could switch the locks off */
@@ -17371,7 +17380,7 @@ function renderSadqa(){
     list.push({ id:Date.now().toString(36), d:d > today ? today : d, n, a:a || null }); saveState(); buzz('mark');
     showToast(L({rur:'Allah qubool farmaye', en:'May Allah accept it'}), '🤲'); renderSadqa();
   };
-  b.querySelectorAll('.mf-del').forEach(x=> x.onclick = ()=>{ if(!confirm(L({rur:'Yeh entry hata dein?', en:'Remove this entry?'}))) return; const i = list.findIndex(e=> e.id === x.dataset.id); if(i >= 0){ list.splice(i, 1); saveState(); renderSadqa(); } });
+  b.querySelectorAll('.mf-del').forEach(x=> x.onclick = ()=>{ const i = list.findIndex(e=> e.id === x.dataset.id); if(i < 0) return; const [gone] = list.splice(i, 1); saveState(); renderSadqa(); undoToast(L({rur:'Entry hata di', en:'Entry removed'}), ()=>{ list.splice(i, 0, gone); saveState(); renderSadqa(); }); });
 }
 try{ syncSadqaMenu(); }catch(e){}
 /* ------------------------------------------------------------

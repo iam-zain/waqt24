@@ -61,7 +61,7 @@ function renderWeekGoal(){
       const x = w.items[i], a = b.dataset.a;
       if(a === 'tick'){ x.done = !x.done; }
       else if(a === 'open'){ wkOpen(x); if(x.t === 'own') return; return; }
-      else if(a === 'del'){ w.items.splice(i, 1); }
+      else if(a === 'del'){ const [gone] = w.items.splice(i, 1); saveState(); renderWeekGoal(); undoToast(L({rur:'Hadaf hataya', en:'Goal removed'}), ()=>{ w.items.splice(i, 0, gone); saveState(); renderWeekGoal(); }); return; }
       else if(a === 'swap'){ const r = wkRnd((Date.now() & 0xffffff) + i), y = wkItemFor(x.t, r, new Set()); delete y.i; y.done = false; w.items[i] = y; }
       saveState(); renderWeekGoal();
     });

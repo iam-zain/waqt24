@@ -4035,3 +4035,17 @@ body.easy #homeHero .hero-n{ font-size:22px; } body.easy #homeHero .hero-cd b{ f
 .mfe-sub{font-size:13px;opacity:.75;margin:2px 0 10px}
 .mfe-list{list-style:none;margin:0 0 12px;padding:0;text-align:left;display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:1.45}
 .qb-dua{margin:2px 0 12px;font-size:14px;font-weight:700;color:var(--accentInk,var(--accent))}
+/* font scale leftovers -> 11 / 12.5 / 14 / 16 */
+.hd-i{ font-size:11px !important; }
+.qwc-h i{ font-size:11px; }
+.rz-cg{ font-size:11px !important; letter-spacing:-.2px; } .rz-cq{ font-size:11px !important; }
+.rp-head > b{ font-size:16px; } .rp-tog button{ font-size:12.5px; }
+.az-tr, .az-m{ font-size:14px !important; } .az-xn{ font-size:12.5px !important; }
+button.kh-primary{ font-family:inherit; font-size:14px; }
+/* undo toast */
+.app-toast .t-undo{ margin-left:10px; border:0; background:none; color:var(--accentInk,var(--accent)); font:inherit; font-weight:800; padding:6px 4px; cursor:pointer; pointer-events:auto; }
+.app-toast.has-undo{ pointer-events:auto; }
+/* one look for every empty state: soft icon, muted centered hint */
+.empty-state, .mf-empty, .wk-empty, .note-empty, .mala-empty{ display:flex !important; flex-direction:column; align-items:center; gap:8px; text-align:center !important; padding:22px 14px !important; color:var(--sub) !important; font-size:14px !important; line-height:1.5; }
+.empty-state::before, .mf-empty::before, .wk-empty::before, .note-empty::before, .mala-empty::before{ content:''; width:34px; height:34px; border-radius:50%; background:color-mix(in srgb, var(--accent) 14%, transparent) center/18px no-repeat; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2378c8a4' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l2.2 5.3L20 9l-4.4 3.8L17 19l-5-3-5 3 1.4-6.2L4 9l5.8-.7z'/%3E%3C/svg%3E"); flex:none; }
+#gsResults .empty-state::before{ display:none; }

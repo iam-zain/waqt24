@@ -147,7 +147,7 @@ function renderMaafScreen(){
   endBtn('#mfEndToday', maafAddDays(today, -1)); endBtn('#mfEndTomorrow', today);
   b.querySelector('#mfHistT').onclick = e=>{ mfHistOpen = !mfHistOpen; const h = e.currentTarget.parentElement; h.classList.toggle('closed', !mfHistOpen); e.currentTarget.setAttribute('aria-expanded', mfHistOpen); };
   b.querySelector('#mfQuiet').onclick = ()=>{ M.quiet = !M.quiet; done(); };
-  b.querySelectorAll('.mf-del').forEach(x=> x.onclick = ()=>{ const i = M.periods.findIndex(p=> p.f === x.dataset.f && (p.t || '') === x.dataset.t); if(i >= 0){ M.periods.splice(i, 1); done(); } });
+  b.querySelectorAll('.mf-del').forEach(x=> x.onclick = ()=>{ const i = M.periods.findIndex(p=> p.f === x.dataset.f && (p.t || '') === x.dataset.t); if(i < 0) return; const [gone] = M.periods.splice(i, 1); done(); undoToast(L({rur:'Tareekhen hata di gayin', en:'Dates removed'}), ()=>{ M.periods.splice(i, 0, gone); done(); }); });
   b.querySelector('#mfAdd').onclick = ()=>{
     const f = b.querySelector('#mfF').value, t = b.querySelector('#mfT').value;
     if(!f || !t || t < f){ showToast(L({rur:'Sahi "Se" aur "Tak" tareekh chunein', en:'Pick a valid From and To date'})); return; }
