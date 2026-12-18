@@ -19,7 +19,7 @@ function showNoor(){
   buzz('done');
   const w = document.createElement('div'); w.className = 'noor-wrap'; w.setAttribute('role', 'status');
   w.innerHTML = `<div class="noor-glow"></div><div class="noor-rays"></div>
-    <div class="noor-txt"><b>MashaAllah</b><span>${msg}</span><small>${L({rur:'Allah qubool farmaye', en:'May Allah accept'})}</small></div>`;
+    <div class="noor-txt"><b>MashaAllah</b><span>${msg}</span><small>🤲 ${L({rur:'Allah qubool kare', en:'May Allah accept it'})}</small></div>`;
   document.body.appendChild(w);
   const bye = ()=>{ if(!w.isConnected) return; w.classList.add('out'); setTimeout(()=> w.remove(), 500); };
   w.onclick = bye; setTimeout(bye, 3200);
