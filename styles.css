@@ -3896,3 +3896,12 @@ html:not([data-tone="light"]) #ambient{ opacity:.45; }
 .dc-tabs button{ white-space:nowrap; }
 .dc-ay{ font-size:14px; line-height:1.6; }
 .dc-ay[dir="rtl"]{ font-family:'Noto Nastaliq Urdu','Noto Naskh Arabic',serif; font-size:16px; line-height:2; }
+
+/* Qaza plan (src/09zz-qazaplan.js) */
+.qz-plan{ margin:0 0 12px !important; }
+.qzp-head{ font-size:14px; font-weight:800; margin-bottom:10px; }
+.qzp-pace{ display:flex; gap:6px; } .qzp-pace button{ flex:1; }
+.qzp-hint{ font-size:11px; color:var(--sub); margin:6px 0 4px; }
+.qzp-today{ display:flex; justify-content:space-between; align-items:baseline; margin-top:10px; font-size:14px; } .qzp-today b{ font-size:16px; font-variant-numeric:tabular-nums; }
+.qzp-bar{ height:8px; border-radius:99px; background:var(--meterBg); overflow:hidden; margin:6px 0 8px; } .qzp-bar i{ display:block; height:100%; border-radius:inherit; background:var(--green); transition:width .4s ease; }
+.qzp-end{ font-size:12.5px; color:var(--sub); line-height:1.5; margin-top:4px; }
