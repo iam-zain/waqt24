@@ -3679,7 +3679,7 @@ html body #tabbar.tb-float.gh-layer *{ transition:none !important; animation:non
 #tab-home > .juma-bar .xb-list{ max-height:42dvh; overflow-y:auto; overscroll-behavior:contain; margin-top:0; }
 
 /* Card toggle: chevron always in the same spot (just left of ✕), with a big tap area; strip text keeps clear of ✕ */
-#tab-home > .home-card .mb-head > span, #tab-home > .home-card .xb-head > span{ align-self:stretch; display:flex; align-items:center; gap:0; margin-right:-4px; }
+#tab-home > .home-card .mb-head > span:last-child, #tab-home > .home-card .xb-head > span:last-child{ align-self:stretch; display:flex; align-items:center; gap:0; margin-right:-4px; }
 #tab-home > .home-card .hc-tog{ position:relative; display:flex; align-items:center; justify-content:flex-end; gap:6px; min-width:44px; min-height:40px; height:100%; padding:0 8px 0 10px; margin:0; border:0; background:none; color:var(--accentInk, var(--accent)); font:inherit; font-size:12.5px; font-weight:700; cursor:pointer; -webkit-tap-highlight-color:transparent; }
 #tab-home > .home-card .hc-tog::before{ content:''; position:absolute; inset:-4px -2px -4px -14px; }
 #tab-home > .home-card .hc-chev{ width:7px; height:7px; border-right:2px solid currentColor; border-bottom:2px solid currentColor; transform:translateY(-2px) rotate(45deg); transition:transform .25s ease; flex:0 0 auto; }
@@ -3750,3 +3750,13 @@ body.ctrl-fold .cb-chev{ transform:translateX(2px) rotate(135deg); }
 .todayTag.goToday:active{ transform:scale(.94); }
 body.ctrl-fold #tab-home .controlBar{ margin-top:-8px; height:24px; } body.ctrl-fold .cb-chev{ transform:translateX(2px) rotate(135deg); margin:0; }
 body.ctrl-fold #tab-home .controlBar .cb-tog{ height:24px; }
+
+/* Same icon size and spacing on every Home card (as the Safar / prayer strips) */
+#tab-home > .home-card .hs-ic, #tab-home > .home-card .mb-head > .hs-ic, #tab-home > .home-card .xb-head > .hs-ic{ font-size:17px; display:block; align-self:center; line-height:1; flex:0 0 auto; width:22px; text-align:center; margin-right:8px; }
+#tab-home > .home-card .mb-head, #tab-home > .home-card .xb-head{ justify-content:flex-start; gap:0; }
+#tab-home > .home-card .mb-head b, #tab-home > .home-card .xb-head b{ flex:1 1 auto; min-width:0; }
+#tab-home > .missed-bar.mb-slim{ gap:0; }
+#tab-home > .missed-bar.mb-slim .mb-t{ margin-right:6px; }
+#tab-home > .missed-bar.mb-slim .mb-ok{ margin-right:6px; }
+#safarStrip .hs-ic, #homeHero .hs-ic{ width:22px; text-align:center; }
+#safarStrip .hero-strip, #homeHero .hero-strip{ gap:0; } #safarStrip .hs-ic, #homeHero .hs-ic{ margin-right:8px; } #homeHero .hs-next, #safarStrip .ss-set{ margin-left:8px; }

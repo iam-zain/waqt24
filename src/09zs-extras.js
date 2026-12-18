@@ -113,7 +113,7 @@ function renderJumaBar(viewDate, isToday){
   const dk = dayKey(viewDate), done = state.juma.done[dk] || [];
   const bar = document.createElement('div'); bar.id = 'jumaBar'; bar.className = 'x-bar juma-bar home-card' + (window.__jumaOpen ? ' hc-open' : '');
   const open = !!window.__jumaOpen;
-  bar.innerHTML = `<div class="xb-head"><b>🕌 ${L({rur:'Juma ki Sunnat', en:'Sunnahs of Jumu\u2019ah'})} · ${done.length}/${JUMA_LIST.length}</b><span><button type="button" class="xb-tog hc-tog" aria-expanded="${open}" aria-label="${open ? L({rur:'Band karein', en:'Collapse'}) : L({rur:'Kholein', en:'Expand'})}"><span class="hc-chev" aria-hidden="true"></span></button><button type="button" class="xb-x hero-x" aria-label="${L({rur:'Aaj ke liye chhupayein', en:'Hide for today'})}">✕</button></span></div>`
+  bar.innerHTML = `<div class="xb-head"><span class="hs-ic">📋</span><b>${L({rur:'Juma ki Sunnat', en:'Sunnahs of Jumu\u2019ah'})} · ${done.length}/${JUMA_LIST.length}</b><span><button type="button" class="xb-tog hc-tog" aria-expanded="${open}" aria-label="${open ? L({rur:'Band karein', en:'Collapse'}) : L({rur:'Kholein', en:'Expand'})}"><span class="hc-chev" aria-hidden="true"></span></button><button type="button" class="xb-x hero-x" aria-label="${L({rur:'Aaj ke liye chhupayein', en:'Hide for today'})}">✕</button></span></div>`
     + (open ? `<div class="xb-list">${JUMA_LIST.map(it=>`<label class="xb-item"><input type="checkbox" data-j="${it.id}" ${done.includes(it.id) ? 'checked' : ''}><span>${it.ic} ${L(it.t)}<small>${it.s}</small></span></label>`).join('')}
       <div class="xb-acts"><button type="button" class="xb-kahf">📖 ${L({rur:'Surah Kahf kholein', en:'Open Surah al-Kahf'})}</button></div></div>` : '');
   homeCardSwipe(bar, ()=>{ state.juma.done[dk] = (state.juma.done[dk] || []).concat('_hide'); saveState(); });
@@ -127,7 +127,7 @@ function renderJumaBar(viewDate, isToday){
     const id = e.target.dataset && e.target.dataset.j; if(!id) return;
     const cur = new Set(state.juma.done[dk] || []); e.target.checked ? cur.add(id) : cur.delete(id);
     state.juma.done[dk] = [...cur]; saveState();
-    const b = bar.querySelector('.xb-head b'); if(b) b.textContent = `🕌 ${L({rur:'Juma ki Sunnat', en:'Sunnahs of Jumu\u2019ah'})} · ${[...cur].filter(x=>x !== '_hide').length}/${JUMA_LIST.length}`;
+    const b = bar.querySelector('.xb-head b'); if(b) b.textContent = `${L({rur:'Juma ki Sunnat', en:'Sunnahs of Jumu\u2019ah'})} · ${[...cur].filter(x=>x !== '_hide').length}/${JUMA_LIST.length}`;
     if(e.target.checked) buzz(10);
   };
   if((state.juma.done[dk] || []).includes('_hide')) return;
