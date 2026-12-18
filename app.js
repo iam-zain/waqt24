@@ -15813,10 +15813,10 @@ function renderNotifExtras(box){
 const JUMA_LIST = [
   { id:'ghusl', ic:'🚿', t:{rur:'Ghusl karein', en:'Take a ghusl'}, s:'Sahih Bukhari, Sahih Muslim' },
   { id:'kapde', ic:'👕', t:{rur:'Saaf kapde, khushbu aur miswak', en:'Clean clothes, perfume and miswak'}, s:'Sahih Bukhari' },
-  { id:'jaldi', ic:'🚶', t:{rur:'Masjid jaldi pahunchein', en:'Reach the masjid early'}, s:'Sahih Bukhari, Sahih Muslim' },
   { id:'khutba', ic:'🤫', t:{rur:'Khutba khamoshi se sunein', en:'Listen to the khutbah in silence'}, s:'Sahih Bukhari, Sahih Muslim' },
   { id:'kahf', ic:'📖', t:{rur:'Surah Kahf padhein', en:'Recite Surah al-Kahf'}, s:L({rur:'Mustadrak Hakim, Bayhaqi (kai muhaddisin ne sahih kaha)', en:'Mustadrak al-Hakim, al-Bayhaqi (graded sahih by several scholars)'}) },
   { id:'durood', ic:'💚', t:{rur:'Kasrat se durood padhein', en:'Send abundant salawat'}, s:'Sunan Abu Dawood, Sunan an-Nasa\u2019i' },
+  { id:'jaldi', ic:'🚶', t:{rur:'Masjid jaldi pahunchein', en:'Reach the masjid early'}, s:'Sahih Bukhari, Sahih Muslim' },
   { id:'dua', ic:'🤲', t:{rur:'Dua ki khaas ghadi (Asr ke baad akhri waqt)', en:'The special hour of dua (last hour after Asr)'}, s:L({rur:'Bukhari, Muslim mein ghadi ka zikr; waqt par ulema ki raaye mukhtalif hai', en:'The hour is in Bukhari and Muslim; scholars differ on its exact time'}) },
 ];
 function renderJumaBar(viewDate, isToday){
@@ -15826,7 +15826,7 @@ function renderJumaBar(viewDate, isToday){
   const dk = dayKey(viewDate), done = state.juma.done[dk] || [];
   const bar = document.createElement('div'); bar.id = 'jumaBar'; bar.className = 'x-bar juma-bar home-card' + (window.__jumaOpen ? ' hc-open' : '');
   const open = !!window.__jumaOpen;
-  bar.innerHTML = `<div class="xb-head"><b>🕌 ${L({rur:'Juma Mubarak', en:'Jumu\u2019ah Mubarak'})} · ${done.length}/${JUMA_LIST.length}</b><span><button type="button" class="xb-tog" aria-expanded="${open}">${open ? '▴' : '▾'}</button><button type="button" class="xb-x hero-x" aria-label="${L({rur:'Aaj ke liye chhupayein', en:'Hide for today'})}">✕</button></span></div>`
+  bar.innerHTML = `<div class="xb-head"><b>🕌 ${L({rur:'Juma ki Sunnat', en:'Sunnahs of Jumu\u2019ah'})} · ${done.length}/${JUMA_LIST.length}</b><span><button type="button" class="xb-tog" aria-expanded="${open}">${open ? '▴' : '▾'}</button><button type="button" class="xb-x hero-x" aria-label="${L({rur:'Aaj ke liye chhupayein', en:'Hide for today'})}">✕</button></span></div>`
     + (open ? `<div class="xb-list">${JUMA_LIST.map(it=>`<label class="xb-item"><input type="checkbox" data-j="${it.id}" ${done.includes(it.id) ? 'checked' : ''}><span>${it.ic} ${L(it.t)}<small>${it.s}</small></span></label>`).join('')}
       <div class="xb-acts"><button type="button" class="xb-kahf">📖 ${L({rur:'Surah Kahf kholein', en:'Open Surah al-Kahf'})}</button></div></div>` : '');
   homeCardSwipe(bar, ()=>{ state.juma.done[dk] = (state.juma.done[dk] || []).concat('_hide'); saveState(); });
@@ -15840,7 +15840,7 @@ function renderJumaBar(viewDate, isToday){
     const id = e.target.dataset && e.target.dataset.j; if(!id) return;
     const cur = new Set(state.juma.done[dk] || []); e.target.checked ? cur.add(id) : cur.delete(id);
     state.juma.done[dk] = [...cur]; saveState();
-    const b = bar.querySelector('.xb-head b'); if(b) b.textContent = `🕌 ${L({rur:'Juma Mubarak', en:'Jumu\u2019ah Mubarak'})} · ${[...cur].filter(x=>x !== '_hide').length}/${JUMA_LIST.length}`;
+    const b = bar.querySelector('.xb-head b'); if(b) b.textContent = `🕌 ${L({rur:'Juma ki Sunnat', en:'Sunnahs of Jumu\u2019ah'})} · ${[...cur].filter(x=>x !== '_hide').length}/${JUMA_LIST.length}`;
     if(e.target.checked) buzz(10);
   };
   if((state.juma.done[dk] || []).includes('_hide')) return;
