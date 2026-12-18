@@ -214,9 +214,9 @@ function renderSafarBar(isToday, intro){
   if(strip){ if(strip.dataset.h !== html){ strip.innerHTML = html; strip.dataset.h = html; } return; }
   const el = document.createElement('div');
   el.id = 'safarStrip'; el.className = 'hero strip safar-strip'; el.innerHTML = html; el.dataset.h = html;
-  const tab = document.getElementById('tab-home'), hero = document.getElementById('homeHero');
-  if(!tab || !hero) return;
-  tab.insertBefore(el, hero);
+  const next = homeCardNext('safarStrip');
+  if(!next) return;
+  next.before(el);
   const reduced = ()=> document.body.classList.contains('calm') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   if(intro && !reduced()){ el.classList.add('intro'); el.addEventListener('animationend', function f(e){ if(e.animationName === 'heroIntro'){ el.classList.remove('intro'); el.removeEventListener('animationend', f); } }); }
   const hide = dir=>{

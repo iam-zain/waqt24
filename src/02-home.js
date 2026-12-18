@@ -39,14 +39,18 @@ function isSameDay(a,b){ return dayKey(a)===dayKey(b); }
 var UI_OPEN_AT = Date.now(), UI_GATE_SEC = 20;
 function uiGateOpen(sec){ return Date.now() - UI_OPEN_AT >= (sec || UI_GATE_SEC) * 1000; }
 setTimeout(()=>{ try{ renderHome(); }catch(e){} }, UI_GATE_SEC * 1000 + 100);
-/* Home cards (Juma, missed prayers): same slim size as the Safar/prayer strips, stacked right under them
-   in one order (Safar, prayer strip, Juma, missed), and a sideways swipe hides them like ✕ does. */
-var HOME_CARD_ORDER = ['safarStrip','homeHero','jumaBar','missedBar'], homeCardSeen = {};
+/* Home cards (Juma, missed prayers): same slim size as the Safar/prayer strips, stacked
+   in one order (Safar, Juma, missed, prayer card), and a sideways swipe hides them like ✕ does. */
+/* The prayer card (#homeHero) changes size (full card / slim strip), so it is always the last card */
+var HOME_CARD_ORDER = ['safarStrip','jumaBar','missedBar','homeHero'], homeCardSeen = {};
+function homeCardNext(id){
+  const i = HOME_CARD_ORDER.indexOf(id);
+  for(const k of HOME_CARD_ORDER.slice(i + 1)){ const n = document.getElementById(k); if(n) return n; }
+  return null;
+}
 function placeHomeCard(el){
-  const i = HOME_CARD_ORDER.indexOf(el.id); let prev = null;
-  HOME_CARD_ORDER.slice(0, i).forEach(id=>{ const n = document.getElementById(id); if(n && n !== el) prev = n; });
-  if(!prev) return;
-  prev.after(el);
+  const next = homeCardNext(el.id); if(!next) return;
+  next.before(el);
   const reduced = document.body.classList.contains('calm') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   if(!homeCardSeen[el.id] && !reduced){ el.classList.add('intro'); el.addEventListener('animationend', function f(e){ if(e.animationName === 'heroIntro'){ el.classList.remove('intro'); el.removeEventListener('animationend', f); } }); }
   homeCardSeen[el.id] = true;
