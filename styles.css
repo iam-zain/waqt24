@@ -3687,3 +3687,9 @@ html body #tabbar.tb-float.gh-layer *{ transition:none !important; animation:non
 #tab-home > .home-card .hc-tog:active{ opacity:.6; }
 .hero-strip{ padding-right:48px; }
 .hs-next{ margin-right:2px; }
+
+/* Show Cards switch */
+body.cards-off #safarStrip, body.cards-off #homeHero, body.cards-off #tab-home > .home-card{ display:none !important; }
+.cards-row{ display:flex; align-items:center; justify-content:flex-end; gap:8px; flex:0 0 auto; margin:-4px 0 -2px auto; padding:4px 2px 4px 14px; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.cards-row .bulkLabel{ font-size:11.5px; color:var(--sub); }
+.cards-row .roza-mini{ transform:scale(.85); transform-origin:right center; }
