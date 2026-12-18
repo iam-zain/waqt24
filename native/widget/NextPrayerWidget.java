@@ -1,6 +1,10 @@
 package app.waqt24;
 
 import android.app.AlarmManager;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.os.Build;
 import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
@@ -24,6 +28,8 @@ import java.util.Locale;
  * The web app saves the upcoming prayer times with @capacitor/preferences under the key "waqt24_widget":
  * { "city": "Delhi", "fmt": "12" | "24", "items": [ { "n": "Asr", "t": epochMillis }, ... ] }
  * The countdown is a Chronometer, so it ticks by itself; an alarm refreshes the widget when each prayer arrives.
+ * Optional (off by default, key "waqt24_ongoing" = "1"): a quiet, ongoing notification with the next prayer and a
+ * live countdown, refreshed by the same alarm. The app calls SilentMode.refreshNext() after changing it.
  */
 public class NextPrayerWidget extends AppWidgetProvider {
     static final String ACT = "app.waqt24.WIDGET_TICK";
@@ -40,7 +46,9 @@ public class NextPrayerWidget extends AppWidgetProvider {
         if (i != null && ACT.equals(i.getAction())) {
             AppWidgetManager m = AppWidgetManager.getInstance(c);
             int[] ids = m.getAppWidgetIds(new ComponentName(c, NextPrayerWidget.class));
-            onUpdate(c, m, ids);
+            for (int id : ids) draw(c, m, id);
+            ongoing(c);
+            scheduleNext(c);
         }
     }
 
@@ -97,6 +105,55 @@ public class NextPrayerWidget extends AppWidgetProvider {
             v.setOnClickPendingIntent(R.id.wd_root, pi);
         }
         m.updateAppWidget(id, v);
+    }
+
+    static final int NOTE_ID = 7701;
+    static final String CH = "waqt24_next";
+
+    private static boolean ongoingOn(Context c) {
+        try {
+            SharedPreferences sp = c.getSharedPreferences("CapacitorStorage", Context.MODE_PRIVATE);
+            return "1".equals(sp.getString("waqt24_ongoing", "0"));
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    /** the ongoing "next prayer" notification: shown when switched on and a next prayer is known, removed otherwise */
+    static void ongoing(Context c) {
+        try {
+            NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm == null) return;
+            long now = System.currentTimeMillis();
+            JSONObject data = load(c);
+            JSONObject nx = data == null ? null : next(data, now);
+            if (!ongoingOn(c) || nx == null) { nm.cancel(NOTE_ID); return; }
+            if (Build.VERSION.SDK_INT >= 26 && nm.getNotificationChannel(CH) == null) {
+                NotificationChannel ch = new NotificationChannel(CH, "Agli namaz", NotificationManager.IMPORTANCE_LOW);
+                ch.setShowBadge(false);
+                ch.setSound(null, null);
+                ch.enableVibration(false);
+                nm.createNotificationChannel(ch);
+            }
+            long t = nx.getLong("t");
+            boolean h12 = !"24".equals(data.optString("fmt", "24"));
+            String time = new SimpleDateFormat(h12 ? "h:mm a" : "HH:mm", Locale.getDefault()).format(new Date(t));
+            String city = data.optString("city", "");
+            Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, CH) : new Notification.Builder(c);
+            b.setSmallIcon(c.getApplicationInfo().icon)
+             .setContentTitle("Agli namaz: " + nx.getString("n") + "  ·  " + time)
+             .setContentText(city.isEmpty() ? "Waqt24" : city)
+             .setOngoing(true)
+             .setOnlyAlertOnce(true)
+             .setShowWhen(true)
+             .setWhen(t)
+             .setUsesChronometer(true);
+            if (Build.VERSION.SDK_INT >= 24) b.setChronometerCountDown(true);
+            if (Build.VERSION.SDK_INT < 26) b.setPriority(Notification.PRIORITY_LOW);
+            Intent launch = c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
+            if (launch != null) b.setContentIntent(PendingIntent.getActivity(c, 2, launch, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
+            nm.notify(NOTE_ID, b.build());
+        } catch (Exception e) { }
     }
 
     /** wake the widget up just after the next prayer starts, so it switches to the one after */

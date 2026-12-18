@@ -55,6 +55,15 @@ async function nativeSchedule(force){
   }catch(e){ console.warn('native schedule', e); }
   finally{ nativeBusy = false; }
 }
+/* Optional ongoing "next prayer" notification (Android app, off by default): the flag goes to native storage,
+   and SilentMode.refreshNext() redraws it (see native/widget/NextPrayerWidget.java) */
+async function nativeOngoingSync(){
+  try{
+    const C = window.Capacitor && Capacitor.Plugins; if(!C || !C.Preferences) return;
+    await C.Preferences.set({ key:'waqt24_ongoing', value:state.ongoingNext ? '1' : '0' });
+    if(C.SilentMode && C.SilentMode.refreshNext) await C.SilentMode.refreshNext();
+  }catch(e){ console.warn('ongoing', e); }
+}
 /* The Android home-screen widget reads the next prayers from native storage (see native/widget) */
 let nativeWidgetSig = '';
 async function nativeWidgetPush(){
@@ -69,6 +78,7 @@ async function nativeWidgetPush(){
     const value = JSON.stringify({ city:(state.location && state.location.name) || '', fmt:state.timeFormat === '12' ? '12' : '24', items:items.slice(0, 12) });
     if(value === nativeWidgetSig) return;
     await P.set({ key:'waqt24_widget', value }); nativeWidgetSig = value;
+    nativeOngoingSync();   /* the optional next-prayer notification reads the same times */
   }catch(e){ console.warn('native widget', e); }
 }
 if(nativeLN()){

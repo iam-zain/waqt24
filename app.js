@@ -17255,6 +17255,19 @@ function nrFastsOn(d){
       <div style="font-size:11px; color:var(--sub); margin-bottom:6px;">${L({rur:'Ek raat pehle, Isha ke 45 minute baad. Eid aur Ayyam-e-Tashreeq par kabhi nahi; Ramzan mein nahi.', en:'The night before, 45 minutes after Isha. Never on Eid or Ayyam al-Tashriq; not in Ramadan.'})}</div>
       ${NR_TYPES().map(([k, ic, t, sub])=> xRow(ic + ' ' + t, sub, xSw('nr_' + k, !!S[k]))).join('')}`;
     body.appendChild(card);
+    /* Android app: next prayer in the notification bar (off by default) */
+    if(!body.querySelector('#ogCard')){
+      const isNative = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
+      const og = document.createElement('div'); og.className = 'ramzan-card'; og.id = 'ogCard'; og.style.margin = '0 0 14px';
+      og.innerHTML = xRow('📌 ' + L({rur:'Agli namaz notification bar mein', en:'Next prayer in the notification bar'}), isNative ? L({rur:'Hamesha dikhe: agli namaz aur chalta countdown, bina awaaz', en:'Always shown: next prayer and a live countdown, silent'}) : L({rur:'Sirf Android app (APK) mein', en:'Android app (APK) only'}), xSw('ogSw', !!state.ongoingNext));
+      body.appendChild(og);
+      og.querySelector('#ogSw').onclick = async e=>{
+        if(!isNative){ showToast(L({rur:'Yeh sirf Android app mein chalta hai', en:'This works in the Android app only'})); return; }
+        state.ongoingNext = !state.ongoingNext; saveState(); e.currentTarget.classList.toggle('on', state.ongoingNext);
+        if(state.ongoingNext && window.Capacitor && Capacitor.Plugins.LocalNotifications){ try{ await Capacitor.Plugins.LocalNotifications.requestPermissions(); }catch(err){} }
+        if(typeof nativeOngoingSync === 'function') nativeOngoingSync();
+      };
+    }
     NR_TYPES().forEach(([k])=>{ card.querySelector('#nr_' + k).onclick = async e=>{ S[k] = !S[k]; saveState(); e.currentTarget.classList.toggle('on', S[k]); if(S[k] && 'Notification' in window && Notification.permission === 'default'){ try{ await Notification.requestPermission(); }catch(err){} } xResched(); }; });
     return r;
   };
@@ -17393,6 +17406,15 @@ async function nativeSchedule(force){
   }catch(e){ console.warn('native schedule', e); }
   finally{ nativeBusy = false; }
 }
+/* Optional ongoing "next prayer" notification (Android app, off by default): the flag goes to native storage,
+   and SilentMode.refreshNext() redraws it (see native/widget/NextPrayerWidget.java) */
+async function nativeOngoingSync(){
+  try{
+    const C = window.Capacitor && Capacitor.Plugins; if(!C || !C.Preferences) return;
+    await C.Preferences.set({ key:'waqt24_ongoing', value:state.ongoingNext ? '1' : '0' });
+    if(C.SilentMode && C.SilentMode.refreshNext) await C.SilentMode.refreshNext();
+  }catch(e){ console.warn('ongoing', e); }
+}
 /* The Android home-screen widget reads the next prayers from native storage (see native/widget) */
 let nativeWidgetSig = '';
 async function nativeWidgetPush(){
@@ -17407,6 +17429,7 @@ async function nativeWidgetPush(){
     const value = JSON.stringify({ city:(state.location && state.location.name) || '', fmt:state.timeFormat === '12' ? '12' : '24', items:items.slice(0, 12) });
     if(value === nativeWidgetSig) return;
     await P.set({ key:'waqt24_widget', value }); nativeWidgetSig = value;
+    nativeOngoingSync();   /* the optional next-prayer notification reads the same times */
   }catch(e){ console.warn('native widget', e); }
 }
 if(nativeLN()){

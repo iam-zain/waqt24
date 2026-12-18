@@ -18,7 +18,7 @@ import org.json.JSONObject;
  * web app sends, and restores the earlier ringer mode afterwards. The alarms live in SilentReceiver, so they
  * fire with the app closed; the windows are also kept in SharedPreferences to survive a reboot.
  * JS: Capacitor.Plugins.SilentMode.schedule({ windows:[{start, end}], mode:'vibrate'|'silent' }), cancelAll(),
- *     status() -> { dnd, exact }, openDndSettings().
+ *     status() -> { dnd, exact }, openDndSettings(), refreshNext() (next-prayer ongoing notification).
  */
 @CapacitorPlugin(name = "SilentMode")
 public class SilentModePlugin extends Plugin {
@@ -57,6 +57,15 @@ public class SilentModePlugin extends Plugin {
         ret.put("dnd", SilentReceiver.hasDnd(ctx));
         ret.put("exact", SilentReceiver.canExact(ctx));
         call.resolve(ret);
+    }
+
+    /** redraw the optional "next prayer" ongoing notification (and plan its next refresh) from the saved times */
+    @PluginMethod
+    public void refreshNext(PluginCall call) {
+        Context ctx = getContext();
+        NextPrayerWidget.ongoing(ctx);
+        NextPrayerWidget.scheduleNext(ctx);
+        call.resolve();
     }
 
     @PluginMethod
