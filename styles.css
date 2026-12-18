@@ -3905,3 +3905,16 @@ html:not([data-tone="light"]) #ambient{ opacity:.45; }
 .qzp-today{ display:flex; justify-content:space-between; align-items:baseline; margin-top:10px; font-size:14px; } .qzp-today b{ font-size:16px; font-variant-numeric:tabular-nums; }
 .qzp-bar{ height:8px; border-radius:99px; background:var(--meterBg); overflow:hidden; margin:6px 0 8px; } .qzp-bar i{ display:block; height:100%; border-radius:inherit; background:var(--green); transition:width .4s ease; }
 .qzp-end{ font-size:12.5px; color:var(--sub); line-height:1.5; margin-top:4px; }
+
+/* Monthly report (src/09zz2-report.js) */
+.rp-card{ margin:0 0 14px !important; }
+.rp-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; } .rp-head b{ font-size:16px; }
+.rp-tog{ display:flex; gap:4px; flex:0 0 auto; } .rp-tog button{ padding:4px 10px; min-height:30px; }
+.rp-sub{ font-size:11px; color:var(--sub); margin:6px 0 10px; }
+.rp-big{ display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; padding:10px 12px; border-radius:12px; background:var(--card2); margin-bottom:6px; }
+.rp-big b{ font-size:28px; font-weight:800; color:var(--green); font-variant-numeric:tabular-nums; } .rp-big span:first-of-type{ font-size:12.5px; color:var(--sub); flex:1; }
+.rp-row{ display:grid; grid-template-columns:1fr auto 52px; align-items:center; gap:8px; padding:7px 2px; border-bottom:1px solid var(--line); font-size:14px; }
+.rp-row b{ font-variant-numeric:tabular-nums; text-align:right; }
+.rp-up, .rp-dn, .rp-eq{ font-size:11px; font-weight:700; text-align:right; white-space:nowrap; } .rp-up{ color:var(--green); } .rp-dn{ color:var(--red); } .rp-eq{ color:var(--sub); }
+.rp-share{ margin-top:12px; }
+.rp-head b{ white-space:nowrap; font-size:15px; } .rp-tog button{ white-space:nowrap; font-size:12px; padding:4px 9px; }
