@@ -5081,7 +5081,7 @@ function renderSettingsMenu(){
   ];
   /* Settings are grouped under headings and can be searched (the words after each key are extra search terms) */
   const SET_GROUPS = [
-    [L({rur:'Namaz aur shahar', en:'Prayer and city'}), ['location','khawateen','calc','iqamah','nafil','notif','silent','qibla']   /* Azaan and Safar live in Deegar > Khidmaat (Azaan's settings: the button on its screen) */],
+    [L({rur:'Namaz aur shahar', en:'Prayer and city'}), ['location','calc','iqamah','nafil','notif','silent','qibla']   /* Azaan, Safar and Khawateen live in Deegar > Khidmaat (Azaan's settings: the button on its screen) */],
     [L({rur:'Dikhawat aur awaaz', en:'Look and sound'}), ['lang','timefmt','textsize','homecard','feedback']],
     [L({rur:'Privacy aur Mazeed', en:'Privacy and more'}), ['pinlock','extras']],
     [L({rur:'Madad aur data', en:'Help and data'}), ['howto','backup','about']],
@@ -16552,7 +16552,7 @@ function applyCtrlFold(){
   window.addEventListener('resize', ()=> document.querySelectorAll('.chip-row.cr').forEach(queue));
 })();
 /* ------------------------------------------------------------
-   Maaf din (Khawateen): haiz / nifaas ke din. Its own item in Settings ("Khawateen"); nothing changes until a period is marked.
+   Maaf din (Khawateen): haiz / nifaas ke din. Its own item in Deegar > Khidmaat ("Khawateen"); nothing changes until a period is marked.
    A period is started with the switch, or set ahead with From-To dates (it then turns on and off by itself).
    On a maaf day: no "waqt nikal gaya" bar, no qaza prompt, the streak is not broken, and (optional, on by default)
    prayer / azaan / jamaat / Juma reminders stay quiet. Everything stays on this phone only.
@@ -16633,8 +16633,15 @@ if(typeof HOME_CARD_ORDER !== 'undefined' && !HOME_CARD_ORDER.includes('maafBar'
 (()=>{ const orig = renderHome; renderHome = function(){ const r = orig.apply(this, arguments); try{ renderMaafBar(); }catch(e){} return r; }; })();
 
 /* ---- 5. Deegar menu item (only when the feature is on) ---- */
-/* lives in Settings > Khawateen (05-learn.js); an older Deegar entry is removed if present */
-function syncMaafMenu(){ const it = document.querySelector('.more-item[data-open="maaf"]'); if(it) it.remove(); }
+/* lives in Deegar > Khidmaat, right after Qaza Namaz */
+function syncMaafMenu(){
+  if(document.querySelector('.more-item[data-open="maaf"]')) return;
+  const after = document.querySelector('.more-item[data-open="qaza"]'); if(!after) return;
+  const it = document.createElement('div'); it.className = 'more-item'; it.dataset.open = 'maaf'; it.setAttribute('role', 'button'); it.tabIndex = 0;
+  it.innerHTML = `<div class="ic">${(typeof uiIcon === 'function' && uiIcon('khawateen')) || '🌸'}</div><div class="lbl">${L({rur:'Khawateen', en:'For Women'})}<span class="lblSub">${L({rur:'Maaf din: haiz / nifaas ki tareekhen aur history', en:'Excused days: menses / postnatal dates and history'})}</span></div><div class="chev">›</div>`;
+  it.onclick = ()=> openOverlay(()=> renderMaafScreen());
+  after.after(it);
+}
 
 /* ---- 6. The Maaf Din screen ---- */
 let mfHistOpen = false;   /* the history starts folded */

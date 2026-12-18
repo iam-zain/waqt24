@@ -1391,7 +1391,7 @@ function renderSettingsMenu(){
   ];
   /* Settings are grouped under headings and can be searched (the words after each key are extra search terms) */
   const SET_GROUPS = [
-    [L({rur:'Namaz aur shahar', en:'Prayer and city'}), ['location','khawateen','calc','iqamah','nafil','notif','silent','qibla']   /* Azaan and Safar live in Deegar > Khidmaat (Azaan's settings: the button on its screen) */],
+    [L({rur:'Namaz aur shahar', en:'Prayer and city'}), ['location','calc','iqamah','nafil','notif','silent','qibla']   /* Azaan, Safar and Khawateen live in Deegar > Khidmaat (Azaan's settings: the button on its screen) */],
     [L({rur:'Dikhawat aur awaaz', en:'Look and sound'}), ['lang','timefmt','textsize','homecard','feedback']],
     [L({rur:'Privacy aur Mazeed', en:'Privacy and more'}), ['pinlock','extras']],
     [L({rur:'Madad aur data', en:'Help and data'}), ['howto','backup','about']],
