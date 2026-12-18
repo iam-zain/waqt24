@@ -17140,3 +17140,5 @@ function appBuildId(){ const s = document.querySelector('script[src*="app.js"]')
   };
   if(RM()) document.body.classList.add('tb-rm');
 })();
+/* App code has run: let the loading screen finish its fill and fade (index.html #bootSplash) */
+requestAnimationFrame(()=>{ try{ window.__bootDone && window.__bootDone(); }catch(e){} });

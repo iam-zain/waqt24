@@ -28,8 +28,69 @@
 <meta name="twitter:image" content="https://iam-zain.github.io/waqt24/icons/icon-512.png">
 <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css?v=402ba615">
+<style>
+/* Loading screen: two raised hands in dua; the outline traces and light fills the palms as the app loads */
+#bootSplash{ position:fixed; inset:0; z-index:99999; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; background:var(--bg,#0d1420); color:var(--text,#e9edf3); --p:0; transition:opacity .45s ease, transform .45s ease; }
+#bootSplash.gone{ opacity:0; transform:scale(1.04); pointer-events:none; }
+#bootSplash svg{ width:min(56vw,230px); height:auto; overflow:visible; }
+#bootSplash .bs-base{ fill:none; stroke:var(--text,#e9edf3); stroke-opacity:.16; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; }
+#bootSplash .bs-det{ fill:none; stroke:var(--accent,#3a9bd9); stroke-width:2; stroke-linecap:round; opacity:calc(var(--p) * .55); }
+#bootSplash .bs-trace{ fill:none; stroke:var(--accent,#3a9bd9); stroke-width:2.8; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:1 1; stroke-dashoffset:calc(1 - var(--p)); filter:drop-shadow(0 0 4px var(--accent,#3a9bd9)); }
+#bootSplash .bs-glow{ fill:var(--accent,#3a9bd9); opacity:calc(.08 + var(--p) * .3); transform-origin:100px 30px; animation:bsBreath 2.4s ease-in-out infinite; filter:blur(8px); }
+#bootSplash .bs-dot{ fill:var(--accent,#3a9bd9); opacity:0; animation:bsRise 2.6s ease-in infinite; }
+#bootSplash .bs-dot:nth-child(2){ animation-delay:.6s } #bootSplash .bs-dot:nth-child(3){ animation-delay:1.2s } #bootSplash .bs-dot:nth-child(4){ animation-delay:1.8s } #bootSplash .bs-dot:nth-child(5){ animation-delay:.9s }
+@keyframes bsRise{ 0%{ opacity:0; transform:translateY(0) } 20%{ opacity:.85 } 100%{ opacity:0; transform:translateY(-46px) } }
+@keyframes bsBreath{ 0%,100%{ transform:scale(.9) } 50%{ transform:scale(1.12) } }
+#bootSplash .bs-word{ height:70px; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; margin-top:14px; text-align:center; }
+#bootSplash .bs-ar{ font-family:'Scheherazade New','Noto Naskh Arabic','Amiri',serif; font-size:30px; line-height:1.25; color:var(--accent,#3a9bd9); direction:rtl; }
+#bootSplash .bs-ro{ font:700 15px/1.3 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; letter-spacing:.06em; }
+#bootSplash .bs-ro i{ font-style:normal; font-weight:500; opacity:.6; letter-spacing:0; margin-left:6px; font-size:12.5px; }
+#bootSplash .bs-word.swap{ animation:bsSwap .9s ease both; }
+@keyframes bsSwap{ 0%{ opacity:0; transform:translateY(8px); filter:blur(4px) } 100%{ opacity:1; transform:none; filter:none } }
+#bootSplash .bs-name{ position:absolute; bottom:max(28px, env(safe-area-inset-bottom)); font:600 12px system-ui,sans-serif; letter-spacing:.3em; opacity:.45; text-transform:uppercase; }
+@media (prefers-reduced-motion: reduce){ #bootSplash .bs-dot, #bootSplash .bs-glow{ animation:none } #bootSplash .bs-word.swap{ animation:none } }
+</style>
 </head>
 <body>
+<div id="bootSplash" role="status" aria-label="Waqt24 khul raha hai">
+<svg viewBox="0 0 200 200" aria-hidden="true"><defs>
+<path id="bsHand" d="M68 198 C66 182 58 168 50 156 C42 144 36 130 34 116 C33 106 40 102 45 108 C49 114 52 120 56 124 L46 72 C42 56 54 48 58 58 C56 40 72 36 72 50 C72 38 86 40 85 54 C86 50 96 54 93 68 C95 88 98 104 99 118 C99 150 98 176 97 198" pathLength="1"/>
+<clipPath id="bsClip"><use href="#bsHand" transform="translate(0 0)"/><use href="#bsHand" transform="translate(200 0) scale(-1 1)"/></clipPath>
+<linearGradient id="bsFill" x1="0" y1="1" x2="0" y2="0"><stop offset="0" class="bs-s1"/><stop offset="1" class="bs-s2"/></linearGradient></defs>
+<ellipse class="bs-glow" cx="100" cy="30" rx="36" ry="20"/>
+<g><circle class="bs-dot" cx="88" cy="40" r="1.8"/><circle class="bs-dot" cx="100" cy="34" r="2.2"/><circle class="bs-dot" cx="112" cy="40" r="1.8"/><circle class="bs-dot" cx="94" cy="46" r="1.4"/><circle class="bs-dot" cx="106" cy="46" r="1.4"/></g>
+<rect id="bsLevel" clip-path="url(#bsClip)" x="0" y="200" width="200" height="200" fill="url(#bsFill)"/>
+<g class="bs-base"><use href="#bsHand" transform="translate(0 0)"/><use href="#bsHand" transform="translate(200 0) scale(-1 1)"/></g>
+<g class="bs-det"><path d="M58 58 L63 102 M72 50 L75 98 M85 54 L87 100 M58 136 C70 129 86 129 96 135" transform="translate(0 0)"/><path d="M58 58 L63 102 M72 50 L75 98 M85 54 L87 100 M58 136 C70 129 86 129 96 135" transform="translate(200 0) scale(-1 1)"/></g>
+<g class="bs-trace"><use href="#bsHand" transform="translate(0 0)"/><use href="#bsHand" transform="translate(200 0) scale(-1 1)"/></g>
+</svg>
+<div class="bs-word" id="bsWord"></div>
+<div class="bs-name">Waqt24</div>
+</div>
+<style>#bootSplash .bs-s1{ stop-color:var(--accent,#3a9bd9); stop-opacity:.55 } #bootSplash .bs-s2{ stop-color:var(--accent,#3a9bd9); stop-opacity:.12 }</style>
+<script>(function(){
+var el=document.getElementById('bootSplash');if(!el)return;
+var W=[['انتظار','Intizaar','Waiting'],['صبر','Sabr','Patience'],['بركة','Barakah','Blessings'],['نور','Noor','Divine light'],['هداية','Hidayah','Guidance'],['تجلّي','Tajalli','Radiance'],['تیاری','Tayari','Preparation'],['إن شاء الله','InshaAllah','If Allah wills'],['علم','Ilm','Knowledge'],['سكون','Sukoon','Tranquillity']];
+var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+var t0=performance.now(),shown=0,target=.06,done=false,ended=false,lvl=document.getElementById('bsLevel'),wd=document.getElementById('bsWord');
+var i=Math.floor(Math.random()*W.length);
+function word(){var w=W[i%W.length];i++;wd.innerHTML='<div class="bs-ar"></div><div class="bs-ro"></div>';wd.firstChild.textContent=w[0];wd.lastChild.textContent=w[1]+'\u2026';var m=document.createElement('i');m.textContent=w[2];wd.lastChild.appendChild(m);wd.classList.remove('swap');void wd.offsetWidth;wd.classList.add('swap');}
+word();var wt=rm?0:setInterval(word,1300);
+function bump(v){if(v>target)target=v;}
+document.addEventListener('DOMContentLoaded',function(){bump(.4);});
+window.addEventListener('load',function(){bump(.8);});
+window.__bootDone=function(){done=true;bump(1);};
+var MIN=rm?350:1300;
+function frame(now){
+ var t=now-t0; if(!done) bump(Math.min(.9,.9*(1-Math.exp(-t/1800))));
+ shown+=(target-shown)*(rm?1:.09); if(target-shown<.002) shown=target;
+ el.style.setProperty('--p',shown.toFixed(4)); if(lvl) lvl.setAttribute('y',(200-shown*165).toFixed(1));
+ if(done&&shown>=.999&&t>=MIN&&!ended){ended=true;setTimeout(function(){el.classList.add('gone');if(wt)clearInterval(wt);setTimeout(function(){el.remove();},500);},220);return;}
+ if(t>9000&&!done){window.__bootDone();}
+ requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+})()</script>
 <div id="app">
 
   <!-- HOME TAB -->
@@ -217,6 +278,6 @@
 
 <script defer src="data.js?v=c5775ec8"></script>
 <script defer src="i18n.js?v=3a9e2c79"></script>
-<script defer src="app.js?v=5e924b3e"></script>
+<script defer src="app.js?v=4d708c42"></script>
 </body>
 </html>
