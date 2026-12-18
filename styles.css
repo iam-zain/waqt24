@@ -4016,3 +4016,21 @@ body.easy #homeHero .hero-n{ font-size:22px; } body.easy #homeHero .hero-cd b{ f
 .qr-pace{display:flex;width:100%}.qr-pace button{flex:1}
 .qr-plan-r{margin:9px 0 4px;font-size:var(--fs-sm,14px)}
 .qr-plan-r b{color:var(--accent,#3bb273)}
+/* five-done noor */
+.noor-wrap{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;pointer-events:auto;background:radial-gradient(circle at 50% 45%,rgba(40,30,8,.55),rgba(0,0,0,.72) 70%);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:noorIn .5s ease both}
+.noor-wrap.out{animation:noorOut .5s ease both}
+.noor-glow{position:absolute;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(255,236,170,.55),rgba(255,214,110,.18) 45%,transparent 70%);filter:blur(4px);animation:noorPulse 2.6s ease-in-out infinite}
+.noor-rays{position:absolute;width:340px;height:340px;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(255,230,150,.16) 0 6deg,transparent 6deg 22deg);-webkit-mask:radial-gradient(circle,transparent 30%,#000 45%,transparent 70%);mask:radial-gradient(circle,transparent 30%,#000 45%,transparent 70%);animation:noorSpin 14s linear infinite}
+.noor-txt{position:relative;text-align:center;display:flex;flex-direction:column;gap:4px;animation:noorUp .7s .15s cubic-bezier(.2,.8,.2,1) both}
+.noor-txt b{font-size:34px;color:#ffe7a3;letter-spacing:.5px;text-shadow:0 0 18px rgba(255,214,110,.7)}
+.noor-txt span{font-size:15px;color:#fff;font-weight:600}
+.noor-txt small{font-size:13px;color:rgba(255,255,255,.75)}
+@keyframes noorIn{from{opacity:0}to{opacity:1}}@keyframes noorOut{to{opacity:0}}
+@keyframes noorPulse{0%,100%{transform:scale(.92);opacity:.8}50%{transform:scale(1.06);opacity:1}}
+@keyframes noorSpin{to{transform:rotate(360deg)}}
+@keyframes noorUp{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+/* maaf end sheet */
+.mfe-card{text-align:center;max-width:340px}
+.mfe-ic{font-size:30px}.mfe-h{font-weight:800;font-size:18px;margin-top:4px}
+.mfe-sub{font-size:13px;opacity:.75;margin:2px 0 10px}
+.mfe-list{list-style:none;margin:0 0 12px;padding:0;text-align:left;display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:1.45}
