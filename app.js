@@ -791,24 +791,67 @@ function isSameDay(a,b){ return dayKey(a)===dayKey(b); }
 var UI_OPEN_AT = Date.now(), UI_GATE_SEC = 20;
 function uiGateOpen(sec){ return Date.now() - UI_OPEN_AT >= (sec || UI_GATE_SEC) * 1000; }
 setTimeout(()=>{ try{ renderHome(); }catch(e){} }, UI_GATE_SEC * 1000 + 100);
+/* Home cards (Juma, missed prayers): same slim size as the Safar/prayer strips, stacked right under them
+   in one order (Safar, prayer strip, Juma, missed), and a sideways swipe hides them like ✕ does. */
+var HOME_CARD_ORDER = ['safarStrip','homeHero','jumaBar','missedBar'], homeCardSeen = {};
+function placeHomeCard(el){
+  const i = HOME_CARD_ORDER.indexOf(el.id); let prev = null;
+  HOME_CARD_ORDER.slice(0, i).forEach(id=>{ const n = document.getElementById(id); if(n && n !== el) prev = n; });
+  if(!prev) return;
+  prev.after(el);
+  const reduced = document.body.classList.contains('calm') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  if(!homeCardSeen[el.id] && !reduced){ el.classList.add('intro'); el.addEventListener('animationend', function f(e){ if(e.animationName === 'heroIntro'){ el.classList.remove('intro'); el.removeEventListener('animationend', f); } }); }
+  homeCardSeen[el.id] = true;
+}
+function homeCardSwipe(el, onHide){
+  const reduced = ()=> document.body.classList.contains('calm') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const hide = dir=>{
+    onHide();
+    if(reduced()){ el.remove(); return; }
+    el.classList.remove('dragging'); el.classList.add('snap');
+    el.style.transform = `translateX(${dir * 110}%)`; el.style.opacity = '0';
+    setTimeout(()=>{ const h = el.offsetHeight; const a = el.animate ? el.animate([{ height:h + 'px' }, { height:'0px', marginTop:'-8px', paddingTop:0, paddingBottom:0, borderWidth:0 }], { duration:240, easing:'ease' }) : null; if(a) a.onfinish = ()=> el.remove(); else el.remove(); }, 200);
+  };
+  el.__hcHide = hide;
+  let st = null;
+  el.addEventListener('touchstart', e=>{ if(e.target.closest('input,label.xb-item')){ st = null; return; } const t = e.touches[0]; st = { x:t.clientX, y:t.clientY, t:performance.now(), live:false, dx:0 }; }, { passive:true });
+  el.addEventListener('touchmove', e=>{
+    if(!st) return; const t = e.touches[0], dx = t.clientX - st.x, dy = t.clientY - st.y;
+    if(!st.live){ if(Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)){ st = null; return; } if(Math.abs(dx) > 10){ st.live = true; el.classList.add('dragging'); } else return; }
+    st.dx = dx; el.style.transform = `translateX(${dx}px)`; el.style.opacity = String(Math.max(0.25, 1 - Math.abs(dx) / 280));
+  }, { passive:true });
+  const end = ()=>{
+    if(!st || !st.live){ st = null; return; }
+    const s0 = st; st = null; const v = Math.abs(s0.dx) / Math.max(1, performance.now() - s0.t);
+    el.__swiped = performance.now();
+    if(Math.abs(s0.dx) > 90 || (v > 0.55 && Math.abs(s0.dx) > 40)) hide(s0.dx < 0 ? -1 : 1);
+    else { el.classList.remove('dragging'); el.classList.add('snap'); el.style.transform = ''; el.style.opacity = ''; setTimeout(()=> el.classList.remove('snap'), 220); }
+  };
+  el.addEventListener('touchend', end); el.addEventListener('touchcancel', end);
+}
 function renderMissedBar(viewDate, isToday, sched, now){
   const old = document.getElementById('missedBar'); if(old) old.remove();
   if(!isToday || !uiGateOpen()) return;
   const dk = dayKey(viewDate); if(state.missedOff && state.missedOff[dk]) return;
   const miss = sched.filter(p=> FIVE.includes(p.key) && now >= p.end && getStatus(viewDate, p.key) === undefined);
   if(!miss.length) return;
-  const bar = document.createElement('div'); bar.id = 'missedBar'; bar.className = 'missed-bar';
+  const bar = document.createElement('div'); bar.id = 'missedBar'; bar.className = 'missed-bar home-card';
   const open = miss.length === 1 || !!window.__missedOpen;   /* several missed: one collapsed line until opened */
   /* one missed prayer: a single slim line, the same size as the strip above it */
   if(miss.length === 1){ bar.classList.add('mb-slim'); const p = miss[0];
-    bar.innerHTML = `<span class="mb-t">⏰ <b>${p.name}</b> ${L({rur:'ka waqt nikla', en:'time has passed'})}</span><button type="button" class="mb-ok" data-k="${p.key}">✓ ${L({rur:'Padh li', en:'Prayed'})}</button><button type="button" class="mb-qz" data-k="${p.key}">＋ ${L({rur:'Qaza', en:'Qaza'})}</button><button type="button" class="mb-x" aria-label="Aaj ke liye chhupayein">✕</button>`;
+    bar.innerHTML = `<span class="mb-t">⏰ <b>${p.name}</b> ${L({rur:'ka waqt nikla', en:'time has passed'})}</span><button type="button" class="mb-ok" data-k="${p.key}">✓ ${L({rur:'Padh li', en:'Prayed'})}</button><button type="button" class="mb-qz" data-k="${p.key}">＋ ${L({rur:'Qaza', en:'Qaza'})}</button><button type="button" class="mb-x hero-x" aria-label="Aaj ke liye chhupayein">✕</button>`;
   } else
-  bar.innerHTML = `<div class="mb-head"><b>⏰ ${miss.length === 1 ? miss[0].name + ' ka waqt nikal gaya' : miss.length + ' namazon ka waqt nikal gaya'}</b><span>${miss.length > 1 ? `<button type="button" class="mb-tog" aria-expanded="${open}">${open ? '▴' : '▾ ' + L({rur:'Dekhein', en:'View'})}</button>` : ''}<button type="button" class="mb-x" aria-label="Aaj ke liye chhupayein">✕</button></span></div>`
+  bar.innerHTML = `<div class="mb-head"><b>⏰ ${miss.length === 1 ? miss[0].name + ' ka waqt nikal gaya' : miss.length + ' namazon ka waqt nikal gaya'}</b><span>${miss.length > 1 ? `<button type="button" class="mb-tog" aria-expanded="${open}">${open ? '▴' : '▾ ' + L({rur:'Dekhein', en:'View'})}</button>` : ''}<button type="button" class="mb-x hero-x" aria-label="Aaj ke liye chhupayein">✕</button></span></div>`
     + (open ? miss : []).map(p=>`<div class="mb-row"><span>${PRAYER_META[p.key] ? PRAYER_META[p.key].icon : ''} ${p.name}</span><span class="mb-btns"><button type="button" class="mb-ok" data-k="${p.key}">✓ Padh li</button><button type="button" class="mb-qz" data-k="${p.key}">＋ Qaza mein</button></span></div>`).join('');
+  if(open && miss.length > 1) bar.classList.add('hc-open');
+  const off = ()=>{ state.missedOff = state.missedOff || {}; state.missedOff[dk] = true; saveState(); };
+  homeCardSwipe(bar, off);
   bar.onclick = e=>{
-    const b = e.target.closest('button'); if(!b) return;
+    if(bar.__swiped && performance.now() - bar.__swiped < 350) return;
+    const b = e.target.closest('button');
+    if(!b){ if(miss.length > 1 && e.target.closest('.mb-head')){ window.__missedOpen = !window.__missedOpen; renderMissedBar(viewDate, isToday, sched, now); } return; }
     if(b.classList.contains('mb-tog')){ window.__missedOpen = !window.__missedOpen; renderMissedBar(viewDate, isToday, sched, now); return; }
-    if(b.classList.contains('mb-x')){ state.missedOff = state.missedOff || {}; state.missedOff[dk] = true; saveState(); bar.remove(); return; }
+    if(b.classList.contains('mb-x')){ e.stopPropagation(); bar.__hcHide(1); return; }
     const k = b.dataset.k; if(!k) return;
     if(b.classList.contains('mb-ok')){ state.status[statusKey(viewDate, k)] = 'green'; showToast('Allah qubool farmaye'); }
     else{
@@ -819,7 +862,7 @@ function renderMissedBar(viewDate, isToday, sched, now){
     }
     saveState(); renderHome(); if(typeof updateQazaBadge === 'function') updateQazaBadge();
   };
-  document.getElementById('timesList').prepend(bar);
+  placeHomeCard(bar);
 }
 function renderHome(){
   const now = new Date();
@@ -15781,14 +15824,16 @@ function renderJumaBar(viewDate, isToday){
   xState();
   if(!isToday || viewDate.getDay() !== 5 || state.juma.card === false) return;
   const dk = dayKey(viewDate), done = state.juma.done[dk] || [];
-  const bar = document.createElement('div'); bar.id = 'jumaBar'; bar.className = 'x-bar juma-bar';
+  const bar = document.createElement('div'); bar.id = 'jumaBar'; bar.className = 'x-bar juma-bar home-card' + (window.__jumaOpen ? ' hc-open' : '');
   const open = !!window.__jumaOpen;
-  bar.innerHTML = `<div class="xb-head"><b>🕌 ${L({rur:'Juma Mubarak', en:'Jumu\u2019ah Mubarak'})} · ${done.length}/${JUMA_LIST.length}</b><span><button type="button" class="xb-tog" aria-expanded="${open}">${open ? '▴' : '▾'}</button><button type="button" class="xb-x" aria-label="${L({rur:'Aaj ke liye chhupayein', en:'Hide for today'})}">✕</button></span></div>`
+  bar.innerHTML = `<div class="xb-head"><b>🕌 ${L({rur:'Juma Mubarak', en:'Jumu\u2019ah Mubarak'})} · ${done.length}/${JUMA_LIST.length}</b><span><button type="button" class="xb-tog" aria-expanded="${open}">${open ? '▴' : '▾'}</button><button type="button" class="xb-x hero-x" aria-label="${L({rur:'Aaj ke liye chhupayein', en:'Hide for today'})}">✕</button></span></div>`
     + (open ? `<div class="xb-list">${JUMA_LIST.map(it=>`<label class="xb-item"><input type="checkbox" data-j="${it.id}" ${done.includes(it.id) ? 'checked' : ''}><span>${it.ic} ${L(it.t)}<small>${it.s}</small></span></label>`).join('')}
       <div class="xb-acts"><button type="button" class="xb-kahf">📖 ${L({rur:'Surah Kahf kholein', en:'Open Surah al-Kahf'})}</button></div></div>` : '');
+  homeCardSwipe(bar, ()=>{ state.juma.done[dk] = (state.juma.done[dk] || []).concat('_hide'); saveState(); });
   bar.onclick = e=>{
-    if(e.target.closest('.xb-tog')){ window.__jumaOpen = !window.__jumaOpen; renderJumaBar(viewDate, isToday); return; }
-    if(e.target.closest('.xb-x')){ state.juma.done[dk] = (state.juma.done[dk] || []).concat('_hide'); saveState(); bar.remove(); return; }
+    if(bar.__swiped && performance.now() - bar.__swiped < 350) return;
+    if(e.target.closest('.xb-x')){ e.stopPropagation(); bar.__hcHide(1); return; }
+    if(e.target.closest('.xb-tog') || (e.target.closest('.xb-head') && !e.target.closest('button'))){ window.__jumaOpen = !window.__jumaOpen; renderJumaBar(viewDate, isToday); return; }
     if(e.target.closest('.xb-kahf')){ try{ openOverlay(()=> renderQuranReader(QURAN_SURAHS[17].page)); }catch(err){} return; }
   };
   bar.onchange = e=>{
@@ -15799,7 +15844,7 @@ function renderJumaBar(viewDate, isToday){
     if(e.target.checked) buzz(10);
   };
   if((state.juma.done[dk] || []).includes('_hide')) return;
-  document.getElementById('timesList').prepend(bar);
+  placeHomeCard(bar);
 }
 
 /* ------------------------------------------------------------

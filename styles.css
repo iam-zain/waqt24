@@ -3664,3 +3664,16 @@ body.qp-on.tb-floating .screen.scrollable::after{ height:calc(170px + env(safe-a
 html body #tabbar.tb-float.gh-layer{ position:absolute !important; right:auto !important; bottom:auto !important; margin:0 !important; transform:none !important; filter:none !important;
   background:transparent !important; border-color:transparent !important; box-shadow:none !important; backdrop-filter:none !important; -webkit-backdrop-filter:none !important; transition:none !important; animation:none !important; }
 html body #tabbar.tb-float.gh-layer *{ transition:none !important; animation:none !important; }
+
+/* Home cards (Juma, missed prayers): same slim size, width and ✕ as the Safar / prayer strips; swipe to hide */
+#tab-home > .home-card{ position:relative; margin:2px 0 0; flex:0 0 auto; box-sizing:border-box; min-height:42px; padding:0 40px 0 12px; border-radius:14px; touch-action:pan-y; }
+#tab-home > .home-card.dragging{ transition:none; }
+#tab-home > .home-card.snap{ transition:transform .2s var(--fx-ease, ease), opacity .2s ease; }
+#tab-home > .home-card.intro{ overflow:hidden; animation:heroIntro .75s cubic-bezier(.2,.9,.25,1) both; }
+#tab-home > .home-card .mb-head, #tab-home > .home-card .xb-head{ min-height:40px; margin:0; font-size:13px; cursor:pointer; }
+#tab-home > .home-card .mb-head b, #tab-home > .home-card .xb-head b{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#tab-home > .home-card .xb-tog, #tab-home > .home-card .mb-tog{ min-height:30px; padding:2px 6px; font-size:12.5px; }
+#tab-home > .home-card .hero-x{ position:absolute; top:7px; right:8px; margin:0; width:26px; height:26px; min-height:0; padding:0; border:0; border-radius:50%; background:color-mix(in srgb, var(--text) 8%, transparent); color:var(--sub); font-size:12px; }
+#tab-home > .missed-bar.mb-slim{ padding:0 40px 0 12px; min-height:42px; }
+#tab-home > .home-card.hc-open{ padding-bottom:8px; }
+#tab-home > .juma-bar .xb-list{ max-height:42dvh; overflow-y:auto; overscroll-behavior:contain; margin-top:0; }
