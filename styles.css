@@ -3779,3 +3779,5 @@ body.ctrl-fold #tab-home .controlBar .cb-tog{ height:24px; }
 /* Open chip grid: the chevron stays at the same top-right spot as when folded (no scrolling down to close) */
 .chip-row.cr:not(.cr-fold){ padding-right:44px !important; }
 .chip-row.cr:not(.cr-fold) > .cr-tog{ position:absolute; top:0; right:0; }
+/* chip rows line up with the search box above them (same 14px side margins) */
+.search-bar-wrap ~ .chip-row{ margin-left:14px; margin-right:14px; }
