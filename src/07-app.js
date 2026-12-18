@@ -506,14 +506,14 @@ function renderBackupNudge(){
   const now = Date.now(), DAY = 86400000;
   // also due when a lot has been saved since the last backup (prayer marks, Yaad, bookmarks, reading...)
   const grown = state.lastBackup ? backupDataCount() - (state.backupDataCount || 0) : 0;
-  const due = state.lastBackup ? (now - state.lastBackup > 30*DAY || (grown >= 40 && now - state.lastBackup > 3*DAY)) : (now - state.firstUse > 7*DAY);
+  const due = state.lastBackup ? (now - state.lastBackup > 14*DAY || (grown >= 40 && now - state.lastBackup > 3*DAY)) : (now - state.firstUse > 7*DAY);
   if(!due || now < (state.backupSnooze||0)){ el.style.display = 'none'; return; }
   const ago = !state.lastBackup ? 'Abhi tak koi backup nahi liya.' : grown >= 40 ? `Pichle backup ke baad ${grown} nayi cheezein save hui hain.` : `Aakhri backup ${Math.floor((now-state.lastBackup)/DAY)} din pehle tha.`;
   el.style.display = 'flex';
   el.innerHTML = `<div class="nudge-txt">💾 <b>Backup le lein</b><span>${ago} Data sirf isi phone mein hai.</span></div>
     <div class="nudge-btns"><button id="nudgeNow">Abhi</button><button id="nudgeLater" class="ghost">Baad mein</button></div>`;
   document.getElementById('nudgeNow').onclick = ()=> openOverlay(renderBackup);
-  document.getElementById('nudgeLater').onclick = ()=>{ state.backupSnooze = Date.now() + 7*DAY; saveState(); renderBackupNudge(); };
+  document.getElementById('nudgeLater').onclick = ()=>{ state.backupSnooze = Date.now() + 3*DAY; saveState(); renderBackupNudge(); };
 }
 
 /* ============================================================

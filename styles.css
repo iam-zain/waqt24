@@ -3848,3 +3848,13 @@ body.ctrl-fold #tab-home .controlBar .cb-tog{ height:24px; }
 .more-item .ic svg{ width:20px; height:20px; }
 .hd-card .wk-head{ min-height:60px; } #tab-more .hd-card, #tab-more #goalCard .hd-card, #weekGoalCard .wk-card.hd-card{ margin:0 0 8px; }
 #tab-more .hd-card, #tab-more #goalCard .hd-card, #weekGoalCard .wk-card.hd-card{ margin:0 14px 8px; }
+
+/* #7 AMOLED-friendly dark: every dark look (plain, palettes, waqti) sits on pure black; cards are near-black with a faint
+   tint of the chosen colour, so OLED pixels stay off and the app still has depth. Light themes are untouched. */
+html:not([data-tone="light"]){
+  --bg:#000 !important; --bg2:#050607 !important; --tabbar:#000 !important;
+  --card:color-mix(in srgb, var(--accent) 5%, #0b0c0e) !important; --card2:color-mix(in srgb, var(--accent) 7%, #121418) !important;
+  --line:color-mix(in srgb, var(--accent) 10%, #1c1f25) !important; --meterBg:#15171b !important;
+}
+html:not([data-tone="light"]) body{ background:#000; }
+html:not([data-tone="light"]) #ambient{ opacity:.45; }
