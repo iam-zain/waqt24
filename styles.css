@@ -3781,3 +3781,11 @@ body.ctrl-fold #tab-home .controlBar .cb-tog{ height:24px; }
 .chip-row.cr:not(.cr-fold) > .cr-tog{ position:absolute; top:0; right:0; }
 /* chip rows line up with the search box above them (same 14px side margins) */
 .search-bar-wrap ~ .chip-row{ margin-left:14px; margin-right:14px; }
+
+/* Chip rows sit in a minimal glass panel (thin border, faint blur) so the categories read as one group */
+.chip-row.cr{ padding:8px !important; border-radius:18px; border:1px solid color-mix(in srgb, var(--text) 11%, transparent); background:color-mix(in srgb, var(--card) 28%, transparent); -webkit-backdrop-filter:blur(10px) saturate(1.2); backdrop-filter:blur(10px) saturate(1.2); box-shadow:inset 0 1px 0 color-mix(in srgb, #fff 7%, transparent); margin-bottom:10px; }
+.chip-row.cr:not(.cr-fold){ padding-right:50px !important; }
+.chip-row.cr:not(.cr-fold) > .cr-tog{ top:8px; right:8px; }
+.chip-row.cr-fold > .cr-tog{ box-shadow:-14px 0 12px -4px color-mix(in srgb, var(--card) 70%, transparent); }
+.chip-row.cr-fold > .cr-tog{ --crbg:color-mix(in srgb, var(--card) 28%, var(--bg)); box-shadow:9px 0 0 0 var(--crbg), -14px 0 12px -2px var(--crbg); }
+.chip-row.cr-fold > .cr-tog{ box-shadow:4px 0 0 8px var(--crbg), -16px 0 12px 2px var(--crbg); }
