@@ -1372,6 +1372,7 @@ function renderSettingsMenu(){
     ['qibla',uiIcon('qibla'),'Qibla ka Rukh', ''],
     ['timefmt',uiIcon('timefmt'),'Waqt ka Andaaz', state.timeFormat==='12' ? '12 Ghante (AM/PM)' : '24 Ghante'],
     ['textsize',uiIcon('textsize'),'Text ka Size', ({s:'Chhota',m:'Normal',l:'Bara',xl:'Bohot Bara',xxl:'Sabse Bara'}[state.textScale]||'Normal') + ((state.arScale||'m')!=='m' ? ' · Arabic ' + ({l:'Bara',xl:'Bohot Bara',xxl:'Sabse Bara'}[state.arScale]||'') : '')],
+    ['easy',uiIcon('textsize'),L({rur:'Aasaan Mode', en:'Easy Mode'}), state.easy ? L({rur:'On · bade akshar, sirf paanch namaz', en:'On · big text, only the five prayers'}) : L({rur:'Buzurgon ke liye saada Home', en:'A simple Home for elders'})],
     ['homecard',uiIcon('homecard'),'Home Card', {full:'Poora',strip:'Patli patti',off:'Band'}[state.heroMode||'full']],
     ['feedback',uiIcon('feedback'),'Vibration aur Awaaz', (state.haptics===false?'Vib off':'Vib on')+' · '+(state.sounds===false?'Sound off':'Sound on')],
     ['lang',uiIcon('lang'),'Zubaan', state.lang==='en' ? 'English' : 'Hinglish / Roman Urdu'],
@@ -1393,11 +1394,11 @@ function renderSettingsMenu(){
   /* Settings are grouped under headings and can be searched (the words after each key are extra search terms) */
   const SET_GROUPS = [
     [L({rur:'Namaz aur shahar', en:'Prayer and city'}), ['location','calc','iqamah','nafil','notif','silent','qibla']   /* Azaan, Safar and Khawateen live in Deegar > Khidmaat (Azaan's settings: the button on its screen) */],
-    [L({rur:'Dikhawat aur awaaz', en:'Look and sound'}), ['lang','timefmt','textsize','homecard','feedback']],
+    [L({rur:'Dikhawat aur awaaz', en:'Look and sound'}), ['lang','timefmt','textsize','easy','homecard','feedback']],
     [L({rur:'Privacy aur Mazeed', en:'Privacy and more'}), ['pinlock','extras']],
     [L({rur:'Madad aur data', en:'Help and data'}), ['howto','tour','backup','about']],
   ];
-  const SET_KW = { tour:'tour guide taaruf madad help', pinlock:'pin lock privacy chhupayein riyakari dikhawa password', khawateen:'khawateen aurat women maaf haiz nifaas period', safar:'safar musafir travel qasr', silent:'silent vibrate dnd awaaz band phone', extras:'extra tasbeeh azkaar hadees quiz category notification', location:'city shahar gps location', calc:'method hisaab asr hanafi shafi hijri fajr isha time calculation', iqamah:'jamaat iqamah masjid', nafil:'nafil ishraq chasht tahajjud', azaan:'adhan azan awaaz', notif:'reminder alert yaad notification', qibla:'compass direction rukh', lang:'language zubaan english urdu hinglish', timefmt:'12 24 hour clock time format', textsize:'font size arabic bara chhota', homecard:'home card hero strip', feedback:'vibration haptic sound awaaz', howto:'help guide tareeqa', backup:'backup restore export import data', about:'privacy version sources naya kya hai whats new' };
+  const SET_KW = { easy:'aasaan easy simple buzurg bade akshar elder', tour:'tour guide taaruf madad help', pinlock:'pin lock privacy chhupayein riyakari dikhawa password', khawateen:'khawateen aurat women maaf haiz nifaas period', safar:'safar musafir travel qasr', silent:'silent vibrate dnd awaaz band phone', extras:'extra tasbeeh azkaar hadees quiz category notification', location:'city shahar gps location', calc:'method hisaab asr hanafi shafi hijri fajr isha time calculation', iqamah:'jamaat iqamah masjid', nafil:'nafil ishraq chasht tahajjud', azaan:'adhan azan awaaz', notif:'reminder alert yaad notification', qibla:'compass direction rukh', lang:'language zubaan english urdu hinglish', timefmt:'12 24 hour clock time format', textsize:'font size arabic bara chhota', homecard:'home card hero strip', feedback:'vibration haptic sound awaaz', howto:'help guide tareeqa', backup:'backup restore export import data', about:'privacy version sources naya kya hai whats new' };
   const byKey = {}; items.forEach(it=>{ byKey[it[0]] = it; });
   document.getElementById('detailBody').innerHTML = `<div class="set-search"><input id="setQ" type="search" autocomplete="off" placeholder="${L({rur:'Settings dhoondhiye...', en:'Search settings...'})}" aria-label="${L({rur:'Settings dhoondhiye', en:'Search settings'})}"></div>
     ${SET_GROUPS.map(([gl, keys])=>`<div class="set-grp${setGrpOpen.has(gl) ? '' : ' closed'}" data-g="${gl}"><button type="button" class="set-grp-t" aria-expanded="${setGrpOpen.has(gl)}"><span>${gl}</span><span class="cr-chev" aria-hidden="true"></span></button><div class="more-list set-list">${keys.filter(k=>byKey[k]).map(k=>{ const [kk,ic,l,sub] = byKey[k]; return `<div class="more-item" data-sec="${kk}" data-kw="${SET_KW[kk] || ''}" role="button" tabindex="0"><div class="ic">${ic}</div><div class="lbl">${l}${sub?`<span class="lblSub">${sub}</span>`:''}</div><div class="chev">›</div></div>`; }).join('')}</div></div>`).join('')}
@@ -1420,6 +1421,14 @@ function renderSettingsMenu(){
         const sub = row.querySelector('.lblSub'); if(sub) sub.textContent = state.timeFormat === '12' ? '12 Ghante (AM/PM)' : '24 Ghante'; };
       draw(); seg.onclick = e=>{ e.stopPropagation(); const b = e.target.closest('[data-f]'); if(!b || b.classList.contains('on')) return; setTimeFormat(b.dataset.f); draw(); };
       if(chev) chev.replaceWith(seg); else row.appendChild(seg); } }
+  /* Aasaan mode: an on/off switch right in the list (the row itself opens nothing else) */
+  { const row = document.querySelector('#detailBody [data-sec="easy"]');
+    if(row){ const chev = row.querySelector('.chev'), sw = document.createElement('div');
+      const draw = ()=>{ sw.className = 'roza-mini' + (state.easy ? ' on' : ''); sw.setAttribute('role', 'switch'); sw.setAttribute('aria-checked', !!state.easy); sw.innerHTML = '<div class="roza-mini-knob"></div>';
+        const sub = row.querySelector('.lblSub'); if(sub) sub.textContent = state.easy ? L({rur:'On · bade akshar, sirf paanch namaz', en:'On · big text, only the five prayers'}) : L({rur:'Buzurgon ke liye saada Home', en:'A simple Home for elders'}); };
+      draw(); const flip = e=>{ e.stopPropagation(); setEasy(!state.easy); draw(); showToast(state.easy ? L({rur:'Aasaan mode on: Home ab saada hai', en:'Easy mode on: Home is now simple'}) : L({rur:'Aasaan mode band', en:'Easy mode off'}), state.easy ? '👓' : '✓'); };
+      sw.onclick = flip; row.onclick = flip;
+      if(chev) chev.replaceWith(sw); else row.appendChild(sw); } }
   /* Vibration and Sound: two on/off toggles right in the list */
   { const row = document.querySelector('#detailBody [data-sec="feedback"]');
     if(row){ const chev = row.querySelector('.chev'), seg = document.createElement('div'); seg.className = 'set-seg multi';

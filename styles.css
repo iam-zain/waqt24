@@ -3982,3 +3982,23 @@ button.set-grp-t:active{ background:color-mix(in srgb, var(--text) 6%, transpare
 .sq-row{ display:flex; gap:8px; } .sq-row input{ flex:1 1 50%; min-width:0; }
 .sq-n{ min-width:0; overflow-wrap:anywhere; } .sq-n small{ color:var(--sub); margin-right:6px; font-variant-numeric:tabular-nums; }
 .md-form .md-save{ background:var(--accent); border-color:var(--accent); color:var(--fardText, #fff); }
+
+/* Aasaan mode (src/12c-easy.js): only the five farz, bigger everything, no extra controls/cards on Home */
+body.easy #tab-home .controlBar, body.easy #tab-home > .home-card, body.easy #safarStrip, body.easy #dailyCard, body.easy #tab-home .cards-row, body.easy #homePtr{ display:none !important; }
+body.easy #timesList .time-row:not([data-key="fajr"]):not([data-key="zuhr"]):not([data-key="asr"]):not([data-key="maghrib"]):not([data-key="isha"]){ display:none !important; }
+body.easy #timesList{ gap:10px; justify-content:flex-start; }
+body.easy #timesList .time-row{ min-height:64px; padding:10px 12px; border-radius:14px; background:var(--card); border:1px solid var(--line); }
+body.easy #timesList .time-row .name{ font-size:19px; font-weight:800; } body.easy #timesList .pIcon{ font-size:22px; }
+body.easy #timesList .time-row .clock{ font-size:16px; font-weight:700; }
+body.easy #timesList .dot-btn{ width:36px; height:36px; font-size:16px; }
+body.easy #timesList .dotsSlot{ flex-basis:auto; } body.easy #timesList .status-dots{ gap:8px; }
+body.easy #timesList .remainText{ font-size:14px; }
+body.easy #tab-home .date-bar .greg{ font-size:16px; } body.easy #tab-home .dateSub .hijri, body.easy #tab-home .dateSub .cityLabel{ font-size:14px; }
+body.easy #homeHero .hero-n{ font-size:26px; } body.easy #homeHero .hero-cd b{ font-size:26px; }
+body.easy #timesList .rowMain{ display:grid; grid-template-columns:1fr auto; grid-template-areas:"n d" "c d"; align-items:center; column-gap:10px; row-gap:2px; }
+body.easy #timesList .rowMain > .name{ grid-area:n; min-width:0; flex:none; }
+body.easy #timesList .rowMain > .clock{ grid-area:c; text-align:left; flex:none; }
+body.easy #timesList .rowMain > .dotsSlot{ grid-area:d; }
+body.easy #timesList .rowMain > div[style*="flex:1"]{ display:none; }
+body.easy #timesList .dot-btn{ width:34px; height:34px; }
+body.easy #homeHero .hero-n{ font-size:22px; } body.easy #homeHero .hero-cd b{ font-size:24px; }
