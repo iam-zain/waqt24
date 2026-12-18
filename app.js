@@ -873,7 +873,11 @@ function renderHome(){
   const isFutureDate = !isToday && !isPastDate;
   document.getElementById('bulkBtns').classList.toggle('disabled', isFutureDate);
 
-  document.getElementById('gregDate').innerHTML = DOW[viewDate.getDay()]+', '+viewDate.getDate()+' '+MON[viewDate.getMonth()]+' '+viewDate.getFullYear() + (isToday ? '<span class="todayTag">Aaj</span>' : '');
+  /* another day: a small "Aaj" button (arrow points the way back to today) */
+  const goT = isToday ? '' : `<button type="button" class="todayTag goToday" id="goTodayBtn" aria-label="${L({rur:'Aaj ki tareekh par jayein', en:'Go to today'})}">${isPastDate ? L({rur:'Aaj', en:'Today'}) + ' ›' : '‹ ' + L({rur:'Aaj', en:'Today'})}</button>`;
+  document.getElementById('gregDate').innerHTML = '<span class="gd-t">' + DOW[viewDate.getDay()]+', '+viewDate.getDate()+' '+MON[viewDate.getMonth()]+' '+viewDate.getFullYear() + '</span>' + (isToday ? '<span class="todayTag">Aaj</span>' : goT);
+  const gtb = document.getElementById('goTodayBtn');
+  if(gtb) gtb.onclick = e=>{ e.stopPropagation(); homeFollowsToday = true; homeViewDate = operatingDate(new Date()); try{ buzz(8); }catch(err){} renderHome(); };
   const hd = gregorianToHijri(viewDate);
   document.getElementById('hijriDate').textContent = hd.day+' '+hd.monthName+' '+hd.year+' AH';
   document.getElementById('cityLabel').textContent = '📍 ' + state.location.name + (state.location.state ? ', '+state.location.state : '');

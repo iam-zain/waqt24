@@ -3740,3 +3740,11 @@ body.ctrl-fold #tab-home .controlBar .cb-tog::before{ inset:-10px -8px -12px -16
   #tab-home .controlBar .cb-tog{ flex-basis:26px; margin-left:4px; }
 }
 body.ctrl-fold .cb-chev{ transform:translateX(2px) rotate(135deg); }
+
+/* Date row: the date text gets "…" if needed, the Aaj tag / Aaj button always stays whole */
+#tab-home .dateCenter .greg{ display:flex; justify-content:center; align-items:center; min-width:0; }
+#tab-home .dateCenter .greg .gd-t{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#tab-home .dateCenter .greg .todayTag{ flex:0 0 auto; }
+.todayTag.goToday{ border:1.5px solid var(--accent); background:color-mix(in srgb, var(--accent) 14%, transparent); color:var(--accentInk, var(--accent)); font:inherit; font-size:11px; font-weight:800; padding:2px 8px; cursor:pointer; position:relative; -webkit-tap-highlight-color:transparent; }
+.todayTag.goToday::before{ content:''; position:absolute; inset:-8px -6px; }
+.todayTag.goToday:active{ transform:scale(.94); }
