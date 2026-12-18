@@ -3748,3 +3748,5 @@ body.ctrl-fold .cb-chev{ transform:translateX(2px) rotate(135deg); }
 .todayTag.goToday{ border:1.5px solid var(--accent); background:color-mix(in srgb, var(--accent) 14%, transparent); color:var(--accentInk, var(--accent)); font:inherit; font-size:11px; font-weight:800; padding:2px 8px; cursor:pointer; position:relative; -webkit-tap-highlight-color:transparent; }
 .todayTag.goToday::before{ content:''; position:absolute; inset:-8px -6px; }
 .todayTag.goToday:active{ transform:scale(.94); }
+body.ctrl-fold #tab-home .controlBar{ margin-top:-8px; height:24px; } body.ctrl-fold .cb-chev{ transform:translateX(2px) rotate(135deg); margin:0; }
+body.ctrl-fold #tab-home .controlBar .cb-tog{ height:24px; }
