@@ -130,13 +130,14 @@ function renderMaafScreen(){
 
 /* ---- 7. Settings > Extra Features gets the switch ---- */
 (()=>{
-  const orig = renderExtrasSettings;
-  renderExtrasSettings = function(){
+  const hook = orig=> function(){
     const r = orig.apply(this, arguments);
     const card = document.querySelector('#detailBody .ramzan-card'); if(!card) return r;
     card.insertAdjacentHTML('beforeend', xRow('🌸 ' + L({rur:'Khawateen: Maaf din', en:'For women: excused days'}), L({rur:'Haiz / nifaas ke din: qaza nahi judti, streak nahi tootta. Deegar mein "Maaf Din" aa jayega.', en:'Menses / postnatal days: no qaza is added, the streak is kept. "Excused Days" appears in the menu.'}), xSw('xMaaf', maafEnabled())));
     document.getElementById('xMaaf').onclick = e=>{ state.extras.maaf = !state.extras.maaf; saveState(); e.currentTarget.classList.toggle('on', state.extras.maaf); syncMaafMenu(); maafResched(); try{ renderHome(); }catch(err){} };
     return r;
   };
+  if(typeof navOrig !== 'undefined' && navOrig.renderExtrasSettings) navOrig.renderExtrasSettings = hook(navOrig.renderExtrasSettings);   /* Back calls this one */
+  renderExtrasSettings = hook(renderExtrasSettings);
 })();
 try{ xState(); maafState(); syncMaafMenu(); renderMaafBar(); }catch(e){}

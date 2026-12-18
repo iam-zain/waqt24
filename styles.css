@@ -3918,3 +3918,12 @@ html:not([data-tone="light"]) #ambient{ opacity:.45; }
 .rp-up, .rp-dn, .rp-eq{ font-size:11px; font-weight:700; text-align:right; white-space:nowrap; } .rp-up{ color:var(--green); } .rp-dn{ color:var(--red); } .rp-eq{ color:var(--sub); }
 .rp-share{ margin-top:12px; }
 .rp-head b{ white-space:nowrap; font-size:15px; } .rp-tog button{ white-space:nowrap; font-size:12px; padding:4px 9px; }
+
+/* PIN se chhupayein (src/09zz3-pin.js) */
+.pin-gate{ display:flex; flex-direction:column; align-items:center; gap:10px; padding:28px 6px 10px; text-align:center; }
+.pin-ic{ font-size:40px; } .pin-t{ font-size:16px; font-weight:700; margin-bottom:4px; }
+.pin-in{ width:100%; max-width:240px; box-sizing:border-box; text-align:center; font-size:24px; letter-spacing:.5em; padding:10px 12px; border-radius:14px; border:1px solid var(--line); background:var(--card2); color:var(--text); font-family:inherit; }
+.pin-gate .qz-btn{ max-width:240px; }
+.pin-err{ min-height:18px; font-size:12.5px; color:var(--red); }
+.pin-forgot{ border:0; background:none; color:var(--sub); font:inherit; font-size:12.5px; text-decoration:underline; cursor:pointer; padding:10px; }
+.pin-gate .md-save{ background:var(--accent); border-color:var(--accent); color:var(--fardText, #fff); }
