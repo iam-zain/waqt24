@@ -1,5 +1,5 @@
 /* ------------------------------------------------------------
-   PIN se chhupayein: chosen private parts (Qaza, Maaf din, Apni Duayein, Calendar notes) open only after a PIN.
+   PIN se chhupayein: chosen private parts (Qaza, Maaf din, Apni Duayein, Calendar notes) open only after a 4-digit PIN.
    - The PIN itself is never stored: only a PBKDF2-SHA256 hash with a random salt (state.pin = { h, salt, lock:{...} }).
    - One correct PIN keeps them open until the app is closed, or until it sat in the background for 5 minutes.
    - 5 wrong tries -> wait 30 s. Forgot PIN -> the only way out is to erase the locked parts' data (asked twice).
@@ -35,7 +35,7 @@ function pinGate(part, title, onOpen){
   body.innerHTML = `<div class="pin-gate">
     <div class="pin-ic">🔒</div>
     <div class="pin-t">${L({rur:'Yeh hissa PIN se band hai', en:'This part is locked with a PIN'})}</div>
-    <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" id="pinIn" class="pin-in" aria-label="PIN">
+    <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" id="pinIn" class="pin-in" aria-label="PIN">
     <div class="pin-err" id="pinErr"></div>
     <button type="button" class="qz-btn full md-save" id="pinGo">${L({rur:'Kholein', en:'Unlock'})}</button>
     <button type="button" class="pin-forgot" id="pinForgot">${L({rur:'PIN bhool gaye?', en:'Forgot PIN?'})}</button>
@@ -44,7 +44,7 @@ function pinGate(part, title, onOpen){
   setTimeout(()=> inp.focus(), 80);
   const go = async ()=>{
     if(Date.now() < pinWaitUntil){ err.textContent = L({rur:`Thoda rukiye: ${Math.ceil((pinWaitUntil - Date.now()) / 1000)} sec`, en:`Please wait ${Math.ceil((pinWaitUntil - Date.now()) / 1000)} s`}); return; }
-    if(!/^\d{4,6}$/.test(inp.value)){ err.textContent = L({rur:'4 se 6 ank ka PIN', en:'A 4 to 6 digit PIN'}); return; }
+    if(!/^\d{4}$/.test(inp.value)){ err.textContent = L({rur:'4 ank ka PIN', en:'A 4-digit PIN'}); return; }
     if(await pinCheck(inp.value)){ pinOpenNow = true; pinFails = 0; buzz('done'); pinRefreshOutside(); onOpen(); return; }
     pinFails++; inp.value = ''; buzz([30, 40, 30]);
     if(pinFails >= 5){ pinWaitUntil = Date.now() + 30000; pinFails = 0; err.textContent = L({rur:'5 baar galat. 30 second baad koshish karein.', en:'5 wrong tries. Try again in 30 seconds.'}); }
@@ -99,15 +99,16 @@ function renderPinSettings(step){
   if(!pinSet() || step === 'new'){
     body.innerHTML = `<div class="pin-gate"><div class="pin-ic">🔐</div>
       <div class="pin-t">${pinSet() ? L({rur:'Naya PIN', en:'New PIN'}) : L({rur:'PIN banayein', en:'Create a PIN'})}</div>
-      <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password" id="pinA" class="pin-in" placeholder="${L({rur:'4-6 ank', en:'4-6 digits'})}">
-      <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password" id="pinB" class="pin-in" placeholder="${L({rur:'Dobara likhein', en:'Repeat'})}">
+      ${pinSet() ? '' : `<div class="pin-why sm">${L({rur:'Apne amal ko dikhawe (riyakari) se bachane ke liye', en:'To keep your deeds free of showing off (riya)'})}</div>`}
+      <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="new-password" id="pinA" class="pin-in" placeholder="${L({rur:'4 ank', en:'4 digits'})}">
+      <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="new-password" id="pinB" class="pin-in" placeholder="${L({rur:'Dobara likhein', en:'Repeat'})}">
       <div class="pin-err" id="pinErr"></div>
       <button type="button" class="qz-btn full md-save" id="pinSave">${L({rur:'PIN save karein', en:'Save PIN'})}</button>
       <div class="backup-note">⚠️ ${L({rur:'PIN yaad rakhein: bhoolne par use wapas paane ka koi tareeqa nahi, sirf chhupa data mita kar PIN hata sakte hain.', en:'Remember the PIN: it cannot be recovered; forgetting it means erasing the locked data to remove it.'})}</div></div>`;
     setTimeout(()=> body.querySelector('#pinA').focus(), 80);
     body.querySelector('#pinSave').onclick = async ()=>{
       const a = body.querySelector('#pinA').value, b = body.querySelector('#pinB').value, err = body.querySelector('#pinErr');
-      if(!/^\d{4,6}$/.test(a)){ err.textContent = L({rur:'4 se 6 ank ka PIN chunein', en:'Choose a 4 to 6 digit PIN'}); return; }
+      if(!/^\d{4}$/.test(a)){ err.textContent = L({rur:'4 ank ka PIN chunein', en:'Choose a 4-digit PIN'}); return; }
       if(a !== b){ err.textContent = L({rur:'Dono PIN alag hain', en:'The PINs do not match'}); return; }
       const salt = [...crypto.getRandomValues(new Uint8Array(16))].map(x=> x.toString(16).padStart(2, '0')).join('');
       const lock = (state.pin && state.pin.lock) || { qaza:true, maaf:true, myduas:true, calnotes:true };
@@ -117,7 +118,8 @@ function renderPinSettings(step){
     return;
   }
   const lk = state.pin.lock || (state.pin.lock = {});
-  body.innerHTML = `<div class="backup-note" style="margin-top:0;">${L({rur:'Jo cheezein chunein, woh PIN ke baad hi khulengi. Ek baar khulne par app band hone tak (ya 5 minute background ke baad tak) khuli rehti hain.', en:'Chosen parts open only after the PIN, then stay open until the app is closed (or 5 minutes in the background).'})}</div>
+  body.innerHTML = `<div class="pin-why">🤍 ${L({rur:'Ibadat Allah aur bande ke beech ka raaz hai. Apne amal ko dikhawe aur riyakari se bachane ke liye, jo cheezein sirf aapki hain unhein PIN ke peeche rakhein.', en:'Worship is between you and Allah. To keep your deeds free of showing off (riya), keep what is only yours behind a PIN.'})}</div>
+    <div class="backup-note" style="margin-top:0;">${L({rur:'Jo cheezein chunein, woh PIN ke baad hi khulengi. Ek baar khulne par app band hone tak (ya 5 minute background ke baad tak) khuli rehti hain.', en:'Chosen parts open only after the PIN, then stay open until the app is closed (or 5 minutes in the background).'})}</div>
     <div class="ramzan-card" style="margin:0 0 12px;">${PIN_PARTS().map(([k, ic, l])=> xRow(ic + ' ' + l, '', xSw('pinP_' + k, !!lk[k]))).join('')}</div>
     <div class="ramzan-card" style="margin:0 0 12px; display:flex; flex-direction:column; gap:8px;">
       <button type="button" class="qz-btn full" id="pinLockNow">🔒 ${L({rur:'Abhi band karein', en:'Lock now'})}</button>
@@ -141,8 +143,8 @@ navWrap('renderPinSettings', 2);
 (()=>{
   const hook = orig=> function(){
     const r = orig.apply(this, arguments);
-    const card = document.querySelector('#detailBody .ramzan-card'); if(!card) return r;
-    card.insertAdjacentHTML('beforeend', `<div class="roza-toggle pin-entry" style="padding:8px 0; gap:10px; cursor:pointer;" id="xPin"><span style="font-size:14px; font-weight:600;">🔒 ${L({rur:'PIN se chhupayein', en:'Hide with a PIN'})}<span style="display:block; font-size:11px; color:var(--sub); font-weight:500; margin-top:2px;">${pinSet() ? L({rur:'PIN laga hai', en:'PIN is on'}) : L({rur:'Qaza, Maaf din, Apni Duayein, Calendar notes', en:'Qaza, Excused days, My Duas, Calendar notes'})}</span></span><b class="chev" style="color:var(--sub);">›</b></div>`);
+    const card = document.querySelector('#detailBody .ramzan-card'); if(!card || document.getElementById('xPin')) return r;   /* both hooks can run on one open: add the row once */
+    card.insertAdjacentHTML('beforeend', `<div class="roza-toggle pin-entry" style="padding:8px 0; gap:10px; cursor:pointer;" id="xPin"><span style="font-size:14px; font-weight:600;">🔒 ${L({rur:'PIN se chhupayein', en:'Hide with a PIN'})}<span style="display:block; font-size:11px; color:var(--sub); font-weight:500; margin-top:2px;">${pinSet() ? L({rur:'PIN laga hai · amal dikhawe se mehfooz', en:'PIN is on · your deeds kept private'}) : L({rur:'Apne amal ko dikhawe (riyakari) se bachane ke liye: Qaza, Maaf din, Apni Duayein, Calendar notes chhupayein', en:'Keep your deeds private, away from showing off (riya): hide Qaza, Excused days, My Duas, Calendar notes'})}</span></span><b class="chev" style="color:var(--sub);">›</b></div>`);
     document.getElementById('xPin').onclick = ()=> renderPinSettings();
     return r;
   };

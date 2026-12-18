@@ -5069,6 +5069,7 @@ function renderSettingsMenu(){
     ['calc',uiIcon('calc'),'Namaz ka Hisaab', (calcMethod().name.split(' (')[0]) + ' · ' + (state.asrMethod==='shafi' ? "Asr: Shafi'i" : 'Asr: Hanafi') + (hijriOffset() ? ` · Hijri ${hijriOffset()>0?'+':''}${hijriOffset()}` : '')],
     ['iqamah',uiIcon('iqamah'),'Jamaat ka Waqt (Iqamah)', iqamahState().on ? 'On' : 'Off'],
     ['safar',uiIcon('location'),L({rur:'Safar (Musafir) Mode', en:'Travel (Musafir) Mode'}), (safarAuto() ? 'Auto · ' : '') + (safarOn() ? 'On' : 'Off')],
+    ['khawateen','<span style="font-size:19px;">🌸</span>',L({rur:'Khawateen (Maaf Din)', en:'For Women (Excused Days)'}), (()=>{ try{ if(typeof pinLocked === 'function' && pinLocked('maaf')) return '🔒'; const c = maafCurrent(); return c ? L({rur:'On', en:'On'}) : (maafState().periods.some(p=> p.f > ymd(new Date())) ? L({rur:'Tareekh tay hai', en:'Dates set'}) : L({rur:'Band', en:'Off'})); }catch(e){ return ''; } })()],
     ['silent',uiIcon('notif'),L({rur:'Namaz mein Phone Silent', en:'Silence Phone for Prayer'}), (xState().silent.on ? 'On' : 'Off') + ' · Android app'],
     ['extras',uiIcon('about'),L({rur:'Extra Features', en:'Extra Features'}), (()=>{ const e = xState().extras, n = [e.afterSalah, e.hadithQuiz, e.quizBreakdown, state.notif.hadees].filter(Boolean).length; return n ? n + ' on' : L({rur:'Sab band', en:'All off'}); })()],
     ['howto',uiIcon('howto'),'Istemal ka Tareeqa', ''],
@@ -5077,12 +5078,12 @@ function renderSettingsMenu(){
   ];
   /* Settings are grouped under headings and can be searched (the words after each key are extra search terms) */
   const SET_GROUPS = [
-    [L({rur:'Namaz aur shahar', en:'Prayer and city'}), ['location','calc','iqamah','nafil','azaan','notif','silent','safar','qibla']],
+    [L({rur:'Namaz aur shahar', en:'Prayer and city'}), ['location','calc','iqamah','nafil','azaan','notif','silent','safar','khawateen','qibla']],
     [L({rur:'Dikhawat aur awaaz', en:'Look and sound'}), ['lang','timefmt','textsize','homecard','feedback']],
     [L({rur:'Extra', en:'Extra'}), ['extras']],
     [L({rur:'Madad aur data', en:'Help and data'}), ['howto','backup','about']],
   ];
-  const SET_KW = { safar:'safar musafir travel qasr', silent:'silent vibrate dnd awaaz band phone', extras:'extra tasbeeh azkaar hadees quiz category notification', location:'city shahar gps location', calc:'method hisaab asr hanafi shafi hijri fajr isha time calculation', iqamah:'jamaat iqamah masjid', nafil:'nafil ishraq chasht tahajjud', azaan:'adhan azan awaaz', notif:'reminder alert yaad notification', qibla:'compass direction rukh', lang:'language zubaan english urdu hinglish', timefmt:'12 24 hour clock time format', textsize:'font size arabic bara chhota', homecard:'home card hero strip', feedback:'vibration haptic sound awaaz', howto:'help guide tareeqa', backup:'backup restore export import data', about:'privacy version sources naya kya hai whats new' };
+  const SET_KW = { khawateen:'khawateen aurat women maaf haiz nifaas period', safar:'safar musafir travel qasr', silent:'silent vibrate dnd awaaz band phone', extras:'extra tasbeeh azkaar hadees quiz category notification', location:'city shahar gps location', calc:'method hisaab asr hanafi shafi hijri fajr isha time calculation', iqamah:'jamaat iqamah masjid', nafil:'nafil ishraq chasht tahajjud', azaan:'adhan azan awaaz', notif:'reminder alert yaad notification', qibla:'compass direction rukh', lang:'language zubaan english urdu hinglish', timefmt:'12 24 hour clock time format', textsize:'font size arabic bara chhota', homecard:'home card hero strip', feedback:'vibration haptic sound awaaz', howto:'help guide tareeqa', backup:'backup restore export import data', about:'privacy version sources naya kya hai whats new' };
   const byKey = {}; items.forEach(it=>{ byKey[it[0]] = it; });
   document.getElementById('detailBody').innerHTML = `<div class="set-search"><input id="setQ" type="search" autocomplete="off" placeholder="${L({rur:'Settings dhoondhiye...', en:'Search settings...'})}" aria-label="${L({rur:'Settings dhoondhiye', en:'Search settings'})}"></div>
     ${SET_GROUPS.map(([gl, keys])=>`<div class="set-grp"><div class="set-grp-t">${gl}</div><div class="more-list set-list">${keys.filter(k=>byKey[k]).map(k=>{ const [kk,ic,l,sub] = byKey[k]; return `<div class="more-item" data-sec="${kk}" data-kw="${SET_KW[kk] || ''}" role="button" tabindex="0"><div class="ic">${ic}</div><div class="lbl">${l}${sub?`<span class="lblSub">${sub}</span>`:''}</div><div class="chev">›</div></div>`; }).join('')}</div></div>`).join('')}
@@ -5109,6 +5110,7 @@ function renderSettingsMenu(){
       else if(k==='calc') renderCalcSettings();
       else if(k==='iqamah') renderIqamahSettings();
       else if(k==='safar') renderSafarScreen();
+      else if(k==='khawateen') renderMaafScreen();
       else if(k==='silent') renderSilentSettings();
       else if(k==='extras') renderExtrasSettings();
       else { settingsTab = k; renderMoreSettings(); }
@@ -16507,7 +16509,8 @@ function applyCtrlFold(){
   window.addEventListener('resize', ()=> document.querySelectorAll('.chip-row.cr').forEach(queue));
 })();
 /* ------------------------------------------------------------
-   Maaf din (Khawateen): haiz / nifaas ke din. Turned on in Settings > Extra Features (off by default).
+   Maaf din (Khawateen): haiz / nifaas ke din. Its own item in Settings ("Khawateen"); nothing changes until a period is marked.
+   A period is started with the switch, or set ahead with From-To dates (it then turns on and off by itself).
    On a maaf day: no "waqt nikal gaya" bar, no qaza prompt, the streak is not broken, and (optional, on by default)
    prayer / azaan / jamaat / Juma reminders stay quiet. Everything stays on this phone only.
    state.maaf = { periods:[{ f:'YYYY-MM-DD', t:'YYYY-MM-DD' | null }], quiet:true }   (t null = still going on)
@@ -16518,8 +16521,10 @@ function maafState(){
   if(typeof state.maaf.quiet !== 'boolean') state.maaf.quiet = true;
   return state.maaf;
 }
-function maafEnabled(){ return !!(state.extras && state.extras.maaf); }
+function maafEnabled(){ return maafState().periods.length > 0; }
 function maafOpen(){ return maafState().periods.find(p=> !p.t) || null; }
+/* the period that covers today: an open one, or a dated one whose From-To includes today */
+function maafCurrent(){ const k = ymd(new Date()); return maafState().periods.find(p=> k >= p.f && (!p.t || k <= p.t)) || null; }
 /* is this date (Date or 'YYYY-MM-DD') a maaf day? An ongoing period covers every day from its start onward. */
 function isMaafDay(d){
   if(!maafEnabled()) return false;
@@ -16574,80 +16579,65 @@ function renderMaafBar(){
   const old = document.getElementById('maafBar');
   const v = homeViewDate || new Date();
   if(!maafEnabled() || !isMaafDay(v) || !(isSameDay(v, new Date()) || isSameDay(v, operatingDate(new Date())))){ if(old) old.remove(); return; }
-  const p = maafOpen(); const n = p ? maafDaysIn(p) : 0;
-  const html = `<span class="hs-ic">🌸</span><span class="mf-t"><b>${L({rur:'Maaf din', en:'Excused days'})}</b> · ${L({rur:'namaz maaf hai', en:'salah is excused'})}${n ? ' · ' + L({rur:`din ${n}`, en:`day ${n}`}) : ''}</span><button type="button" class="hero-x mf-x" aria-label="${L({rur:'Maaf din ki settings', en:'Excused-day settings'})}">⚙️</button>`;
+  const p = maafCurrent(); const n = p ? Math.round((new Date(ymd(new Date()) + 'T12:00:00') - new Date(p.f + 'T12:00:00')) / 86400000) + 1 : 0, tot = p && p.t ? maafDaysIn(p) : 0;
+  const html = `<span class="hs-ic">🌸</span><span class="mf-t"><b>${L({rur:'Maaf din', en:'Excused days'})}</b> · ${L({rur:'namaz maaf hai', en:'salah is excused'})}${n ? ' · ' + L({rur:`din ${n}${tot ? '/' + tot : ''}`, en:`day ${n}${tot ? '/' + tot : ''}`}) : ''}</span><button type="button" class="hero-x mf-x" aria-label="${L({rur:'Maaf din ki settings', en:'Excused-day settings'})}">⚙️</button>`;
   if(old){ if(old.dataset.h !== html){ old.innerHTML = html; old.dataset.h = html; } return; }
   const bar = document.createElement('div'); bar.id = 'maafBar'; bar.className = 'maaf-bar home-card'; bar.innerHTML = html; bar.dataset.h = html;
-  bar.onclick = ()=> openOverlay(renderMaafScreen);
+  bar.onclick = ()=> openOverlay(()=> renderMaafScreen());
   placeHomeCard(bar);
 }
 if(typeof HOME_CARD_ORDER !== 'undefined' && !HOME_CARD_ORDER.includes('maafBar')) HOME_CARD_ORDER.splice(HOME_CARD_ORDER.indexOf('jumaBar'), 0, 'maafBar');
 (()=>{ const orig = renderHome; renderHome = function(){ const r = orig.apply(this, arguments); try{ renderMaafBar(); }catch(e){} return r; }; })();
 
 /* ---- 5. Deegar menu item (only when the feature is on) ---- */
-function syncMaafMenu(){
-  let it = document.querySelector('.more-item[data-open="maaf"]');
-  if(!maafEnabled()){ if(it) it.remove(); return; }
-  if(it) return;
-  const after = document.querySelector('.more-item[data-open="qaza"]'); if(!after) return;
-  it = document.createElement('div'); it.className = 'more-item'; it.dataset.open = 'maaf'; it.setAttribute('role', 'button'); it.tabIndex = 0;
-  it.innerHTML = `<div class="ic">🌸</div><div class="lbl">${L({rur:'Maaf Din', en:'Excused Days'})}<span class="lblSub">${L({rur:'Khawateen: haiz / nifaas ke din', en:'For women: days of menses / postnatal bleeding'})}</span></div><div class="chev">›</div>`;
-  it.onclick = ()=> openOverlay(renderMaafScreen);
-  after.after(it);
-}
+/* lives in Settings > Khawateen (05-learn.js); an older Deegar entry is removed if present */
+function syncMaafMenu(){ const it = document.querySelector('.more-item[data-open="maaf"]'); if(it) it.remove(); }
 
 /* ---- 6. The Maaf Din screen ---- */
 function renderMaafScreen(){
-  const M = maafState(), open = maafOpen(), today = ymd(new Date());
-  document.getElementById('detailTitle').textContent = L({rur:'Maaf Din', en:'Excused Days'});
-  const past = M.periods.filter(p=> p.t).sort((a, b)=> b.f.localeCompare(a.f)).slice(0, 12);
+  const M = maafState(), cur = maafCurrent(), today = ymd(new Date());
+  document.getElementById('detailTitle').textContent = L({rur:'Khawateen · Maaf Din', en:'For Women · Excused Days'});
+  const curTxt = !cur ? L({rur:'Band hai', en:'Off'}) : cur.t ? L({rur:`${maafLbl(cur.f)} se ${maafLbl(cur.t)} tak`, en:`${maafLbl(cur.f)} to ${maafLbl(cur.t)}`}) : L({rur:`${maafLbl(cur.f)} se chal rahe hain · din ${maafDaysIn(cur)}`, en:`Since ${maafLbl(cur.f)} · day ${maafDaysIn(cur)}`});
+  const list = M.periods.filter(p=> p !== cur).sort((a, b)=> b.f.localeCompare(a.f)).slice(0, 15);
+  const tag = p=> p.f > today ? `<span class="mf-tag up">${L({rur:'Aane wale', en:'Upcoming'})}</span>` : `<span class="mf-tag">${L({rur:'Pichhle', en:'Past'})}</span>`;
   document.getElementById('detailBody').innerHTML = `
-    <div class="ramzan-card x-safar-sw ${open ? 'on' : ''}" style="margin:0 0 12px;">
+    <div class="ramzan-card x-safar-sw ${cur ? 'on' : ''}" style="margin:0 0 12px;">
       <div class="roza-toggle" style="padding:4px 0;"><span><span style="font-size:24px; vertical-align:middle;">🌸</span> <b style="font-size:16px;">${L({rur:'Abhi maaf din', en:'Excused days now'})}</b>
-        <span style="display:block; font-size:11px; color:var(--sub); margin-top:3px;">${open ? L({rur:`${maafLbl(open.f)} se chal rahe hain · din ${maafDaysIn(open)}`, en:`Since ${maafLbl(open.f)} · day ${maafDaysIn(open)}`}) : L({rur:'Band hai', en:'Off'})}</span></span>${xSw('mfSw', !!open)}</div>
-      ${open ? `<div class="mf-end"><button type="button" class="qz-btn" id="mfEndToday">${L({rur:'Aaj se namaz shuru', en:'Salah from today'})}</button><button type="button" class="qz-btn" id="mfEndTomorrow">${L({rur:'Kal se', en:'From tomorrow'})}</button></div>` : ''}
+        <span style="display:block; font-size:11px; color:var(--sub); margin-top:3px;">${curTxt}</span></span>${xSw('mfSw', !!cur)}</div>
+      ${cur ? `<div class="mf-end"><button type="button" class="qz-btn" id="mfEndToday">${L({rur:'Aaj se namaz shuru', en:'Salah from today'})}</button><button type="button" class="qz-btn" id="mfEndTomorrow">${L({rur:'Kal se', en:'From tomorrow'})}</button></div>` : ''}
+    </div>
+    <div class="ramzan-card" style="margin:0 0 12px;">
+      <div style="font-size:14px; font-weight:700;">📅 ${L({rur:'Tareekh se on/off', en:'On/off by dates'})}</div>
+      <div style="font-size:11px; color:var(--sub); margin-top:3px;">${L({rur:'Pehle se pata ho to "Se" aur "Tak" chunein: us din khud on, aur "Tak" ke baad khud band. Pichhli tareekhen bhi jod sakte hain.', en:'If you know ahead, pick From and To: it turns on that day and off after To. Past dates can be added too.'})}</div>
+      <div class="mf-add"><label>${L({rur:'Se', en:'From'})}<input type="date" id="mfF" value="${today}"></label><label>${L({rur:'Tak', en:'To'})}<input type="date" id="mfT"></label><button type="button" class="qz-btn md-save" id="mfAdd">${L({rur:'Save', en:'Save'})}</button></div>
     </div>
     <div class="ramzan-card" style="margin:0 0 12px;">
       ${xRow('🔕 ' + L({rur:'Maaf dino mein yaad-dahani band', en:'Quiet reminders on excused days'}), L({rur:'Namaz, azaan, jamaat aur Juma ki notification nahi aayegi', en:'No prayer, azaan, jamaat or Jumu\u2019ah notifications'}), xSw('mfQuiet', M.quiet))}
     </div>
-    <div class="section-title" style="margin:14px 0 8px;">${L({rur:'Pichhle din', en:'Past days'})}</div>
+    <div class="section-title" style="margin:14px 0 8px;">${L({rur:'Tareekhen', en:'Dates'})}</div>
     <div class="ramzan-card" style="margin:0 0 12px;">
-      ${past.length ? past.map(p=>`<div class="stats-row"><span>${maafLbl(p.f)} – ${maafLbl(p.t)}</span><span style="display:flex; align-items:center; gap:10px;"><b>${maafDaysIn(p)} ${L({rur:'din', en:'days'})}</b><button type="button" class="mf-del" data-f="${p.f}" aria-label="${L({rur:'Hatayein', en:'Remove'})}">✕</button></span></div>`).join('') : `<div style="font-size:12.5px; color:var(--sub);">${L({rur:'Abhi koi nahi.', en:'None yet.'})}</div>`}
-      <div class="mf-add"><label>${L({rur:'Se', en:'From'})}<input type="date" id="mfF" max="${today}"></label><label>${L({rur:'Tak', en:'To'})}<input type="date" id="mfT" max="${today}"></label><button type="button" class="qz-btn" id="mfAdd">＋ ${L({rur:'Jodein', en:'Add'})}</button></div>
+      ${list.length ? list.map(p=>`<div class="stats-row"><span>${tag(p)} ${maafLbl(p.f)} – ${p.t ? maafLbl(p.t) : '…'}</span><span style="display:flex; align-items:center; gap:10px;"><b>${maafDaysIn(p)} ${L({rur:'din', en:'days'})}</b><button type="button" class="mf-del" data-f="${p.f}" data-t="${p.t || ''}" aria-label="${L({rur:'Hatayein', en:'Remove'})}">✕</button></span></div>`).join('') : `<div style="font-size:12.5px; color:var(--sub);">${L({rur:'Abhi koi nahi.', en:'None yet.'})}</div>`}
     </div>
     <div class="backup-note">${L({rur:'Haiz aur nifaas ke dino mein namaz maaf hai aur uski qaza nahi hoti; Ramzan ke jo roze chhoot jaayein unki qaza baad mein rakhi jaati hai. Paak hone ka waqt kisi namaz ke waqt ke andar ho to us namaz ka hukm, aur baaqi tafseel ke liye ulema se mashwara karein.', en:'During menses and postnatal bleeding salah is excused and is not made up; missed Ramadan fasts are made up later. If purity comes within a prayer\u2019s time, ask a scholar about that prayer and other details.'})}</div>
-    <div class="backup-note">🔒 ${L({rur:'Yeh sab sirf isi phone mein rehta hai.', en:'All of this stays on this phone only.'})}</div>`;
+    <div class="backup-note">🔒 ${L({rur:'Yeh sab sirf isi phone mein rehta hai. Chahein to Settings > Extra Features > "PIN se chhupayein" se ise PIN ke peeche rakh sakti hain.', en:'All of this stays on this phone only. You can also hide it with a PIN in Settings > Extra Features.'})}</div>`;
   const b = document.getElementById('detailBody');
   const done = ()=>{ saveState(); maafResched(); try{ renderHome(); }catch(e){} renderMaafScreen(); };
-  b.querySelector('#mfSw').onclick = ()=>{
-    const o = maafOpen();
-    if(o){ o.t = maafAddDays(today, -1); if(o.t < o.f) M.periods.splice(M.periods.indexOf(o), 1); }
-    else M.periods.push({ f:today, t:null });
-    done();
-  };
-  const endBtn = (id, t)=>{ const e = b.querySelector(id); if(e) e.onclick = ()=>{ const o = maafOpen(); if(!o) return; o.t = t; if(o.t < o.f) M.periods.splice(M.periods.indexOf(o), 1); done(); }; };
+  const endAt = (p, t)=>{ p.t = t; if(p.t < p.f) M.periods.splice(M.periods.indexOf(p), 1); };
+  b.querySelector('#mfSw').onclick = ()=>{ const c = maafCurrent(); if(c) endAt(c, maafAddDays(today, -1)); else M.periods.push({ f:today, t:null }); done(); };
+  const endBtn = (id, t)=>{ const e = b.querySelector(id); if(e) e.onclick = ()=>{ const c = maafCurrent(); if(!c) return; endAt(c, t); done(); }; };
   endBtn('#mfEndToday', maafAddDays(today, -1)); endBtn('#mfEndTomorrow', today);
   b.querySelector('#mfQuiet').onclick = ()=>{ M.quiet = !M.quiet; done(); };
-  b.querySelectorAll('.mf-del').forEach(x=> x.onclick = ()=>{ const i = M.periods.findIndex(p=> p.f === x.dataset.f && p.t); if(i >= 0){ M.periods.splice(i, 1); done(); } });
+  b.querySelectorAll('.mf-del').forEach(x=> x.onclick = ()=>{ const i = M.periods.findIndex(p=> p.f === x.dataset.f && (p.t || '') === x.dataset.t); if(i >= 0){ M.periods.splice(i, 1); done(); } });
   b.querySelector('#mfAdd').onclick = ()=>{
     const f = b.querySelector('#mfF').value, t = b.querySelector('#mfT').value;
     if(!f || !t || t < f){ showToast(L({rur:'Sahi "Se" aur "Tak" tareekh chunein', en:'Pick a valid From and To date'})); return; }
+    const open = maafOpen(); if(open && f >= open.f) M.periods.splice(M.periods.indexOf(open), 1);   /* dates replace a switch-started period they cover */
     M.periods.push({ f, t }); done();
+    showToast(f > today ? L({rur:`${maafLbl(f)} ko khud on hoga`, en:`Turns on by itself on ${maafLbl(f)}`}) : L({rur:'Tareekhen save ho gayin', en:'Dates saved'}), '🌸');
   };
 }
 
-/* ---- 7. Settings > Extra Features gets the switch ---- */
-(()=>{
-  const hook = orig=> function(){
-    const r = orig.apply(this, arguments);
-    const card = document.querySelector('#detailBody .ramzan-card'); if(!card) return r;
-    card.insertAdjacentHTML('beforeend', xRow('🌸 ' + L({rur:'Khawateen: Maaf din', en:'For women: excused days'}), L({rur:'Haiz / nifaas ke din: qaza nahi judti, streak nahi tootta. Deegar mein "Maaf Din" aa jayega.', en:'Menses / postnatal days: no qaza is added, the streak is kept. "Excused Days" appears in the menu.'}), xSw('xMaaf', maafEnabled())));
-    document.getElementById('xMaaf').onclick = e=>{ state.extras.maaf = !state.extras.maaf; saveState(); e.currentTarget.classList.toggle('on', state.extras.maaf); syncMaafMenu(); maafResched(); try{ renderHome(); }catch(err){} };
-    return r;
-  };
-  if(typeof navOrig !== 'undefined' && navOrig.renderExtrasSettings) navOrig.renderExtrasSettings = hook(navOrig.renderExtrasSettings);   /* Back calls this one */
-  renderExtrasSettings = hook(renderExtrasSettings);
-})();
+navWrap('renderMaafScreen', 1);   /* opened from Settings: Back returns there */
 try{ xState(); maafState(); syncMaafMenu(); renderMaafBar(); }catch(e){}
 /* ------------------------------------------------------------
    Apni Duayein: the person's own duas (family, exams, someone ill ...), with an optional reminder:
@@ -16924,7 +16914,7 @@ function wireMonthReport(){
   window.renderStats = hook(window.renderStats);
 })();
 /* ------------------------------------------------------------
-   PIN se chhupayein: chosen private parts (Qaza, Maaf din, Apni Duayein, Calendar notes) open only after a PIN.
+   PIN se chhupayein: chosen private parts (Qaza, Maaf din, Apni Duayein, Calendar notes) open only after a 4-digit PIN.
    - The PIN itself is never stored: only a PBKDF2-SHA256 hash with a random salt (state.pin = { h, salt, lock:{...} }).
    - One correct PIN keeps them open until the app is closed, or until it sat in the background for 5 minutes.
    - 5 wrong tries -> wait 30 s. Forgot PIN -> the only way out is to erase the locked parts' data (asked twice).
@@ -16960,7 +16950,7 @@ function pinGate(part, title, onOpen){
   body.innerHTML = `<div class="pin-gate">
     <div class="pin-ic">🔒</div>
     <div class="pin-t">${L({rur:'Yeh hissa PIN se band hai', en:'This part is locked with a PIN'})}</div>
-    <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" id="pinIn" class="pin-in" aria-label="PIN">
+    <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" id="pinIn" class="pin-in" aria-label="PIN">
     <div class="pin-err" id="pinErr"></div>
     <button type="button" class="qz-btn full md-save" id="pinGo">${L({rur:'Kholein', en:'Unlock'})}</button>
     <button type="button" class="pin-forgot" id="pinForgot">${L({rur:'PIN bhool gaye?', en:'Forgot PIN?'})}</button>
@@ -16969,7 +16959,7 @@ function pinGate(part, title, onOpen){
   setTimeout(()=> inp.focus(), 80);
   const go = async ()=>{
     if(Date.now() < pinWaitUntil){ err.textContent = L({rur:`Thoda rukiye: ${Math.ceil((pinWaitUntil - Date.now()) / 1000)} sec`, en:`Please wait ${Math.ceil((pinWaitUntil - Date.now()) / 1000)} s`}); return; }
-    if(!/^\d{4,6}$/.test(inp.value)){ err.textContent = L({rur:'4 se 6 ank ka PIN', en:'A 4 to 6 digit PIN'}); return; }
+    if(!/^\d{4}$/.test(inp.value)){ err.textContent = L({rur:'4 ank ka PIN', en:'A 4-digit PIN'}); return; }
     if(await pinCheck(inp.value)){ pinOpenNow = true; pinFails = 0; buzz('done'); pinRefreshOutside(); onOpen(); return; }
     pinFails++; inp.value = ''; buzz([30, 40, 30]);
     if(pinFails >= 5){ pinWaitUntil = Date.now() + 30000; pinFails = 0; err.textContent = L({rur:'5 baar galat. 30 second baad koshish karein.', en:'5 wrong tries. Try again in 30 seconds.'}); }
@@ -17024,15 +17014,16 @@ function renderPinSettings(step){
   if(!pinSet() || step === 'new'){
     body.innerHTML = `<div class="pin-gate"><div class="pin-ic">🔐</div>
       <div class="pin-t">${pinSet() ? L({rur:'Naya PIN', en:'New PIN'}) : L({rur:'PIN banayein', en:'Create a PIN'})}</div>
-      <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password" id="pinA" class="pin-in" placeholder="${L({rur:'4-6 ank', en:'4-6 digits'})}">
-      <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password" id="pinB" class="pin-in" placeholder="${L({rur:'Dobara likhein', en:'Repeat'})}">
+      ${pinSet() ? '' : `<div class="pin-why sm">${L({rur:'Apne amal ko dikhawe (riyakari) se bachane ke liye', en:'To keep your deeds free of showing off (riya)'})}</div>`}
+      <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="new-password" id="pinA" class="pin-in" placeholder="${L({rur:'4 ank', en:'4 digits'})}">
+      <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="new-password" id="pinB" class="pin-in" placeholder="${L({rur:'Dobara likhein', en:'Repeat'})}">
       <div class="pin-err" id="pinErr"></div>
       <button type="button" class="qz-btn full md-save" id="pinSave">${L({rur:'PIN save karein', en:'Save PIN'})}</button>
       <div class="backup-note">⚠️ ${L({rur:'PIN yaad rakhein: bhoolne par use wapas paane ka koi tareeqa nahi, sirf chhupa data mita kar PIN hata sakte hain.', en:'Remember the PIN: it cannot be recovered; forgetting it means erasing the locked data to remove it.'})}</div></div>`;
     setTimeout(()=> body.querySelector('#pinA').focus(), 80);
     body.querySelector('#pinSave').onclick = async ()=>{
       const a = body.querySelector('#pinA').value, b = body.querySelector('#pinB').value, err = body.querySelector('#pinErr');
-      if(!/^\d{4,6}$/.test(a)){ err.textContent = L({rur:'4 se 6 ank ka PIN chunein', en:'Choose a 4 to 6 digit PIN'}); return; }
+      if(!/^\d{4}$/.test(a)){ err.textContent = L({rur:'4 ank ka PIN chunein', en:'Choose a 4-digit PIN'}); return; }
       if(a !== b){ err.textContent = L({rur:'Dono PIN alag hain', en:'The PINs do not match'}); return; }
       const salt = [...crypto.getRandomValues(new Uint8Array(16))].map(x=> x.toString(16).padStart(2, '0')).join('');
       const lock = (state.pin && state.pin.lock) || { qaza:true, maaf:true, myduas:true, calnotes:true };
@@ -17042,7 +17033,8 @@ function renderPinSettings(step){
     return;
   }
   const lk = state.pin.lock || (state.pin.lock = {});
-  body.innerHTML = `<div class="backup-note" style="margin-top:0;">${L({rur:'Jo cheezein chunein, woh PIN ke baad hi khulengi. Ek baar khulne par app band hone tak (ya 5 minute background ke baad tak) khuli rehti hain.', en:'Chosen parts open only after the PIN, then stay open until the app is closed (or 5 minutes in the background).'})}</div>
+  body.innerHTML = `<div class="pin-why">🤍 ${L({rur:'Ibadat Allah aur bande ke beech ka raaz hai. Apne amal ko dikhawe aur riyakari se bachane ke liye, jo cheezein sirf aapki hain unhein PIN ke peeche rakhein.', en:'Worship is between you and Allah. To keep your deeds free of showing off (riya), keep what is only yours behind a PIN.'})}</div>
+    <div class="backup-note" style="margin-top:0;">${L({rur:'Jo cheezein chunein, woh PIN ke baad hi khulengi. Ek baar khulne par app band hone tak (ya 5 minute background ke baad tak) khuli rehti hain.', en:'Chosen parts open only after the PIN, then stay open until the app is closed (or 5 minutes in the background).'})}</div>
     <div class="ramzan-card" style="margin:0 0 12px;">${PIN_PARTS().map(([k, ic, l])=> xRow(ic + ' ' + l, '', xSw('pinP_' + k, !!lk[k]))).join('')}</div>
     <div class="ramzan-card" style="margin:0 0 12px; display:flex; flex-direction:column; gap:8px;">
       <button type="button" class="qz-btn full" id="pinLockNow">🔒 ${L({rur:'Abhi band karein', en:'Lock now'})}</button>
@@ -17066,8 +17058,8 @@ navWrap('renderPinSettings', 2);
 (()=>{
   const hook = orig=> function(){
     const r = orig.apply(this, arguments);
-    const card = document.querySelector('#detailBody .ramzan-card'); if(!card) return r;
-    card.insertAdjacentHTML('beforeend', `<div class="roza-toggle pin-entry" style="padding:8px 0; gap:10px; cursor:pointer;" id="xPin"><span style="font-size:14px; font-weight:600;">🔒 ${L({rur:'PIN se chhupayein', en:'Hide with a PIN'})}<span style="display:block; font-size:11px; color:var(--sub); font-weight:500; margin-top:2px;">${pinSet() ? L({rur:'PIN laga hai', en:'PIN is on'}) : L({rur:'Qaza, Maaf din, Apni Duayein, Calendar notes', en:'Qaza, Excused days, My Duas, Calendar notes'})}</span></span><b class="chev" style="color:var(--sub);">›</b></div>`);
+    const card = document.querySelector('#detailBody .ramzan-card'); if(!card || document.getElementById('xPin')) return r;   /* both hooks can run on one open: add the row once */
+    card.insertAdjacentHTML('beforeend', `<div class="roza-toggle pin-entry" style="padding:8px 0; gap:10px; cursor:pointer;" id="xPin"><span style="font-size:14px; font-weight:600;">🔒 ${L({rur:'PIN se chhupayein', en:'Hide with a PIN'})}<span style="display:block; font-size:11px; color:var(--sub); font-weight:500; margin-top:2px;">${pinSet() ? L({rur:'PIN laga hai · amal dikhawe se mehfooz', en:'PIN is on · your deeds kept private'}) : L({rur:'Apne amal ko dikhawe (riyakari) se bachane ke liye: Qaza, Maaf din, Apni Duayein, Calendar notes chhupayein', en:'Keep your deeds private, away from showing off (riya): hide Qaza, Excused days, My Duas, Calendar notes'})}</span></span><b class="chev" style="color:var(--sub);">›</b></div>`);
     document.getElementById('xPin').onclick = ()=> renderPinSettings();
     return r;
   };
