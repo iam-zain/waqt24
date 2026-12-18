@@ -27,7 +27,7 @@ function qazaRozaCard(){
     <button type="button" class="qz-btn full qr-done" id="qrDone" ${left ? '' : 'disabled'}>✓ ${L({rur:'Aaj ek qaza roza rakha', en:'Made up one fast today'})}</button>
     <div class="qzp-hint" style="margin-top:8px;">${L({rur:'Khawateen mein Ramzan ke jo din maaf mark hon, woh yahan khud jud jaate hain. Kaffarah / fidya ke masail ke liye ulema se mashwara karein.', en:'Ramadan days marked as excused (For Women) are added here by themselves. For kaffarah / fidya, ask a scholar.'})}</div>`;
   anchor.after(el);
-  const redo = ()=>{ saveState(); el.remove(); qazaRozaCard(); };
+  const redo = ()=>{ saveState(); el.remove(); qazaRozaCard(); try{ updateQazaBadge(); }catch(e){} const pane = document.getElementById('qzRozePane'), card = document.getElementById('qrCard'); if(pane && card && card.parentElement !== pane) pane.appendChild(card); const t = document.querySelector('#qzTabs [data-qt="roze"]'); if(t){ const n = qrLeft(); t.textContent = '🌙 ' + L({rur:'Roze', en:'Fasts'}) + (n ? ' · ' + n : ''); t.classList.add('active'); } };
   el.querySelector('#qrPlus').onclick = ()=>{ q.m++; redo(); };
   el.querySelector('#qrMinus').onclick = ()=>{ if(q.m > 0) q.m--; else if(left > 0) q.d++; redo(); };
   el.querySelector('#qrDone').onclick = ()=>{ if(!qrLeft()) return; q.d++; const k = dayKey(new Date()); q.log[k] = (q.log[k] || 0) + 1; buzz('mark'); showToast(L({rur:'Allah qubool farmaye', en:'May Allah accept it'}), '🌙'); redo(); };

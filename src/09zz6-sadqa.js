@@ -1,6 +1,6 @@
 /* ------------------------------------------------------------
    Sadqa ka hisaab: a private log of charity (what, when, and an amount if wanted), with this month's count and
-   total and a month-by-month history. Lives in Deegar > Khidmaat; can sit behind the PIN (riyakari se bachao).
+   total and a month-by-month history. Lives in Deegar, right after Zakat; can sit behind the PIN (riyakari se bachao).
    state.sadqa = [{ id, d:'YYYY-MM-DD', n:'text', a:number|null }]
    ------------------------------------------------------------ */
 function sadqaList(){ if(!Array.isArray(state.sadqa)) state.sadqa = []; return state.sadqa; }
@@ -8,7 +8,7 @@ const sqEsc = s=> String(s || '').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;'
 const sqMoney = n=> '₹' + Math.round(n).toLocaleString('en-IN');
 function syncSadqaMenu(){
   if(document.querySelector('.more-item[data-open="sadqa"]')) return;
-  const after = document.querySelector('.more-item[data-open="maaf"]') || document.querySelector('.more-item[data-open="qaza"]'); if(!after) return;
+  const after = document.querySelector('.more-item[data-open="zakat"]') || document.querySelector('.more-item[data-open="qaza"]'); if(!after) return;   /* right after Zakat */
   const it = document.createElement('div'); it.className = 'more-item'; it.dataset.open = 'sadqa'; it.setAttribute('role', 'button'); it.tabIndex = 0;
   it.innerHTML = `<div class="ic">${(typeof uiIcon === 'function' && uiIcon('sadqa')) || '🤲'}</div><div class="lbl">${L({rur:'Sadqa', en:'Sadaqah'})}<span class="lblSub">${L({rur:'Apne sadqe ka chhupa hisaab', en:'A private log of your charity'})}</span></div><div class="chev">›</div>`;
   it.onclick = ()=> openOverlay(()=> renderSadqa());

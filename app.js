@@ -17217,7 +17217,7 @@ function qazaRozaCard(){
     <button type="button" class="qz-btn full qr-done" id="qrDone" ${left ? '' : 'disabled'}>✓ ${L({rur:'Aaj ek qaza roza rakha', en:'Made up one fast today'})}</button>
     <div class="qzp-hint" style="margin-top:8px;">${L({rur:'Khawateen mein Ramzan ke jo din maaf mark hon, woh yahan khud jud jaate hain. Kaffarah / fidya ke masail ke liye ulema se mashwara karein.', en:'Ramadan days marked as excused (For Women) are added here by themselves. For kaffarah / fidya, ask a scholar.'})}</div>`;
   anchor.after(el);
-  const redo = ()=>{ saveState(); el.remove(); qazaRozaCard(); };
+  const redo = ()=>{ saveState(); el.remove(); qazaRozaCard(); try{ updateQazaBadge(); }catch(e){} const pane = document.getElementById('qzRozePane'), card = document.getElementById('qrCard'); if(pane && card && card.parentElement !== pane) pane.appendChild(card); const t = document.querySelector('#qzTabs [data-qt="roze"]'); if(t){ const n = qrLeft(); t.textContent = '🌙 ' + L({rur:'Roze', en:'Fasts'}) + (n ? ' · ' + n : ''); t.classList.add('active'); } };
   el.querySelector('#qrPlus').onclick = ()=>{ q.m++; redo(); };
   el.querySelector('#qrMinus').onclick = ()=>{ if(q.m > 0) q.m--; else if(left > 0) q.d++; redo(); };
   el.querySelector('#qrDone').onclick = ()=>{ if(!qrLeft()) return; q.d++; const k = dayKey(new Date()); q.log[k] = (q.log[k] || 0) + 1; buzz('mark'); showToast(L({rur:'Allah qubool farmaye', en:'May Allah accept it'}), '🌙'); redo(); };
@@ -17301,7 +17301,7 @@ function nrFastsOn(d){
 })();
 /* ------------------------------------------------------------
    Sadqa ka hisaab: a private log of charity (what, when, and an amount if wanted), with this month's count and
-   total and a month-by-month history. Lives in Deegar > Khidmaat; can sit behind the PIN (riyakari se bachao).
+   total and a month-by-month history. Lives in Deegar, right after Zakat; can sit behind the PIN (riyakari se bachao).
    state.sadqa = [{ id, d:'YYYY-MM-DD', n:'text', a:number|null }]
    ------------------------------------------------------------ */
 function sadqaList(){ if(!Array.isArray(state.sadqa)) state.sadqa = []; return state.sadqa; }
@@ -17309,7 +17309,7 @@ const sqEsc = s=> String(s || '').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;'
 const sqMoney = n=> '₹' + Math.round(n).toLocaleString('en-IN');
 function syncSadqaMenu(){
   if(document.querySelector('.more-item[data-open="sadqa"]')) return;
-  const after = document.querySelector('.more-item[data-open="maaf"]') || document.querySelector('.more-item[data-open="qaza"]'); if(!after) return;
+  const after = document.querySelector('.more-item[data-open="zakat"]') || document.querySelector('.more-item[data-open="qaza"]'); if(!after) return;   /* right after Zakat */
   const it = document.createElement('div'); it.className = 'more-item'; it.dataset.open = 'sadqa'; it.setAttribute('role', 'button'); it.tabIndex = 0;
   it.innerHTML = `<div class="ic">${(typeof uiIcon === 'function' && uiIcon('sadqa')) || '🤲'}</div><div class="lbl">${L({rur:'Sadqa', en:'Sadaqah'})}<span class="lblSub">${L({rur:'Apne sadqe ka chhupa hisaab', en:'A private log of your charity'})}</span></div><div class="chev">›</div>`;
   it.onclick = ()=> openOverlay(()=> renderSadqa());
@@ -17346,6 +17346,43 @@ function renderSadqa(){
   b.querySelectorAll('.mf-del').forEach(x=> x.onclick = ()=>{ if(!confirm(L({rur:'Yeh entry hata dein?', en:'Remove this entry?'}))) return; const i = list.findIndex(e=> e.id === x.dataset.id); if(i >= 0){ list.splice(i, 1); saveState(); renderSadqa(); } });
 }
 try{ syncSadqaMenu(); }catch(e){}
+/* ------------------------------------------------------------
+   "Qaza Namaz aur Roze": one screen with two tabs (like Safar's Manual / Automatic): Namaz (the whole qaza-namaz
+   hisaab, plan included) and Roze (the qaza-roze card). The Deegar item shows both counts when there are any.
+   ------------------------------------------------------------ */
+let qzTab = 'namaz';
+function qazaTabs(){
+  const body = document.getElementById('detailBody'); if(!body || body.querySelector('#qzTabs') || !body.querySelector('.qz-total')) return;
+  document.getElementById('detailTitle').textContent = L({rur:'Qaza Namaz aur Roze', en:'Qaza Prayers and Fasts'});
+  const roza = body.querySelector('#qrCard');
+  const nPane = document.createElement('div'); nPane.id = 'qzNamazPane';
+  [...body.childNodes].forEach(n=>{ if(n !== roza) nPane.appendChild(n); });
+  const rPane = document.createElement('div'); rPane.id = 'qzRozePane'; if(roza) rPane.appendChild(roza);
+  const nq = qazaTotal(), nr = typeof qrLeft === 'function' ? qrLeft() : 0;
+  const tabs = document.createElement('div'); tabs.className = 'cal-toggle'; tabs.id = 'qzTabs'; tabs.style.padding = '0 0 12px';
+  tabs.innerHTML = `<button type="button" data-qt="namaz">🧎 ${L({rur:'Namaz', en:'Prayers'})}${nq ? ` · ${nq}` : ''}</button><button type="button" data-qt="roze">🌙 ${L({rur:'Roze', en:'Fasts'})}${nr ? ` · ${nr}` : ''}</button>`;
+  body.append(tabs, nPane, rPane);
+  const show = ()=>{ tabs.querySelectorAll('[data-qt]').forEach(b=> b.classList.toggle('active', b.dataset.qt === qzTab)); nPane.hidden = qzTab !== 'namaz'; rPane.hidden = qzTab !== 'roze'; };
+  tabs.onclick = e=>{ const b = e.target.closest('[data-qt]'); if(!b || b.dataset.qt === qzTab) return; qzTab = b.dataset.qt; show(); body.scrollTop = 0; };
+  show();
+}
+(()=>{
+  const hook = f=> function(){ const r = f.apply(this, arguments); try{ qazaTabs(); }catch(e){} return r; };
+  if(typeof navOrig !== 'undefined' && navOrig.renderQaza) navOrig.renderQaza = hook(navOrig.renderQaza);
+  window.renderQaza = hook(window.renderQaza);
+  /* Deegar: both counts under the name, only the ones that are not zero */
+  const ub = updateQazaBadge;
+  updateQazaBadge = function(){
+    const r = ub.apply(this, arguments);
+    if(typeof pinLocked === 'function' && pinLocked('qaza')) return r;
+    const s = document.getElementById('qazaSub'); if(!s) return r;
+    const nq = qazaTotal(), nr = typeof qrLeft === 'function' ? qrLeft() : 0, parts = [];
+    if(nq) parts.push(L({rur:`Namaz ${nq}`, en:`Prayers ${nq}`})); if(nr) parts.push(L({rur:`Roze ${nr}`, en:`Fasts ${nr}`}));
+    s.textContent = parts.length ? parts.join(' · ') + ' ' + L({rur:'baaki', en:'left'}) : '';
+    return r;
+  };
+  try{ updateQazaBadge(); }catch(e){}
+})();
 /* ===== Salutation after the name of Allah: "Allah ﷻ" everywhere =====
    Every text on screen is covered: the names, the Qur'an translations (Hinglish / English, Hindi अल्लाह, Urdu اللہ), the quiz and
    all other screens. It is applied to the text of the page as it appears or changes, so nothing needs editing one by one.
