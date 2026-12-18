@@ -58,7 +58,7 @@ function placeHomeCard(el){
 function homeCardSwipe(el, onHide){
   const reduced = ()=> document.body.classList.contains('calm') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   const hide = dir=>{
-    onHide();
+    onHide(); buzz('dismiss');
     if(reduced()){ el.remove(); return; }
     el.classList.remove('dragging'); el.classList.add('snap');
     el.style.transform = `translateX(${dir * 110}%)`; el.style.opacity = '0';
@@ -218,7 +218,7 @@ function renderHome(){
     } else if(p.key==='sehri' && !isFutureDate){
       const rozaOn = !!state.roza[dayKey(viewDate)];
       sehriHtml = `<div style="display:flex; align-items:center; gap:5px;">
-        <span style="font-size:10px; color:var(--sub); font-weight:600;">Roza</span>
+        <span style="font-size:11px; color:var(--sub); font-weight:600;">Roza</span>
         <div class="roza-mini ${rozaOn?'on':''}" id="rozaMiniBtn"><div class="roza-mini-knob"></div></div>
       </div>`;
     }
@@ -485,7 +485,7 @@ renderHome();
     ptr.style.transition = 'height .25s ease, opacity .25s ease';
     if(pull > 55){
       /* a real refresh: the page reloads, so the loading screen plays and any new app update is picked up */
-      ptr.classList.add('spin');
+      ptr.classList.add('spin'); buzz('refresh');
       try{ saveState(); }catch(e){}
       setTimeout(()=>{ try{ location.reload(); }catch(e){ homeFollowsToday = true; homeViewDate = operatingDate(new Date()); lastLiveKey = null; renderHome(); scheduleNotifications(true); ptr.classList.remove('spin', 'ready'); set(0); } }, 250);
     } else { set(0); ptr.classList.remove('ready'); }
@@ -899,7 +899,7 @@ function renderRamzan(){
         <button class="dot-btn ${st==='yellow'?'on-yellow':''}" data-p="${p}" data-s="yellow" title="Qaza Padhi">~</button>
         <button class="dot-btn ${st==='red'?'on-red':''}" data-p="${p}" data-s="red" title="Baaki Hai">⏳</button>
       </div>`;
-    row.innerHTML = `<span style="font-weight:700; font-size:13.5px; text-transform:capitalize; cursor:pointer;" data-info="${p}">${icon} ${p}</span>
+    row.innerHTML = `<span style="font-weight:700; font-size:14px; text-transform:capitalize; cursor:pointer;" data-info="${p}">${icon} ${p}</span>
       ${dotsHtml}`;
     row.querySelector('[data-info]').onclick = ()=> showInfoModal(p);
     listEl.appendChild(row);
@@ -917,7 +917,7 @@ function renderRamzan(){
   tRow.className='ramzan-card';
   tRow.style.margin='0 14px 8px';
   tRow.style.display='flex'; tRow.style.justifyContent='space-between'; tRow.style.alignItems='center'; tRow.style.padding='10px 14px';
-  tRow.innerHTML = `<span style="font-weight:700; font-size:13.5px;">📿 Taraabih</span>${tDotsHtml}`;
+  tRow.innerHTML = `<span style="font-weight:700; font-size:14px;">📿 Taraabih</span>${tDotsHtml}`;
   listEl.appendChild(tRow);
 
   listEl.querySelectorAll('.dot-btn').forEach(btn=>{

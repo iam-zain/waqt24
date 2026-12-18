@@ -557,7 +557,7 @@ function renderQuranHome(){
       <div class="more-item" id="qhSigns"><div class="ic">🛑</div><div class="lbl">${L({rur:"Qur'an ki Alamaat", en:'Signs in the Quran'})}<span class="lblSub">${L({rur:'Kahan rukna hai, kahan nahi, aur page ke nishaan', en:'Where to stop, where not to, and page marks'})}</span></div><div class="chev">›</div></div>
       <div class="more-item" id="qhRules"><div class="ic">📘</div><div class="lbl">${L({rur:'Tajweed ke Qawaid', en:'Tajweed Rules'})}<span class="lblSub">${L({rur:'Har rang ka matlab, aasaan Roman Urdu mein', en:'What each colour means, in simple words'})}</span></div><div class="chev">›</div></div>
     </div>
-    <div class="ramzan-card" style="margin:4px 14px 12px;"><div class="roza-toggle"><span style="font-size:13.5px; font-weight:700;">🔈 ${L({rur:'Page palatne ki awaaz', en:'Page-turn sound'})}</span><div class="switch ${state.quranTurnSound?'on':''}" id="qhSoundSw"><div class="knob"></div></div></div></div>`;
+    <div class="ramzan-card" style="margin:4px 14px 12px;"><div class="roza-toggle"><span style="font-size:14px; font-weight:700;">🔈 ${L({rur:'Page palatne ki awaaz', en:'Page-turn sound'})}</span><div class="switch ${state.quranTurnSound?'on':''}" id="qhSoundSw"><div class="knob"></div></div></div></div>`;
   document.getElementById('qhNormal').onclick = ()=>{ state.quranEd = 'normal'; saveState(); renderQuranReader(); };
   document.getElementById('qhTajweed').onclick = ()=>{ state.quranEd = 'tajweed'; saveState(); renderQuranReader(); };
   document.getElementById('qhSigns').onclick = renderQuranSigns;
@@ -620,7 +620,7 @@ function renderQuranIndex(kind){
         <div class="qi-page">${L({rur:'Page', en:'Page'})} ${x.page}</div>
       </div>`).join('')}</div>
     <div class="ramzan-card" style="margin:14px 14px 10px;">
-      <div style="font-size:13px; font-weight:800; margin-bottom:4px;">⬇️ ${L({rur:"Poora Qur'an offline", en:'Whole Quran offline'})} · ${quranEdLabel()}</div>
+      <div style="font-size:14px; font-weight:800; margin-bottom:4px;">⬇️ ${L({rur:"Poora Qur'an offline", en:'Whole Quran offline'})} · ${quranEdLabel()}</div>
       <div class="su-sub" id="qDlMsg" style="text-align:left;">…</div>
       <button class="backup-btn" id="qDlBtn" style="margin-top:8px;"></button>
     </div>`;

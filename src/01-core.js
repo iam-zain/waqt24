@@ -421,7 +421,7 @@ function showBulkInfoModal(){
     <div class="bulk-help-row"><span class="bulk-btn bulk-yellow">~</span><div><b>Peela (Qaza Padhi)</b><br>Paanchon Farz ek saath "Qaza Padhi" ho jayenge.</div></div>
     <div class="bulk-help-row"><span class="bulk-btn bulk-red">⏳</span><div><b>Laal (Baaki Hai)</b><br>Paanchon Farz ek saath "Baaki Hai" mark ho jayenge.</div></div>
     <div class="bulk-help-row"><span class="bulk-btn bulk-clear">↺</span><div><b>Reset</b><br>Paanchon Farz ka aaj ka status khaali (clear) ho jayega.</div></div>
-    <div style="font-size:12px; opacity:0.75; margin-top:8px;">Yeh buttons sirf paanchon Farz par asar karte hain. Har namaz ko alag se bhi set kar sakte hain.</div>`;
+    <div style="font-size:12.5px; opacity:0.75; margin-top:8px;">Yeh buttons sirf paanchon Farz par asar karte hain. Har namaz ko alag se bhi set kar sakte hain.</div>`;
   document.getElementById('infoModal').classList.add('active');
   pushModalState();
 }
@@ -542,9 +542,13 @@ function statusKey(d, prayer){ return dayKey(d)+'_'+prayer; }
   });
 })();
 /* Haptic feedback: a short buzz on Android when a prayer is marked or a bead or option is tapped (iPhone ignores it) */
-function buzz(ms){ try{ if(navigator.vibrate) navigator.vibrate(ms); }catch(e){} }
+/* Named patterns so each kind of action has its own feel; Settings > Vibration aur Awaaz (state.haptics) switches all of them off */
+var HAPTIC = { tap:8, toggle:12, mark:[10, 30, 14], dismiss:[6, 28, 18], refresh:[14, 50, 30], done:[40, 40, 80] };
+function buzz(ms){ try{ if(typeof state !== 'undefined' && state && state.haptics === false) return; if(typeof ms === 'string') ms = HAPTIC[ms] || 8; if(navigator.vibrate) navigator.vibrate(ms); }catch(e){} }
 document.addEventListener('click', (e)=>{
-  if(e.target.closest('.tasbeeh-tap, .bulk-btn, .quiz-opt, .bm-btn, .switch, .lang-opt')) buzz(8);
+  if(e.target.closest('.qz-btn.done:not(:disabled), .mb-ok')) buzz('mark');
+  else if(e.target.closest('.switch, .roza-mini, .cr-tog, .cb-tog, .hc-tog')) buzz('toggle');
+  else if(e.target.closest('.tasbeeh-tap, .bulk-btn, .quiz-opt, .bm-btn, .lang-opt, .mb-qz')) buzz('tap');
 }, true);
 /* Fill and empty motion: a short window after any status change, so the dots, cards and calendar cells animate */
 let pendTimer = null;

@@ -1142,6 +1142,7 @@ function reloadSmooth(backToSettings){
   window.setHeroSession = function(m){ heroSession = (m === (state.heroMode || 'full')) ? null : m; const el = document.getElementById('homeHero'); if(el){ el.dataset.k = ''; el.style.transform = ''; el.style.opacity = ''; } try{ renderHero(true); }catch(e){} };
   // ✕ and swipe step the card down for this visit only: full → slim strip → off (Settings → Home Card keeps it permanently)
   function stepDown(el, dir){
+    buzz('dismiss');
     const next = heroMode() === 'full' ? 'strip' : 'off';
     if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){ setHeroSession(next); return; }
     el.classList.remove('dragging'); el.classList.add('snap');

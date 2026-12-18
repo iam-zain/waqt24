@@ -17,7 +17,7 @@ function setShowCards(on, toast){
 }
 (()=>{
   const b = document.getElementById('cardsBtn');
-  const flip = ()=>{ setShowCards(state.showCards === false, true); try{ buzz(10); }catch(e){} };
+  const flip = ()=>{ setShowCards(state.showCards === false, true); };
   const row = document.getElementById('cardsRow');
   if(row) row.onclick = flip;   /* the label is part of the tap area too */
   if(b) b.onkeydown = e=>{ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); flip(); } };
@@ -33,6 +33,6 @@ function applyCtrlFold(){
 }
 (()=>{
   const t = document.getElementById('ctrlTog');
-  if(t) t.onclick = e=>{ e.stopPropagation(); state.ctrlFold = !state.ctrlFold; saveState(); applyCtrlFold(); try{ buzz(8); }catch(err){} };
+  if(t) t.onclick = e=>{ e.stopPropagation(); state.ctrlFold = !state.ctrlFold; saveState(); applyCtrlFold(); };
   applyCtrlFold();
 })();

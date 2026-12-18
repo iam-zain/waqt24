@@ -750,8 +750,8 @@ function showSetup(step){
     const a = azaanState();
     body = `<div class="su-ic">🔔</div><div class="su-title">${L({rur:'Azaan aur yaad-dahani', en:'Azaan and reminders'})}</div>
       <div class="ramzan-card" style="margin:0 0 12px;">
-        <div class="roza-toggle"><span style="font-size:13.5px; font-weight:700;">${L({rur:'Namaz ke waqt Azaan', en:'Azaan at prayer times'})}<span class="su-note">${L({rur:'Jab app khuli ho', en:'While the app is open'})}</span></span><div class="switch ${a.on?'on':''}" id="suAz"><div class="knob"></div></div></div>
-        <div class="roza-toggle"><span style="font-size:13.5px; font-weight:700;">${L({rur:'Farz namaz ki yaad-dahani', en:'Farz prayer reminders'})}<span class="su-note">${L({rur:'Notification', en:'Notification'})}</span></span><div class="switch ${state.notif.fard?'on':''}" id="suNotif"><div class="knob"></div></div></div>
+        <div class="roza-toggle"><span style="font-size:14px; font-weight:700;">${L({rur:'Namaz ke waqt Azaan', en:'Azaan at prayer times'})}<span class="su-note">${L({rur:'Jab app khuli ho', en:'While the app is open'})}</span></span><div class="switch ${a.on?'on':''}" id="suAz"><div class="knob"></div></div></div>
+        <div class="roza-toggle"><span style="font-size:14px; font-weight:700;">${L({rur:'Farz namaz ki yaad-dahani', en:'Farz prayer reminders'})}<span class="su-note">${L({rur:'Notification', en:'Notification'})}</span></span><div class="switch ${state.notif.fard?'on':''}" id="suNotif"><div class="knob"></div></div></div>
       </div>
       <div class="su-sub">${L({rur:'Yeh sab baad mein Settings mein badal sakte hain.', en:'You can change all of this later in Settings.'})}</div>
       <button class="backup-btn" id="suDone">${L({rur:'Shuru karein', en:'Get started'})} ✓</button>`;
@@ -1040,7 +1040,7 @@ function renderCalcSettings(){
     <div class="backup-note" style="margin-top:0;">${L({rur:"Hanafi: jab saaya cheez se do guna ho jaaye. Shafi'i: jab saaya cheez ke barabar ho. Shafi'i mein Asr lagbhag ek ghanta pehle shuru hoti hai.", en:"Hanafi: when a shadow is twice an object's length. Shafi'i: when it equals the length. Shafi'i Asr starts about an hour earlier."})}</div>
     <div class="section-title">${L({rur:'Hijri tareekh', en:'Hijri date'})}</div>
     <div class="ramzan-card" style="margin:0 0 8px;">
-      <div style="font-size:15px; font-weight:800; text-align:center; margin-bottom:10px;">${hd.day} ${hd.monthName} ${hd.year} AH</div>
+      <div style="font-size:16px; font-weight:800; text-align:center; margin-bottom:10px;">${hd.day} ${hd.monthName} ${hd.year} AH</div>
       <div class="hij-adj">${[-2,-1,0,1,2].map(v=>`<button data-hoff="${v}" class="${v===off?'on':''}">${v>0?'+':''}${v}</button>`).join('')}</div>
     </div>
     <div class="backup-note" style="margin-top:0;">${L({rur:'Chaand dikhne ke hisaab se agar aapke yahan tareekh ek do din aage ya peeche ho to yahan theek karein. Ramzan, Khaas Din aur Taareekh sab is ke saath badlenge.', en:'If your local moon sighting puts the date a day or two ahead or behind, adjust it here. Ramzan, Special Days and the Calendar all follow it.'})}</div>
@@ -1086,8 +1086,8 @@ function renderIqamahSettings(){
   const q = iqamahState();
   document.getElementById('detailBody').innerHTML = `
     <div class="ramzan-card" style="margin:0 0 14px;">
-      <div class="roza-toggle"><span style="font-size:13.5px; font-weight:700;">${L({rur:'Apni masjid ki jamaat ka waqt dikhayein', en:'Show my masjid\u2019s jamaat times'})}</span><div class="switch ${q.on?'on':''}" id="iqOn"><div class="knob"></div></div></div>
-      <div class="roza-toggle"><span style="font-size:13px; font-weight:600;">${L({rur:'Jamaat se pehle yaad-dahani', en:'Reminder before jamaat'})}</span>
+      <div class="roza-toggle"><span style="font-size:14px; font-weight:700;">${L({rur:'Apni masjid ki jamaat ka waqt dikhayein', en:'Show my masjid\u2019s jamaat times'})}</span><div class="switch ${q.on?'on':''}" id="iqOn"><div class="knob"></div></div></div>
+      <div class="roza-toggle"><span style="font-size:14px; font-weight:600;">${L({rur:'Jamaat se pehle yaad-dahani', en:'Reminder before jamaat'})}</span>
         <select id="iqRemind" class="az-select" style="flex:0 0 auto; width:auto;">${[0,5,10,15,20,30].map(m=>`<option value="${m}" ${q.remind===m?'selected':''}>${m ? m+' min' : L({rur:'Off', en:'Off'})}</option>`).join('')}</select></div>
     </div>
     <div class="backup-note" style="margin-top:0;">${L({rur:'Har namaz ke liye ya to jamaat ka waqt likhein, ya yeh ke Azaan ke kitne minute baad jamaat hoti hai.', en:'For each prayer, enter either the jamaat time, or how many minutes after the Azaan it starts.'})}</div>
@@ -1112,7 +1112,7 @@ function renderNafilSettings(){
   document.getElementById('detailTitle').textContent = L({rur:'Nafil Namaz', en:'Nafl Prayers'});
   document.getElementById('detailBody').innerHTML = `
     <div class="ramzan-card" style="margin:0 0 14px;">
-      <div class="roza-toggle"><span style="font-size:13.5px; font-weight:700;">${L({rur:'Nafil namaz bhi mark karein', en:'Mark nafl prayers too'})}</span><div class="switch ${nafilOn()?'on':''}" id="nafilSw"><div class="knob"></div></div></div>
+      <div class="roza-toggle"><span style="font-size:14px; font-weight:700;">${L({rur:'Nafil namaz bhi mark karein', en:'Mark nafl prayers too'})}</span><div class="switch ${nafilOn()?'on':''}" id="nafilSw"><div class="knob"></div></div></div>
     </div>
     <div class="backup-note">${L({rur:'On karne par Maskan par Ishraq, Chaast, Awwabin, Tahajjud aur Du\'a Qubooliyat ke saath ✓ (padh li) aur ✗ (nahi padhi) ke buttons aa jayenge. Taareekh mein yeh Farz ke gol nishaan ke neeche chhote ▲ nishaan se dikhengi (hara: padh li, laal: nahi padhi). Namaz Mode aur Farz ke hisaab (Paabandi, Jaiza) par is ka asar nahi hota.', en:'When on, Ishraq, Chaast, Awwabin, Tahajjud and Du\'a Qubooliyat get ✓ (prayed) and ✗ (not prayed) buttons on Home. In the Calendar they show as small ▲ marks under the round Farz dots (green: prayed, red: not prayed). Namaz Mode and the Farz statistics (streaks, reviews) are not affected.'})}</div>`;
   document.getElementById('nafilSw').onclick = ()=>{
@@ -1128,14 +1128,14 @@ function renderAzaanSettings(){
   const opts = (sel, k)=> azaanRecsFor(k).map(r=>`<option value="${r.id}" ${r.id===sel?'selected':''}>${r.ic} ${L({rur:r.rur, en:r.en})}${r.excerpt?' ('+L({rur:'hissa', en:'excerpt'})+')':''}</option>`).join('');
   document.getElementById('detailBody').innerHTML = `
     <div class="ramzan-card" style="margin:0 0 14px;">
-      <div class="roza-toggle"><span style="font-size:13.5px; font-weight:700;">${L({rur:'Namaz ke waqt Azaan chalaayein', en:'Play Azaan at prayer times'})}</span><div class="switch ${a.on?'on':''}" id="azOnSw"><div class="knob"></div></div></div>
-      <div class="roza-toggle"><span style="font-size:13px; font-weight:600;">${L({rur:'Sab namazon ke liye', en:'For all prayers'})}</span><div class="switch ${allOn?'on':''}" id="azAllSw"><div class="knob"></div></div></div>
-      <div class="roza-toggle"><span style="font-size:13px; font-weight:600;">🔊 ${L({rur:'Awaaz', en:'Volume'})}</span><input type="range" id="azVol" min="10" max="100" step="5" value="${Math.round((a.vol ?? 1)*100)}" class="az-vol"></div>
+      <div class="roza-toggle"><span style="font-size:14px; font-weight:700;">${L({rur:'Namaz ke waqt Azaan chalaayein', en:'Play Azaan at prayer times'})}</span><div class="switch ${a.on?'on':''}" id="azOnSw"><div class="knob"></div></div></div>
+      <div class="roza-toggle"><span style="font-size:14px; font-weight:600;">${L({rur:'Sab namazon ke liye', en:'For all prayers'})}</span><div class="switch ${allOn?'on':''}" id="azAllSw"><div class="knob"></div></div></div>
+      <div class="roza-toggle"><span style="font-size:14px; font-weight:600;">🔊 ${L({rur:'Awaaz', en:'Volume'})}</span><input type="range" id="azVol" min="10" max="100" step="5" value="${Math.round((a.vol ?? 1)*100)}" class="az-vol"></div>
       <button class="quran-tool" id="azFajrOnly" style="width:100%; margin-top:6px;">🌅 ${L({rur:'Sirf Fajr ki Azaan', en:'Fajr Azaan only'})}</button>
     </div>
     <div class="section-title" style="margin-top:0;">${L({rur:'Har namaz ki Azaan', en:'Azaan for each prayer'})}</div>
     ${FIVE.map(k=>`<div class="ramzan-card az-pray" style="margin:0 0 10px;">
-      <div class="roza-toggle" style="padding:0 0 8px;"><span style="font-size:13.5px; font-weight:700;">${(PRAYER_META[k]||{}).icon||''} ${PRAYER_LABEL[k]}</span><div class="switch ${a.prayers[k]?'on':''}" data-az-pray="${k}"><div class="knob"></div></div></div>
+      <div class="roza-toggle" style="padding:0 0 8px;"><span style="font-size:14px; font-weight:700;">${(PRAYER_META[k]||{}).icon||''} ${PRAYER_LABEL[k]}</span><div class="switch ${a.prayers[k]?'on':''}" data-az-pray="${k}"><div class="knob"></div></div></div>
       <div class="az-pick-row">
         <select class="az-select" data-az-pick="${k}">${opts(a.pick[k], k)}</select>
         <button class="az-play ${azaanPlayingId===a.pick[k]?'on':''}" data-id="${a.pick[k]}">${azaanPlayingId===a.pick[k]?'■':'▶'}</button>

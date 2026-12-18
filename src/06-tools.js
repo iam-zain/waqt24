@@ -82,7 +82,7 @@ function weekSummaryHtml(){
   const weak = FIVE.slice().sort((a,b)=>per[b]-per[a])[0], weakN = per[weak];
   return `<div class="ramzan-card" style="margin:0 14px 12px;">
     <div class="streak-top"><div class="streak-big">🔥 <b>${cur}</b><small>${L({rur:'din ki lagataar', en:'day streak'})}</small></div><div class="streak-best">${L({rur:'Sabse lambi', en:'Best'})}: <b>${best}</b></div></div>
-    <div style="font-size:13px; font-weight:800; margin:12px 0 8px;">${L({rur:'Is hafte ka khulasa', en:'This week at a glance'})} · ${total}/35</div>
+    <div style="font-size:14px; font-weight:800; margin:12px 0 8px;">${L({rur:'Is hafte ka khulasa', en:'This week at a glance'})} · ${total}/35</div>
     <div class="wk-bars">${days.map(x=>`<div class="wk-col ${x.today?'today':''}"><div class="wk-bar"><i style="height:${x.n/5*100}%"></i></div><small>${x.n}</small><small>${L7[x.d.getDay()]}</small></div>`).join('')}</div>
     ${weakN > 0 ? `<div class="streak-tip">${(PRAYER_META[weak]&&PRAYER_META[weak].icon)||''} ${L({rur:`${weak.charAt(0).toUpperCase()+weak.slice(1)} is hafte ${weakN} baar chhooti. Us par khaas dhyaan dein.`, en:`${weak.charAt(0).toUpperCase()+weak.slice(1)} was missed ${weakN} time${weakN>1?'s':''} this week. Give it extra care.`})}</div>` : (total >= 35 ? `<div class="streak-tip">${L({rur:'MashaAllah! Poore hafte ki saari namazein.', en:'MashaAllah! Every prayer this week.'})}</div>` : '')}
   </div>`;
@@ -96,7 +96,7 @@ function goalWeekCardHtml(){
   }
   const L7 = ['S','M','T','W','T','F','S'];
   return `<div class="ramzan-card" style="margin:0 14px 12px;">
-    <div style="font-size:13px; font-weight:800; margin-bottom:10px;">${L({rur:'Rozana Hadaf: pichle 7 din', en:'Daily Goal: last 7 days'})}</div>
+    <div style="font-size:14px; font-weight:800; margin-bottom:10px;">${L({rur:'Rozana Hadaf: pichle 7 din', en:'Daily Goal: last 7 days'})}</div>
     <div class="goal-week" style="margin-top:0;">${days.map(x=>`<div class="goal-day ${x.done===x.total?'ok':''} ${x.today?'today':''}"><i></i><small>${L7[x.d.getDay()]}</small><small style="font-weight:600;">${x.done}/${x.total}</small></div>`).join('')}</div>
   </div>`;
 }
@@ -175,7 +175,7 @@ function renderStats(){
 
     <div class="ramzan-card" style="margin:0 0 14px; text-align:center;">
       <div style="font-size:32px; font-weight:800; color:var(--accentInk);">${pct}%</div>
-      <div style="font-size:12px; color:var(--sub); margin-top:2px;">Farz Namaz waqt par mukammal (${totalGreen}/${totalPossible})</div>
+      <div style="font-size:12.5px; color:var(--sub); margin-top:2px;">Farz Namaz waqt par mukammal (${totalGreen}/${totalPossible})</div>
     </div>
 
     <div class="ramzan-card" style="margin:0 0 14px;">
@@ -347,12 +347,12 @@ function renderQibla(){
           <circle cx="100" cy="100" r="5" fill="var(--accent)"/>
         </svg>
       </div>
-      <div style="font-size:13px; color:var(--text); margin-top:16px; font-weight:700;">Qibla: ${Math.round(bearing)}° (Shumaal se) · Kaaba ${Math.round(qiblaDistanceKm(loc.lat, loc.lon)).toLocaleString('en-US')} km door</div>
+      <div style="font-size:14px; color:var(--text); margin-top:16px; font-weight:700;">Qibla: ${Math.round(bearing)}° (Shumaal se) · Kaaba ${Math.round(qiblaDistanceKm(loc.lat, loc.lon)).toLocaleString('en-US')} km door</div>
       <div id="qiblaOff" class="qibla-off" aria-live="polite"></div>
-      <div id="qiblaStatus" style="font-size:11.5px; color:var(--sub); margin-top:6px; line-height:1.6;">
+      <div id="qiblaStatus" style="font-size:11px; color:var(--sub); margin-top:6px; line-height:1.6;">
         Compass on karne ke liye button dabayein, ya phone ko flat rakh kar upar diya hua angle khud North se naapein.
       </div>
-      <button id="qiblaCompassBtn" style="margin-top:14px; padding:10px 20px; border-radius:10px; border:1px solid var(--line); background:var(--accent); color:var(--fardText); font-size:13px; font-weight:700; cursor:pointer;">🧭 Compass On Karein</button>
+      <button id="qiblaCompassBtn" style="margin-top:14px; padding:10px 20px; border-radius:10px; border:1px solid var(--line); background:var(--accent); color:var(--fardText); font-size:14px; font-weight:700; cursor:pointer;">🧭 Compass On Karein</button>
     </div>
   `;
   const needle = document.getElementById('qiblaNeedle');
@@ -745,7 +745,7 @@ function renderZikrProfileList(){
         <div class="zpProgWrap"><div style="width:${pct}%;"></div></div>
         <div class="zpCount">${done}/${total} zikr mukammal (aaj)</div>
       </div>
-      <button class="bulk-btn bulk-clear" data-pfreset="${pf.id}" title="Aaj ka reset karein" style="width:26px; height:26px; font-size:12px; flex:0 0 auto;">↺</button>
+      <button class="bulk-btn bulk-clear" data-pfreset="${pf.id}" title="Aaj ka reset karein" style="width:26px; height:26px; font-size:12.5px; flex:0 0 auto;">↺</button>
       <div class="chev">›</div>
     </div>`;
   }).join('');

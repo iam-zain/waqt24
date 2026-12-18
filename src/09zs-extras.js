@@ -21,7 +21,7 @@ xState();
 const xIcon = k=> (PRAYER_META[k] && PRAYER_META[k].icon) || '🕌';
 const xLabel = k=> (typeof PRAYER_LABEL !== 'undefined' && PRAYER_LABEL[k]) || k;
 const xSw = (id, on)=> `<div class="switch ${on ? 'on' : ''}" id="${id}" role="switch" aria-checked="${on ? 'true' : 'false'}" tabindex="0"><div class="knob"></div></div>`;
-const xRow = (title, sub, ctl)=> `<div class="roza-toggle" style="padding:8px 0; gap:10px;"><span style="font-size:13px; font-weight:600;">${title}${sub ? `<span style="display:block; font-size:10.5px; color:var(--sub); font-weight:500; margin-top:2px;">${sub}</span>` : ''}</span>${ctl}</div>`;
+const xRow = (title, sub, ctl)=> `<div class="roza-toggle" style="padding:8px 0; gap:10px;"><span style="font-size:14px; font-weight:600;">${title}${sub ? `<span style="display:block; font-size:11px; color:var(--sub); font-weight:500; margin-top:2px;">${sub}</span>` : ''}</span>${ctl}</div>`;
 function xResched(){ try{ scheduleNotifications(true); }catch(e){} try{ if(typeof nativeSchedule === 'function') nativeSchedule(true); }catch(e){} try{ silentSync(true); }catch(e){} }
 function xIsNative(){ try{ return !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()); }catch(e){ return false; } }
 
@@ -78,7 +78,7 @@ function renderNotifExtras(box){
     <div class="section-title" style="margin-top:0;">${L({rur:'Azaan se pehle yaad-dahani', en:'Reminder before Azaan'})}</div>
     <div class="ramzan-card" style="margin:0 0 14px;">
       ${FIVE.map(k=> xRow(`${xIcon(k)} ${xLabel(k)}`, '', `<select class="az-select" data-pre="${k}" style="flex:0 0 auto; width:auto;">${opts.map(m=>`<option value="${m}" ${(+state.preAzan[k]||0)===m ? 'selected' : ''}>${m ? m + ' min ' + L({rur:'pehle', en:'before'}) : L({rur:'Off', en:'Off'})}</option>`).join('')}</select>`)).join('')}
-      <div style="font-size:10.5px; color:var(--sub); margin-top:6px;">${L({rur:'Juma ke din Zuhr wali yaad-dahani "Juma" ke naam se aati hai.', en:'On Fridays the Zuhr reminder is labelled Jumu\u2019ah.'})}</div>
+      <div style="font-size:11px; color:var(--sub); margin-top:6px;">${L({rur:'Juma ke din Zuhr wali yaad-dahani "Juma" ke naam se aati hai.', en:'On Fridays the Zuhr reminder is labelled Jumu\u2019ah.'})}</div>
     </div>
     <div class="section-title" style="margin-top:0;">${L({rur:'Juma ki tayyari', en:'Jumu\u2019ah preparation'})}</div>
     <div class="ramzan-card" style="margin:0 0 14px;">
@@ -220,7 +220,7 @@ function renderSafarBar(isToday, intro){
   const reduced = ()=> document.body.classList.contains('calm') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   if(intro && !reduced()){ el.classList.add('intro'); el.addEventListener('animationend', function f(e){ if(e.animationName === 'heroIntro'){ el.classList.remove('intro'); el.removeEventListener('animationend', f); } }); }
   const hide = dir=>{
-    safarStripHidden = true;
+    safarStripHidden = true; buzz('dismiss');
     if(reduced()){ el.remove(); return; }
     el.classList.remove('dragging'); el.classList.add('snap');
     el.style.transform = `translateX(${dir * 110}%)`; el.style.opacity = '0';
@@ -259,7 +259,7 @@ function renderSafarScreen(){
   }
   const manualHtml = `
     <div class="ramzan-card x-safar-sw ${on ? 'on' : ''}" style="margin:0 0 12px;">
-      <div class="roza-toggle" style="padding:4px 0;"><span><span style="font-size:24px; vertical-align:middle;">🧳</span> <b style="font-size:15px;">${L({rur:'Safar mode', en:'Travel mode'})}</b><span style="display:block; font-size:11.5px; color:var(--sub); margin-top:3px;">${on ? L({rur:'ON hai: Zuhr, Asr, Isha 2 rakaat', en:'ON: Zuhr, Asr, Isha are 2 rak\u2019ahs'}) : L({rur:'OFF hai', en:'OFF'})}</span></span>${xSw('xSafarSw', s.dated ? on : !!s.on)}</div>
+      <div class="roza-toggle" style="padding:4px 0;"><span><span style="font-size:24px; vertical-align:middle;">🧳</span> <b style="font-size:16px;">${L({rur:'Safar mode', en:'Travel mode'})}</b><span style="display:block; font-size:11px; color:var(--sub); margin-top:3px;">${on ? L({rur:'ON hai: Zuhr, Asr, Isha 2 rakaat', en:'ON: Zuhr, Asr, Isha are 2 rak\u2019ahs'}) : L({rur:'OFF hai', en:'OFF'})}</span></span>${xSw('xSafarSw', s.dated ? on : !!s.on)}</div>
       ${s.dated ? `<div style="font-size:11px; color:var(--sub); margin-top:4px;">${L({rur:'Tareekhein lagi hain, isliye yeh unke hisaab se khud on/off hota hai. Switch dabane par tareekhein hat jayengi.', en:'Dates are set, so this follows them. Using the switch removes the dates.'})}</div>` : ''}
     </div>
     <div class="ramzan-card" style="margin:0 0 14px;">
@@ -288,7 +288,7 @@ function renderSafarScreen(){
       <div class="cal-detail-row-title" style="font-size:12.5px; color:var(--sub); margin-bottom:8px;">${L({rur:'Musafir ki namaz (Hanafi)', en:'The traveller\u2019s prayer (Hanafi)'})}</div>
       <div class="stats-row"><span>Zuhr, Asr, Isha</span><b>${L({rur:'2 rakaat farz', en:'2 rak\u2019ahs fard'})}</b></div>
       <div class="stats-row"><span>Fajr / Maghrib / Witr</span><b>2 / 3 / 3</b></div>
-      <div style="font-size:11.5px; color:var(--sub); margin-top:8px; line-height:1.5;">${L({rur:'Hanafi mein takreeban 77-78 km ya zyada ke safar ki niyyat par, apni basti se nikalte hi qasr shuru hota hai; jahan 15 din ya zyada rukne ki niyyat ho wahan muqeem ho jate hain. Doosre madhab mein tafseel alag hai, apne ulema se mashwara karein.', en:'In Hanafi fiqh qasr starts once you leave your town with the intention of travelling about 77-78 km or more; intending to stay 15 days or more in a place makes you a resident there. Other schools differ in detail; consult your ulema.'})}</div>
+      <div style="font-size:11px; color:var(--sub); margin-top:8px; line-height:1.5;">${L({rur:'Hanafi mein takreeban 77-78 km ya zyada ke safar ki niyyat par, apni basti se nikalte hi qasr shuru hota hai; jahan 15 din ya zyada rukne ki niyyat ho wahan muqeem ho jate hain. Doosre madhab mein tafseel alag hai, apne ulema se mashwara karein.', en:'In Hanafi fiqh qasr starts once you leave your town with the intention of travelling about 77-78 km or more; intending to stay 15 days or more in a place makes you a resident there. Other schools differ in detail; consult your ulema.'})}</div>
       <button type="button" class="res-btn" id="xSafarGuide" style="margin-top:10px;">🕌 ${L({rur:'Poora Safar ki Namaz guide', en:'Full guide: prayer while travelling'})}</button>
     </div>`;
   const b = document.getElementById('detailBody');
@@ -592,11 +592,11 @@ async function renderSilentSettings(){
   const startOpts = [['0', L({rur:'Azaan par', en:'At Azaan'})], ...[5,10,15,20,30].map(m=>[String(m), L({rur:`Azaan + ${m} min`, en:`Azaan + ${m} min`})])].concat(iqOn ? [['jamaat', L({rur:'Jamaat − 2 min', en:'Jamaat − 2 min'})]] : []);
   const durOpts = [10,15,20,30,45,60];
   document.getElementById('detailBody').innerHTML = `
-    ${!P ? `<div style="font-size:11.5px; line-height:1.5; color:var(--sub); margin:0 0 12px; padding:8px 10px; border-radius:10px; background:color-mix(in srgb, var(--yellow) 12%, var(--card2));">📱 ${L({rur:'Yeh feature sirf Waqt24 Android app mein chalta hai, browser mein phone silent nahi kiya ja sakta. Settings yahan bhi save ho jati hain.', en:'This works only in the Waqt24 Android app; a browser cannot silence the phone. Settings are still saved here.'})}</div>` : ''}
+    ${!P ? `<div style="font-size:11px; line-height:1.5; color:var(--sub); margin:0 0 12px; padding:8px 10px; border-radius:10px; background:color-mix(in srgb, var(--yellow) 12%, var(--card2));">📱 ${L({rur:'Yeh feature sirf Waqt24 Android app mein chalta hai, browser mein phone silent nahi kiya ja sakta. Settings yahan bhi save ho jati hain.', en:'This works only in the Waqt24 Android app; a browser cannot silence the phone. Settings are still saved here.'})}</div>` : ''}
     <div class="ramzan-card" style="margin:0 0 14px;">
       ${xRow(L({rur:'Namaz ke waqt phone silent karein', en:'Silence the phone during prayer'}), L({rur:'Waqt khatam hote hi phone pehle jaisa ho jata hai', en:'The phone goes back to normal afterwards'}), xSw('xSilOn', S.on))}
       ${xRow(L({rur:'Tareeqa', en:'Mode'}), '', `<select class="az-select" id="xSilMode" style="flex:0 0 auto; width:auto;"><option value="vibrate" ${S.mode !== 'silent' ? 'selected' : ''}>${L({rur:'Vibrate', en:'Vibrate'})}</option><option value="silent" ${S.mode === 'silent' ? 'selected' : ''}>${L({rur:'Poora silent', en:'Fully silent'})}</option></select>`)}
-      ${S.mode === 'silent' && P && st && !st.dnd ? `<div style="font-size:11.5px; color:var(--sub); margin:4px 0 8px;">${L({rur:'Poora silent karne ke liye "Do Not Disturb" ki ijaazat chahiye. Ijaazat na ho to phone vibrate par jayega.', en:'Fully silent needs "Do Not Disturb" access. Without it the phone switches to vibrate.'})}</div><button type="button" class="res-btn" id="xSilDnd">🔓 ${L({rur:'Ijaazat dein', en:'Grant access'})}</button>` : ''}
+      ${S.mode === 'silent' && P && st && !st.dnd ? `<div style="font-size:11px; color:var(--sub); margin:4px 0 8px;">${L({rur:'Poora silent karne ke liye "Do Not Disturb" ki ijaazat chahiye. Ijaazat na ho to phone vibrate par jayega.', en:'Fully silent needs "Do Not Disturb" access. Without it the phone switches to vibrate.'})}</div><button type="button" class="res-btn" id="xSilDnd">🔓 ${L({rur:'Ijaazat dein', en:'Grant access'})}</button>` : ''}
     </div>
     ${FIVE.map(k=>{ const c = S.p[k]; return `<div class="ramzan-card x-sil-row" style="margin:0 0 8px;">
       <div class="roza-toggle"><b>${xIcon(k)} ${xLabel(k)}</b>${xSw('xSil_' + k, c.on)}</div>

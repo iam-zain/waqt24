@@ -422,7 +422,7 @@ function showBulkInfoModal(){
     <div class="bulk-help-row"><span class="bulk-btn bulk-yellow">~</span><div><b>Peela (Qaza Padhi)</b><br>Paanchon Farz ek saath "Qaza Padhi" ho jayenge.</div></div>
     <div class="bulk-help-row"><span class="bulk-btn bulk-red">⏳</span><div><b>Laal (Baaki Hai)</b><br>Paanchon Farz ek saath "Baaki Hai" mark ho jayenge.</div></div>
     <div class="bulk-help-row"><span class="bulk-btn bulk-clear">↺</span><div><b>Reset</b><br>Paanchon Farz ka aaj ka status khaali (clear) ho jayega.</div></div>
-    <div style="font-size:12px; opacity:0.75; margin-top:8px;">Yeh buttons sirf paanchon Farz par asar karte hain. Har namaz ko alag se bhi set kar sakte hain.</div>`;
+    <div style="font-size:12.5px; opacity:0.75; margin-top:8px;">Yeh buttons sirf paanchon Farz par asar karte hain. Har namaz ko alag se bhi set kar sakte hain.</div>`;
   document.getElementById('infoModal').classList.add('active');
   pushModalState();
 }
@@ -543,9 +543,13 @@ function statusKey(d, prayer){ return dayKey(d)+'_'+prayer; }
   });
 })();
 /* Haptic feedback: a short buzz on Android when a prayer is marked or a bead or option is tapped (iPhone ignores it) */
-function buzz(ms){ try{ if(navigator.vibrate) navigator.vibrate(ms); }catch(e){} }
+/* Named patterns so each kind of action has its own feel; Settings > Vibration aur Awaaz (state.haptics) switches all of them off */
+var HAPTIC = { tap:8, toggle:12, mark:[10, 30, 14], dismiss:[6, 28, 18], refresh:[14, 50, 30], done:[40, 40, 80] };
+function buzz(ms){ try{ if(typeof state !== 'undefined' && state && state.haptics === false) return; if(typeof ms === 'string') ms = HAPTIC[ms] || 8; if(navigator.vibrate) navigator.vibrate(ms); }catch(e){} }
 document.addEventListener('click', (e)=>{
-  if(e.target.closest('.tasbeeh-tap, .bulk-btn, .quiz-opt, .bm-btn, .switch, .lang-opt')) buzz(8);
+  if(e.target.closest('.qz-btn.done:not(:disabled), .mb-ok')) buzz('mark');
+  else if(e.target.closest('.switch, .roza-mini, .cr-tog, .cb-tog, .hc-tog')) buzz('toggle');
+  else if(e.target.closest('.tasbeeh-tap, .bulk-btn, .quiz-opt, .bm-btn, .lang-opt, .mb-qz')) buzz('tap');
 }, true);
 /* Fill and empty motion: a short window after any status change, so the dots, cards and calendar cells animate */
 let pendTimer = null;
@@ -810,7 +814,7 @@ function placeHomeCard(el){
 function homeCardSwipe(el, onHide){
   const reduced = ()=> document.body.classList.contains('calm') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   const hide = dir=>{
-    onHide();
+    onHide(); buzz('dismiss');
     if(reduced()){ el.remove(); return; }
     el.classList.remove('dragging'); el.classList.add('snap');
     el.style.transform = `translateX(${dir * 110}%)`; el.style.opacity = '0';
@@ -970,7 +974,7 @@ function renderHome(){
     } else if(p.key==='sehri' && !isFutureDate){
       const rozaOn = !!state.roza[dayKey(viewDate)];
       sehriHtml = `<div style="display:flex; align-items:center; gap:5px;">
-        <span style="font-size:10px; color:var(--sub); font-weight:600;">Roza</span>
+        <span style="font-size:11px; color:var(--sub); font-weight:600;">Roza</span>
         <div class="roza-mini ${rozaOn?'on':''}" id="rozaMiniBtn"><div class="roza-mini-knob"></div></div>
       </div>`;
     }
@@ -1237,7 +1241,7 @@ renderHome();
     ptr.style.transition = 'height .25s ease, opacity .25s ease';
     if(pull > 55){
       /* a real refresh: the page reloads, so the loading screen plays and any new app update is picked up */
-      ptr.classList.add('spin');
+      ptr.classList.add('spin'); buzz('refresh');
       try{ saveState(); }catch(e){}
       setTimeout(()=>{ try{ location.reload(); }catch(e){ homeFollowsToday = true; homeViewDate = operatingDate(new Date()); lastLiveKey = null; renderHome(); scheduleNotifications(true); ptr.classList.remove('spin', 'ready'); set(0); } }, 250);
     } else { set(0); ptr.classList.remove('ready'); }
@@ -1651,7 +1655,7 @@ function renderRamzan(){
         <button class="dot-btn ${st==='yellow'?'on-yellow':''}" data-p="${p}" data-s="yellow" title="Qaza Padhi">~</button>
         <button class="dot-btn ${st==='red'?'on-red':''}" data-p="${p}" data-s="red" title="Baaki Hai">⏳</button>
       </div>`;
-    row.innerHTML = `<span style="font-weight:700; font-size:13.5px; text-transform:capitalize; cursor:pointer;" data-info="${p}">${icon} ${p}</span>
+    row.innerHTML = `<span style="font-weight:700; font-size:14px; text-transform:capitalize; cursor:pointer;" data-info="${p}">${icon} ${p}</span>
       ${dotsHtml}`;
     row.querySelector('[data-info]').onclick = ()=> showInfoModal(p);
     listEl.appendChild(row);
@@ -1669,7 +1673,7 @@ function renderRamzan(){
   tRow.className='ramzan-card';
   tRow.style.margin='0 14px 8px';
   tRow.style.display='flex'; tRow.style.justifyContent='space-between'; tRow.style.alignItems='center'; tRow.style.padding='10px 14px';
-  tRow.innerHTML = `<span style="font-weight:700; font-size:13.5px;">📿 Taraabih</span>${tDotsHtml}`;
+  tRow.innerHTML = `<span style="font-weight:700; font-size:14px;">📿 Taraabih</span>${tDotsHtml}`;
   listEl.appendChild(tRow);
 
   listEl.querySelectorAll('.dot-btn').forEach(btn=>{
@@ -2446,8 +2450,8 @@ function showSetup(step){
     const a = azaanState();
     body = `<div class="su-ic">🔔</div><div class="su-title">${L({rur:'Azaan aur yaad-dahani', en:'Azaan and reminders'})}</div>
       <div class="ramzan-card" style="margin:0 0 12px;">
-        <div class="roza-toggle"><span style="font-size:13.5px; font-weight:700;">${L({rur:'Namaz ke waqt Azaan', en:'Azaan at prayer times'})}<span class="su-note">${L({rur:'Jab app khuli ho', en:'While the app is open'})}</span></span><div class="switch ${a.on?'on':''}" id="suAz"><div class="knob"></div></div></div>
-        <div class="roza-toggle"><span style="font-size:13.5px; font-weight:700;">${L({rur:'Farz namaz ki yaad-dahani', en:'Farz prayer reminders'})}<span class="su-note">${L({rur:'Notification', en:'Notification'})}</span></span><div class="switch ${state.notif.fard?'on':''}" id="suNotif"><div class="knob"></div></div></div>
+        <div class="roza-toggle"><span style="font-size:14px; font-weight:700;">${L({rur:'Namaz ke waqt Azaan', en:'Azaan at prayer times'})}<span class="su-note">${L({rur:'Jab app khuli ho', en:'While the app is open'})}</span></span><div class="switch ${a.on?'on':''}" id="suAz"><div class="knob"></div></div></div>
+        <div class="roza-toggle"><span style="font-size:14px; font-weight:700;">${L({rur:'Farz namaz ki yaad-dahani', en:'Farz prayer reminders'})}<span class="su-note">${L({rur:'Notification', en:'Notification'})}</span></span><div class="switch ${state.notif.fard?'on':''}" id="suNotif"><div class="knob"></div></div></div>
       </div>
       <div class="su-sub">${L({rur:'Yeh sab baad mein Settings mein badal sakte hain.', en:'You can change all of this later in Settings.'})}</div>
       <button class="backup-btn" id="suDone">${L({rur:'Shuru karein', en:'Get started'})} ✓</button>`;
@@ -2736,7 +2740,7 @@ function renderCalcSettings(){
     <div class="backup-note" style="margin-top:0;">${L({rur:"Hanafi: jab saaya cheez se do guna ho jaaye. Shafi'i: jab saaya cheez ke barabar ho. Shafi'i mein Asr lagbhag ek ghanta pehle shuru hoti hai.", en:"Hanafi: when a shadow is twice an object's length. Shafi'i: when it equals the length. Shafi'i Asr starts about an hour earlier."})}</div>
     <div class="section-title">${L({rur:'Hijri tareekh', en:'Hijri date'})}</div>
     <div class="ramzan-card" style="margin:0 0 8px;">
-      <div style="font-size:15px; font-weight:800; text-align:center; margin-bottom:10px;">${hd.day} ${hd.monthName} ${hd.year} AH</div>
+      <div style="font-size:16px; font-weight:800; text-align:center; margin-bottom:10px;">${hd.day} ${hd.monthName} ${hd.year} AH</div>
       <div class="hij-adj">${[-2,-1,0,1,2].map(v=>`<button data-hoff="${v}" class="${v===off?'on':''}">${v>0?'+':''}${v}</button>`).join('')}</div>
     </div>
     <div class="backup-note" style="margin-top:0;">${L({rur:'Chaand dikhne ke hisaab se agar aapke yahan tareekh ek do din aage ya peeche ho to yahan theek karein. Ramzan, Khaas Din aur Taareekh sab is ke saath badlenge.', en:'If your local moon sighting puts the date a day or two ahead or behind, adjust it here. Ramzan, Special Days and the Calendar all follow it.'})}</div>
@@ -2782,8 +2786,8 @@ function renderIqamahSettings(){
   const q = iqamahState();
   document.getElementById('detailBody').innerHTML = `
     <div class="ramzan-card" style="margin:0 0 14px;">
-      <div class="roza-toggle"><span style="font-size:13.5px; font-weight:700;">${L({rur:'Apni masjid ki jamaat ka waqt dikhayein', en:'Show my masjid\u2019s jamaat times'})}</span><div class="switch ${q.on?'on':''}" id="iqOn"><div class="knob"></div></div></div>
-      <div class="roza-toggle"><span style="font-size:13px; font-weight:600;">${L({rur:'Jamaat se pehle yaad-dahani', en:'Reminder before jamaat'})}</span>
+      <div class="roza-toggle"><span style="font-size:14px; font-weight:700;">${L({rur:'Apni masjid ki jamaat ka waqt dikhayein', en:'Show my masjid\u2019s jamaat times'})}</span><div class="switch ${q.on?'on':''}" id="iqOn"><div class="knob"></div></div></div>
+      <div class="roza-toggle"><span style="font-size:14px; font-weight:600;">${L({rur:'Jamaat se pehle yaad-dahani', en:'Reminder before jamaat'})}</span>
         <select id="iqRemind" class="az-select" style="flex:0 0 auto; width:auto;">${[0,5,10,15,20,30].map(m=>`<option value="${m}" ${q.remind===m?'selected':''}>${m ? m+' min' : L({rur:'Off', en:'Off'})}</option>`).join('')}</select></div>
     </div>
     <div class="backup-note" style="margin-top:0;">${L({rur:'Har namaz ke liye ya to jamaat ka waqt likhein, ya yeh ke Azaan ke kitne minute baad jamaat hoti hai.', en:'For each prayer, enter either the jamaat time, or how many minutes after the Azaan it starts.'})}</div>
@@ -2808,7 +2812,7 @@ function renderNafilSettings(){
   document.getElementById('detailTitle').textContent = L({rur:'Nafil Namaz', en:'Nafl Prayers'});
   document.getElementById('detailBody').innerHTML = `
     <div class="ramzan-card" style="margin:0 0 14px;">
-      <div class="roza-toggle"><span style="font-size:13.5px; font-weight:700;">${L({rur:'Nafil namaz bhi mark karein', en:'Mark nafl prayers too'})}</span><div class="switch ${nafilOn()?'on':''}" id="nafilSw"><div class="knob"></div></div></div>
+      <div class="roza-toggle"><span style="font-size:14px; font-weight:700;">${L({rur:'Nafil namaz bhi mark karein', en:'Mark nafl prayers too'})}</span><div class="switch ${nafilOn()?'on':''}" id="nafilSw"><div class="knob"></div></div></div>
     </div>
     <div class="backup-note">${L({rur:'On karne par Maskan par Ishraq, Chaast, Awwabin, Tahajjud aur Du\'a Qubooliyat ke saath ✓ (padh li) aur ✗ (nahi padhi) ke buttons aa jayenge. Taareekh mein yeh Farz ke gol nishaan ke neeche chhote ▲ nishaan se dikhengi (hara: padh li, laal: nahi padhi). Namaz Mode aur Farz ke hisaab (Paabandi, Jaiza) par is ka asar nahi hota.', en:'When on, Ishraq, Chaast, Awwabin, Tahajjud and Du\'a Qubooliyat get ✓ (prayed) and ✗ (not prayed) buttons on Home. In the Calendar they show as small ▲ marks under the round Farz dots (green: prayed, red: not prayed). Namaz Mode and the Farz statistics (streaks, reviews) are not affected.'})}</div>`;
   document.getElementById('nafilSw').onclick = ()=>{
@@ -2824,14 +2828,14 @@ function renderAzaanSettings(){
   const opts = (sel, k)=> azaanRecsFor(k).map(r=>`<option value="${r.id}" ${r.id===sel?'selected':''}>${r.ic} ${L({rur:r.rur, en:r.en})}${r.excerpt?' ('+L({rur:'hissa', en:'excerpt'})+')':''}</option>`).join('');
   document.getElementById('detailBody').innerHTML = `
     <div class="ramzan-card" style="margin:0 0 14px;">
-      <div class="roza-toggle"><span style="font-size:13.5px; font-weight:700;">${L({rur:'Namaz ke waqt Azaan chalaayein', en:'Play Azaan at prayer times'})}</span><div class="switch ${a.on?'on':''}" id="azOnSw"><div class="knob"></div></div></div>
-      <div class="roza-toggle"><span style="font-size:13px; font-weight:600;">${L({rur:'Sab namazon ke liye', en:'For all prayers'})}</span><div class="switch ${allOn?'on':''}" id="azAllSw"><div class="knob"></div></div></div>
-      <div class="roza-toggle"><span style="font-size:13px; font-weight:600;">🔊 ${L({rur:'Awaaz', en:'Volume'})}</span><input type="range" id="azVol" min="10" max="100" step="5" value="${Math.round((a.vol ?? 1)*100)}" class="az-vol"></div>
+      <div class="roza-toggle"><span style="font-size:14px; font-weight:700;">${L({rur:'Namaz ke waqt Azaan chalaayein', en:'Play Azaan at prayer times'})}</span><div class="switch ${a.on?'on':''}" id="azOnSw"><div class="knob"></div></div></div>
+      <div class="roza-toggle"><span style="font-size:14px; font-weight:600;">${L({rur:'Sab namazon ke liye', en:'For all prayers'})}</span><div class="switch ${allOn?'on':''}" id="azAllSw"><div class="knob"></div></div></div>
+      <div class="roza-toggle"><span style="font-size:14px; font-weight:600;">🔊 ${L({rur:'Awaaz', en:'Volume'})}</span><input type="range" id="azVol" min="10" max="100" step="5" value="${Math.round((a.vol ?? 1)*100)}" class="az-vol"></div>
       <button class="quran-tool" id="azFajrOnly" style="width:100%; margin-top:6px;">🌅 ${L({rur:'Sirf Fajr ki Azaan', en:'Fajr Azaan only'})}</button>
     </div>
     <div class="section-title" style="margin-top:0;">${L({rur:'Har namaz ki Azaan', en:'Azaan for each prayer'})}</div>
     ${FIVE.map(k=>`<div class="ramzan-card az-pray" style="margin:0 0 10px;">
-      <div class="roza-toggle" style="padding:0 0 8px;"><span style="font-size:13.5px; font-weight:700;">${(PRAYER_META[k]||{}).icon||''} ${PRAYER_LABEL[k]}</span><div class="switch ${a.prayers[k]?'on':''}" data-az-pray="${k}"><div class="knob"></div></div></div>
+      <div class="roza-toggle" style="padding:0 0 8px;"><span style="font-size:14px; font-weight:700;">${(PRAYER_META[k]||{}).icon||''} ${PRAYER_LABEL[k]}</span><div class="switch ${a.prayers[k]?'on':''}" data-az-pray="${k}"><div class="knob"></div></div></div>
       <div class="az-pick-row">
         <select class="az-select" data-az-pick="${k}">${opts(a.pick[k], k)}</select>
         <button class="az-play ${azaanPlayingId===a.pick[k]?'on':''}" data-id="${a.pick[k]}">${azaanPlayingId===a.pick[k]?'■':'▶'}</button>
@@ -3412,7 +3416,7 @@ function renderQuranHome(){
       <div class="more-item" id="qhSigns"><div class="ic">🛑</div><div class="lbl">${L({rur:"Qur'an ki Alamaat", en:'Signs in the Quran'})}<span class="lblSub">${L({rur:'Kahan rukna hai, kahan nahi, aur page ke nishaan', en:'Where to stop, where not to, and page marks'})}</span></div><div class="chev">›</div></div>
       <div class="more-item" id="qhRules"><div class="ic">📘</div><div class="lbl">${L({rur:'Tajweed ke Qawaid', en:'Tajweed Rules'})}<span class="lblSub">${L({rur:'Har rang ka matlab, aasaan Roman Urdu mein', en:'What each colour means, in simple words'})}</span></div><div class="chev">›</div></div>
     </div>
-    <div class="ramzan-card" style="margin:4px 14px 12px;"><div class="roza-toggle"><span style="font-size:13.5px; font-weight:700;">🔈 ${L({rur:'Page palatne ki awaaz', en:'Page-turn sound'})}</span><div class="switch ${state.quranTurnSound?'on':''}" id="qhSoundSw"><div class="knob"></div></div></div></div>`;
+    <div class="ramzan-card" style="margin:4px 14px 12px;"><div class="roza-toggle"><span style="font-size:14px; font-weight:700;">🔈 ${L({rur:'Page palatne ki awaaz', en:'Page-turn sound'})}</span><div class="switch ${state.quranTurnSound?'on':''}" id="qhSoundSw"><div class="knob"></div></div></div></div>`;
   document.getElementById('qhNormal').onclick = ()=>{ state.quranEd = 'normal'; saveState(); renderQuranReader(); };
   document.getElementById('qhTajweed').onclick = ()=>{ state.quranEd = 'tajweed'; saveState(); renderQuranReader(); };
   document.getElementById('qhSigns').onclick = renderQuranSigns;
@@ -3475,7 +3479,7 @@ function renderQuranIndex(kind){
         <div class="qi-page">${L({rur:'Page', en:'Page'})} ${x.page}</div>
       </div>`).join('')}</div>
     <div class="ramzan-card" style="margin:14px 14px 10px;">
-      <div style="font-size:13px; font-weight:800; margin-bottom:4px;">⬇️ ${L({rur:"Poora Qur'an offline", en:'Whole Quran offline'})} · ${quranEdLabel()}</div>
+      <div style="font-size:14px; font-weight:800; margin-bottom:4px;">⬇️ ${L({rur:"Poora Qur'an offline", en:'Whole Quran offline'})} · ${quranEdLabel()}</div>
       <div class="su-sub" id="qDlMsg" style="text-align:left;">…</div>
       <button class="backup-btn" id="qDlBtn" style="margin-top:8px;"></button>
     </div>`;
@@ -4520,8 +4524,8 @@ function renderMythBusters(){
   document.getElementById('detailBody').innerHTML = `
     <div style="text-align:center; padding:16px 10px 6px;">
       <div style="font-size:40px; margin-bottom:8px;">💡</div>
-      <div style="font-size:15px; font-weight:700; margin-bottom:4px;">Ghalat Fehmi Ka Izala</div>
-      <div style="font-size:13px; color:var(--sub); margin-bottom:18px;">50 Islami ghalat-fehmiyon ka izala</div>
+      <div style="font-size:16px; font-weight:700; margin-bottom:4px;">Ghalat Fehmi Ka Izala</div>
+      <div style="font-size:14px; color:var(--sub); margin-bottom:18px;">50 Islami ghalat-fehmiyon ka izala</div>
     </div>
     <button class="quiz-cat-btn" id="mythModeRead" style="border-color:var(--accent);">
       <span class="quiz-cat-ic">📖</span>
@@ -4540,8 +4544,8 @@ function renderMythCountSelect(){
   document.getElementById('detailBody').innerHTML = `
     <div style="text-align:center; padding:30px 10px;">
       <div style="font-size:40px; margin-bottom:10px;">💡</div>
-      <div style="font-size:15px; font-weight:700; margin-bottom:6px;">Quiz Mode</div>
-      <div style="font-size:13px; color:var(--sub); margin-bottom:24px;">Kitne sawal khelna chahte hain?</div>
+      <div style="font-size:16px; font-weight:700; margin-bottom:6px;">Quiz Mode</div>
+      <div style="font-size:14px; color:var(--sub); margin-bottom:24px;">Kitne sawal khelna chahte hain?</div>
       <div style="display:flex; gap:12px; justify-content:center;">
         <button id="myth5" class="quiz-count-btn c5">5 Sawal</button>
         <button id="myth10" class="quiz-count-btn c10">10 Sawal</button>
@@ -4605,8 +4609,8 @@ function renderMythQuizResult(){
     <div style="text-align:center; padding:30px 10px;">
       <div style="font-size:44px; margin-bottom:10px;">🏆</div>
       <div style="font-size:26px; font-weight:800; margin-bottom:4px;">${qs.score} / ${qs.questions.length}</div>
-      <div style="font-size:13px; color:var(--sub); margin-bottom:6px;">${pct}% Sahi Jawab</div>
-      <div style="font-size:13.5px; margin-bottom:18px;">${msg}</div>
+      <div style="font-size:14px; color:var(--sub); margin-bottom:6px;">${pct}% Sahi Jawab</div>
+      <div style="font-size:14px; margin-bottom:18px;">${msg}</div>
       ${qs.wrong.length ? `<button id="mythReviewBtn" class="res-btn">❌ Galat Jawabon ka Jaiza (${qs.wrong.length})</button>` : ''}
       <button id="mythQuizRetry" class="res-btn">Wapas</button>
     </div>
@@ -4721,14 +4725,14 @@ function renderQuizCountSelect(cat){
   body.innerHTML = `
     <div style="text-align:center; padding:26px 10px;">
       <div style="font-size:40px; margin-bottom:10px;">${cat==='__all__'?'🌐':(QUIZ_CAT_ICON[cat]||'❓')}</div>
-      <div style="font-size:15px; font-weight:700; margin-bottom:6px;">${label}</div>
+      <div style="font-size:16px; font-weight:700; margin-bottom:6px;">${label}</div>
       <div class="qz-lv-lbl">${L({rur:'Kaun se sawal?', en:'Which questions?'})}</div>
       <div class="qz-lv">${LV.map(([k,ic,n])=>`<button type="button" data-lv="${k}" class="${quizLevel===k?'on':''}" ${lv[k].length ? '' : 'disabled'}><span>${ic}</span><b>${n}</b><em>${lv[k].length}</em></button>`).join('')}</div>
       <div class="qz-lv-note">${L({rur:'Naye: abhi tak nahi khele. Kamzor: galat hue, abhi 2 baar lagataar sahi nahi. Pakke: 2 baar lagataar sahi. Ye aapke apne jawabon se banta hai.', en:'New: not played yet. Weak: missed and not yet right twice in a row. Solid: right twice in a row. Based on your own answers.'})}</div>
       <div class="qz-auto"><span class="qz-opt-txt">⏱️ ${L({rur:'Timer (har sawal)', en:'Timer (per question)'})}</span><div class="qz-seg" id="quizTimerSeg">${QZ_TIMER.map(n=>`<button type="button" data-s="${n}" class="${quizSecsPref()===n?'on':''}">${n ? n + L({rur:' sec', en:' s'}) : L({rur:'Band', en:'Off'})}</button>`).join('')}</div></div>
       <div class="qz-auto"><span class="qz-opt-txt">⏭️ ${L({rur:'Agla sawal khud khule', en:'Next question opens by itself'})}</span><div class="qz-seg" id="quizAutoSeg">${QZ_AUTO.map(n=>`<button type="button" data-s="${n}" class="${(QZ_AUTO.includes(state.quizAutoSecs) ? state.quizAutoSecs : 0)===n?'on':''}">${n ? n + L({rur:' sec', en:' s'}) : L({rur:'Band', en:'Off'})}</button>`).join('')}</div></div>
       <div class="qz-lv-note" style="margin-top:6px;">💡 ${L({rur:'Hint: 5 sawal mein 2, 10 sawal mein 4 (50-50, Sandarbh, Skip, +10s, Do mauka). Ek sawal par ek hi hint. Hint se sahi jawab dene par wo sawal "Pakke" mein nahi ginta.', en:'Hints: 2 in 5 questions, 4 in 10 (50-50, Clue, Skip, +10s, 2 chances). One hint per question. A correct answer that used a hint does not count towards "Solid".'})}</div>
-      <div style="font-size:13px; color:var(--sub); margin:18px 0 14px;">${L({rur:'Kitne sawal khelna chahte hain?', en:'How many questions?'})}</div>
+      <div style="font-size:14px; color:var(--sub); margin:18px 0 14px;">${L({rur:'Kitne sawal khelna chahte hain?', en:'How many questions?'})}</div>
       <div style="display:flex; gap:12px; justify-content:center;">
         <button id="quiz5" class="quiz-count-btn c5" ${pool.length ? '' : 'disabled'}>${Math.min(5, pool.length)} ${L({rur:'Sawal', en:'Questions'})}</button>
         <button id="quiz10" class="quiz-count-btn c10" ${pool.length >= 10 ? '' : 'disabled'}>10 ${L({rur:'Sawal', en:'Questions'})}</button>
@@ -5011,9 +5015,9 @@ function renderQuizResult(){
     <div style="text-align:center; padding:30px 10px;">
       <div style="font-size:44px; margin-bottom:10px;">🏆</div>
       <div style="font-size:26px; font-weight:800; margin-bottom:4px;">${qs.score} / ${qs.questions.length}</div>
-      <div style="font-size:13px; color:var(--sub); margin-bottom:6px;">${pct}% Sahi Jawab</div>
-      <div style="font-size:13.5px; margin-bottom:18px;">${msg}</div>
-      ${qs.best >= 2 ? `<div style="font-size:13px; font-weight:700; margin-bottom:14px;">🔥 ${L({rur:'Sabse lambi streak', en:'Longest streak'})}: ${qs.best}</div>` : ''}
+      <div style="font-size:14px; color:var(--sub); margin-bottom:6px;">${pct}% Sahi Jawab</div>
+      <div style="font-size:14px; margin-bottom:18px;">${msg}</div>
+      ${qs.best >= 2 ? `<div style="font-size:14px; font-weight:700; margin-bottom:14px;">🔥 ${L({rur:'Sabse lambi streak', en:'Longest streak'})}: ${qs.best}</div>` : ''}
       ${qs.hooks.summary ? qs.hooks.summary() : ''}
       ${qs.wrong.length ? `<button id="quizReviewBtn" class="res-btn">❌ Galat Jawabon ka Jaiza (${qs.wrong.length})</button>
       <button id="quizRedoWrongBtn" class="res-btn">🔁 Sirf Galat Sawal Dobara</button>` : ''}
@@ -5125,12 +5129,12 @@ function renderMoreSettings(){
   function renderNotifPane(){
     pane.innerHTML = `
       <div class="ramzan-card" style="margin:0 0 14px;">
-        <div style="font-size:12px; color:var(--sub); margin-bottom:10px;">${notifPermLabel()}</div>
-        <div style="font-size:11.5px; line-height:1.5; color:var(--sub); margin:-4px 0 12px; padding:8px 10px; border-radius:10px; background:color-mix(in srgb, var(--yellow) 12%, var(--card2));">ℹ️ ${L({rur:'Yaad-dahaniyan aur Azaan tabhi chalte hain jab Waqt24 khula ho ya phone ke background mein chal raha ho. App band kar dene par browser unhe nahi bhej sakta, isliye zaroori waqt par phone ka alarm bhi lagaaiye.', en:'Reminders and Azaan only play while Waqt24 is open or running in the background. Once the app is fully closed, the browser cannot send them, so keep a phone alarm for prayers you must not miss.'})}</div>
-        ${!granted && canNotify && Notification.permission!=='denied' ? `<button id="notifPermBtn" style="width:100%; padding:11px; border-radius:10px; border:1px solid var(--line); background:var(--accent); color:var(--fardText); font-size:13px; font-weight:700; cursor:pointer; margin-bottom:12px;">🔔 Yaad-dahaniyan On Karein</button>` : ''}
+        <div style="font-size:12.5px; color:var(--sub); margin-bottom:10px;">${notifPermLabel()}</div>
+        <div style="font-size:11px; line-height:1.5; color:var(--sub); margin:-4px 0 12px; padding:8px 10px; border-radius:10px; background:color-mix(in srgb, var(--yellow) 12%, var(--card2));">ℹ️ ${L({rur:'Yaad-dahaniyan aur Azaan tabhi chalte hain jab Waqt24 khula ho ya phone ke background mein chal raha ho. App band kar dene par browser unhe nahi bhej sakta, isliye zaroori waqt par phone ka alarm bhi lagaaiye.', en:'Reminders and Azaan only play while Waqt24 is open or running in the background. Once the app is fully closed, the browser cannot send them, so keep a phone alarm for prayers you must not miss.'})}</div>
+        ${!granted && canNotify && Notification.permission!=='denied' ? `<button id="notifPermBtn" style="width:100%; padding:11px; border-radius:10px; border:1px solid var(--line); background:var(--accent); color:var(--fardText); font-size:14px; font-weight:700; cursor:pointer; margin-bottom:12px;">🔔 Yaad-dahaniyan On Karein</button>` : ''}
         ${NOTIF_CATS.map(c=>`
           <div class="roza-toggle" style="padding:8px 0;">
-            <span style="font-size:13px; font-weight:600;">${c.label}<span style="display:block; font-size:10.5px; color:var(--sub); font-weight:500; margin-top:2px;">${c.sub}</span></span>
+            <span style="font-size:14px; font-weight:600;">${c.label}<span style="display:block; font-size:11px; color:var(--sub); font-weight:500; margin-top:2px;">${c.sub}</span></span>
             <div class="switch ${state.notif[c.key]?'on':''}" data-notif-cat="${c.key}"><div class="knob"></div></div>
           </div>
         `).join('')}
@@ -5139,15 +5143,15 @@ function renderMoreSettings(){
       <div class="ramzan-card" style="margin:0 0 14px;">
         ${LEARN_NOTIF.map(c=>`
           <div class="roza-toggle" style="padding:8px 0;">
-            <span style="font-size:13px; font-weight:600;">${c.label}<span style="display:block; font-size:10.5px; color:var(--sub); font-weight:500; margin-top:2px;">${c.sub}</span></span>
+            <span style="font-size:14px; font-weight:600;">${c.label}<span style="display:block; font-size:11px; color:var(--sub); font-weight:500; margin-top:2px;">${c.sub}</span></span>
             <div class="switch ${state.notif[c.key]?'on':''}" data-notif-cat="${c.key}"><div class="knob"></div></div>
           </div>
         `).join('')}
         <div class="roza-toggle" style="padding:8px 0;">
-          <span style="font-size:13px; font-weight:600;">Yaad-dahani ka waqt</span>
-          <input type="time" id="learnTimeInput" value="${state.notif.learnTime || '08:00'}" style="padding:6px 8px; border-radius:8px; border:1px solid var(--line); background:var(--card2); color:var(--text); font-size:13px;">
+          <span style="font-size:14px; font-weight:600;">Yaad-dahani ka waqt</span>
+          <input type="time" id="learnTimeInput" value="${state.notif.learnTime || '08:00'}" style="padding:6px 8px; border-radius:8px; border:1px solid var(--line); background:var(--card2); color:var(--text); font-size:14px;">
         </div>
-        <div style="font-size:10.5px; color:var(--sub); margin-top:6px;">Yaad-dahani tab aati hai jab app khuli ho ya background mein ho.</div>
+        <div style="font-size:11px; color:var(--sub); margin-top:6px;">Yaad-dahani tab aati hai jab app khuli ho ya background mein ho.</div>
       </div>
       <div id="notifExtra"></div>
     `;
@@ -5177,13 +5181,13 @@ function renderMoreSettings(){
       <div class="ramzan-card" style="margin:0 0 14px;">
         <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:8px;">
           <div>
-            <div style="font-size:13.5px; font-weight:700; margin-bottom:2px;">📍 ${loc.name}</div>
-            <div style="font-size:11.5px; color:var(--sub); margin-bottom:12px;">${loc.lat.toFixed(4)}, ${loc.lon.toFixed(4)} ${loc.source==='gps' ? '(GPS)' : ''}</div>
+            <div style="font-size:14px; font-weight:700; margin-bottom:2px;">📍 ${loc.name}</div>
+            <div style="font-size:11px; color:var(--sub); margin-bottom:12px;">${loc.lat.toFixed(4)}, ${loc.lon.toFixed(4)} ${loc.source==='gps' ? '(GPS)' : ''}</div>
           </div>
           <button id="saveLocBtn" title="Is jagah ko save karein" style="flex:0 0 auto; width:34px; height:34px; border-radius:10px; border:1px solid var(--line); background:var(--card2); color:var(--text); font-size:16px; cursor:pointer;">${(state.savedLocations||[]).some(c=>c.name===loc.name && c.lat===loc.lat && c.lon===loc.lon) ? '★' : '☆'}</button>
         </div>
-        <button id="gpsBtn" style="width:100%; padding:11px; border-radius:10px; border:1px solid var(--line); background:var(--accent); color:var(--fardText); font-size:13px; font-weight:700; cursor:pointer;">📡 GPS Se Location Lein</button>
-        <div id="gpsStatus" style="font-size:11.5px; color:var(--sub); margin-top:8px;"></div>
+        <button id="gpsBtn" style="width:100%; padding:11px; border-radius:10px; border:1px solid var(--line); background:var(--accent); color:var(--fardText); font-size:14px; font-weight:700; cursor:pointer;">📡 GPS Se Location Lein</button>
+        <div id="gpsStatus" style="font-size:11px; color:var(--sub); margin-top:8px;"></div>
       </div>
       ${(state.savedLocations||[]).length ? `
       <div class="section-title" style="margin-top:0;">Aapki Saved Jagah</div>
@@ -5193,7 +5197,7 @@ function renderMoreSettings(){
       <div class="search-bar" style="margin:0 0 10px;"><input id="citySearchInput" placeholder="Shehar dhoondhiye..." value="${citySearch}"></div>
       <div id="cityList"></div>
       <div class="section-title">Hisaab</div>
-      <div style="font-size:13px; line-height:1.8; color:var(--sub); padding-bottom:10px;">
+      <div style="font-size:14px; line-height:1.8; color:var(--sub); padding-bottom:10px;">
         Fajr Angle: 18 darja &nbsp;|&nbsp; Isha Angle: 17 darja<br>
         Asr Hisaab: ${state.asrMethod==='shafi' ? "Shafi'i" : 'Hanafi'} · Hijri: ${hijriOffset()>0?'+':''}${hijriOffset()} din<br>
         <span style="color:var(--text)">${L({rur:'Settings › Namaz ka Hisaab', en:'Settings › Prayer Calculation'})}</span> ${L({rur:'mein badal sakte hain.', en:'to change these.'})}
@@ -5265,7 +5269,7 @@ function renderMoreSettings(){
     row.style.justifyContent = 'space-between';
     row.style.alignItems = 'center';
     if(isActive){ row.style.borderColor = 'var(--accent)'; }
-    row.innerHTML = `<span style="font-size:13.5px; font-weight:600;">${c.name}${c.state ? `<span style="color:var(--sub); font-weight:500;"> - ${c.state}</span>` : ''}</span>${isActive ? '<span style="color:var(--accentInk); font-size:13px;">✓</span>' : ''}`;
+    row.innerHTML = `<span style="font-size:14px; font-weight:600;">${c.name}${c.state ? `<span style="color:var(--sub); font-weight:500;"> - ${c.state}</span>` : ''}</span>${isActive ? '<span style="color:var(--accentInk); font-size:14px;">✓</span>' : ''}`;
     row.onclick = ()=>{
       state.location = {name:c.name, lat:c.lat, lon:c.lon, state:c.state, source:'manual'};
       saveState();
@@ -5301,8 +5305,8 @@ function renderMoreSettings(){
       const row = document.createElement('div');
       row.className = 'hadees-item';
       row.style.cssText = 'margin:0 0 8px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:8px;'+(isActive?' border-color:var(--accent);':'');
-      row.innerHTML = `<span style="font-size:13.5px; font-weight:600; flex:1;">⭐ ${c.name}${c.state ? `<span style="color:var(--sub); font-weight:500;"> - ${c.state}</span>` : ''}${isActive ? ' <span style="color:var(--accentInk);">✓</span>' : ''}</span>
-        <button data-rm="1" title="Hatayein" style="flex:0 0 auto; width:26px; height:26px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--sub); font-size:12px; cursor:pointer;">✕</button>`;
+      row.innerHTML = `<span style="font-size:14px; font-weight:600; flex:1;">⭐ ${c.name}${c.state ? `<span style="color:var(--sub); font-weight:500;"> - ${c.state}</span>` : ''}${isActive ? ' <span style="color:var(--accentInk);">✓</span>' : ''}</span>
+        <button data-rm="1" title="Hatayein" style="flex:0 0 auto; width:26px; height:26px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--sub); font-size:12.5px; cursor:pointer;">✕</button>`;
       row.onclick = (e)=>{
         if(e.target.closest('[data-rm]')) return;
         state.location = {name:c.name, lat:c.lat, lon:c.lon, state:c.state, source:'manual'};
@@ -5368,7 +5372,7 @@ function renderMoreRamzan(){
     <div class="section-title" style="margin-top:0;">Aaj ka Roza</div>
     <div class="ramzan-card" style="margin:0 0 14px;">
       <div class="roza-toggle">
-        <span style="font-size:13.5px; font-weight:600;" id="rozaLabel">Roza Rakha</span>
+        <span style="font-size:14px; font-weight:600;" id="rozaLabel">Roza Rakha</span>
         <div class="switch" id="rozaSwitch"><div class="knob"></div></div>
       </div>
     </div>
@@ -5451,7 +5455,7 @@ const ABOUT_LINKEDIN = 'https://www.linkedin.com/in/mdzainulali/';
 function renderMoreAbout(){
   document.getElementById('detailTitle').textContent="Iske Baare Mein";
   document.getElementById('detailBody').innerHTML = `
-    <div style="font-size:13.5px; line-height:1.8; color:var(--sub);">
+    <div style="font-size:14px; line-height:1.8; color:var(--sub);">
       ${L({rur:'Namaz Timer App: Aapki roz ki namaz, sehri, iftar aur nawafil ke auqaat ek nazar mein.', en:'Namaz Timer App: your daily prayer, sehri, iftar and nafl times at a glance.'})}<br><br>
       ${L({rur:'Banaya gaya hai mohabbat se, taake har Musalman apni namaz waqt par ada kar sake. Allah hum sabko namaz ki hifazat karne ki taufeeq de. Ameen.', en:'Made with love so that every Muslim can pray on time. May Allah give us all the ability to guard our prayers. Ameen.'})}
     </div>
@@ -5550,7 +5554,7 @@ function weekSummaryHtml(){
   const weak = FIVE.slice().sort((a,b)=>per[b]-per[a])[0], weakN = per[weak];
   return `<div class="ramzan-card" style="margin:0 14px 12px;">
     <div class="streak-top"><div class="streak-big">🔥 <b>${cur}</b><small>${L({rur:'din ki lagataar', en:'day streak'})}</small></div><div class="streak-best">${L({rur:'Sabse lambi', en:'Best'})}: <b>${best}</b></div></div>
-    <div style="font-size:13px; font-weight:800; margin:12px 0 8px;">${L({rur:'Is hafte ka khulasa', en:'This week at a glance'})} · ${total}/35</div>
+    <div style="font-size:14px; font-weight:800; margin:12px 0 8px;">${L({rur:'Is hafte ka khulasa', en:'This week at a glance'})} · ${total}/35</div>
     <div class="wk-bars">${days.map(x=>`<div class="wk-col ${x.today?'today':''}"><div class="wk-bar"><i style="height:${x.n/5*100}%"></i></div><small>${x.n}</small><small>${L7[x.d.getDay()]}</small></div>`).join('')}</div>
     ${weakN > 0 ? `<div class="streak-tip">${(PRAYER_META[weak]&&PRAYER_META[weak].icon)||''} ${L({rur:`${weak.charAt(0).toUpperCase()+weak.slice(1)} is hafte ${weakN} baar chhooti. Us par khaas dhyaan dein.`, en:`${weak.charAt(0).toUpperCase()+weak.slice(1)} was missed ${weakN} time${weakN>1?'s':''} this week. Give it extra care.`})}</div>` : (total >= 35 ? `<div class="streak-tip">${L({rur:'MashaAllah! Poore hafte ki saari namazein.', en:'MashaAllah! Every prayer this week.'})}</div>` : '')}
   </div>`;
@@ -5564,7 +5568,7 @@ function goalWeekCardHtml(){
   }
   const L7 = ['S','M','T','W','T','F','S'];
   return `<div class="ramzan-card" style="margin:0 14px 12px;">
-    <div style="font-size:13px; font-weight:800; margin-bottom:10px;">${L({rur:'Rozana Hadaf: pichle 7 din', en:'Daily Goal: last 7 days'})}</div>
+    <div style="font-size:14px; font-weight:800; margin-bottom:10px;">${L({rur:'Rozana Hadaf: pichle 7 din', en:'Daily Goal: last 7 days'})}</div>
     <div class="goal-week" style="margin-top:0;">${days.map(x=>`<div class="goal-day ${x.done===x.total?'ok':''} ${x.today?'today':''}"><i></i><small>${L7[x.d.getDay()]}</small><small style="font-weight:600;">${x.done}/${x.total}</small></div>`).join('')}</div>
   </div>`;
 }
@@ -5643,7 +5647,7 @@ function renderStats(){
 
     <div class="ramzan-card" style="margin:0 0 14px; text-align:center;">
       <div style="font-size:32px; font-weight:800; color:var(--accentInk);">${pct}%</div>
-      <div style="font-size:12px; color:var(--sub); margin-top:2px;">Farz Namaz waqt par mukammal (${totalGreen}/${totalPossible})</div>
+      <div style="font-size:12.5px; color:var(--sub); margin-top:2px;">Farz Namaz waqt par mukammal (${totalGreen}/${totalPossible})</div>
     </div>
 
     <div class="ramzan-card" style="margin:0 0 14px;">
@@ -5815,12 +5819,12 @@ function renderQibla(){
           <circle cx="100" cy="100" r="5" fill="var(--accent)"/>
         </svg>
       </div>
-      <div style="font-size:13px; color:var(--text); margin-top:16px; font-weight:700;">Qibla: ${Math.round(bearing)}° (Shumaal se) · Kaaba ${Math.round(qiblaDistanceKm(loc.lat, loc.lon)).toLocaleString('en-US')} km door</div>
+      <div style="font-size:14px; color:var(--text); margin-top:16px; font-weight:700;">Qibla: ${Math.round(bearing)}° (Shumaal se) · Kaaba ${Math.round(qiblaDistanceKm(loc.lat, loc.lon)).toLocaleString('en-US')} km door</div>
       <div id="qiblaOff" class="qibla-off" aria-live="polite"></div>
-      <div id="qiblaStatus" style="font-size:11.5px; color:var(--sub); margin-top:6px; line-height:1.6;">
+      <div id="qiblaStatus" style="font-size:11px; color:var(--sub); margin-top:6px; line-height:1.6;">
         Compass on karne ke liye button dabayein, ya phone ko flat rakh kar upar diya hua angle khud North se naapein.
       </div>
-      <button id="qiblaCompassBtn" style="margin-top:14px; padding:10px 20px; border-radius:10px; border:1px solid var(--line); background:var(--accent); color:var(--fardText); font-size:13px; font-weight:700; cursor:pointer;">🧭 Compass On Karein</button>
+      <button id="qiblaCompassBtn" style="margin-top:14px; padding:10px 20px; border-radius:10px; border:1px solid var(--line); background:var(--accent); color:var(--fardText); font-size:14px; font-weight:700; cursor:pointer;">🧭 Compass On Karein</button>
     </div>
   `;
   const needle = document.getElementById('qiblaNeedle');
@@ -6213,7 +6217,7 @@ function renderZikrProfileList(){
         <div class="zpProgWrap"><div style="width:${pct}%;"></div></div>
         <div class="zpCount">${done}/${total} zikr mukammal (aaj)</div>
       </div>
-      <button class="bulk-btn bulk-clear" data-pfreset="${pf.id}" title="Aaj ka reset karein" style="width:26px; height:26px; font-size:12px; flex:0 0 auto;">↺</button>
+      <button class="bulk-btn bulk-clear" data-pfreset="${pf.id}" title="Aaj ka reset karein" style="width:26px; height:26px; font-size:12.5px; flex:0 0 auto;">↺</button>
       <div class="chev">›</div>
     </div>`;
   }).join('');
@@ -8937,6 +8941,7 @@ function reloadSmooth(backToSettings){
   window.setHeroSession = function(m){ heroSession = (m === (state.heroMode || 'full')) ? null : m; const el = document.getElementById('homeHero'); if(el){ el.dataset.k = ''; el.style.transform = ''; el.style.opacity = ''; } try{ renderHero(true); }catch(e){} };
   // ✕ and swipe step the card down for this visit only: full → slim strip → off (Settings → Home Card keeps it permanently)
   function stepDown(el, dir){
+    buzz('dismiss');
     const next = heroMode() === 'full' ? 'strip' : 'off';
     if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){ setHeroSession(next); return; }
     el.classList.remove('dragging'); el.classList.add('snap');
@@ -9743,7 +9748,7 @@ function renderMasjid(){
       <div class="masjid-msg" id="masjidMsg"></div>
     </div>
     <div class="masjid-card soft">
-      <div class="masjid-h" style="font-size:15px;">⏰ ${L({rur:'Apni masjid ki jamaat ka waqt', en:'Your masjid’s jamaat times'})}</div>
+      <div class="masjid-h" style="font-size:16px;">⏰ ${L({rur:'Apni masjid ki jamaat ka waqt', en:'Your masjid’s jamaat times'})}</div>
       <p>${L({rur:'Jamaat ka waqt set karein, Home par jamaat ki yaad-dahani milegi.', en:'Set the jamaat times and get a jamaat reminder on Home.'})}</p>
       <button type="button" class="masjid-btn" id="masjidJamaat">${L({rur:'Jamaat settings kholein', en:'Open jamaat settings'})}</button>
     </div>`;
@@ -15749,7 +15754,7 @@ xState();
 const xIcon = k=> (PRAYER_META[k] && PRAYER_META[k].icon) || '🕌';
 const xLabel = k=> (typeof PRAYER_LABEL !== 'undefined' && PRAYER_LABEL[k]) || k;
 const xSw = (id, on)=> `<div class="switch ${on ? 'on' : ''}" id="${id}" role="switch" aria-checked="${on ? 'true' : 'false'}" tabindex="0"><div class="knob"></div></div>`;
-const xRow = (title, sub, ctl)=> `<div class="roza-toggle" style="padding:8px 0; gap:10px;"><span style="font-size:13px; font-weight:600;">${title}${sub ? `<span style="display:block; font-size:10.5px; color:var(--sub); font-weight:500; margin-top:2px;">${sub}</span>` : ''}</span>${ctl}</div>`;
+const xRow = (title, sub, ctl)=> `<div class="roza-toggle" style="padding:8px 0; gap:10px;"><span style="font-size:14px; font-weight:600;">${title}${sub ? `<span style="display:block; font-size:11px; color:var(--sub); font-weight:500; margin-top:2px;">${sub}</span>` : ''}</span>${ctl}</div>`;
 function xResched(){ try{ scheduleNotifications(true); }catch(e){} try{ if(typeof nativeSchedule === 'function') nativeSchedule(true); }catch(e){} try{ silentSync(true); }catch(e){} }
 function xIsNative(){ try{ return !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()); }catch(e){ return false; } }
 
@@ -15806,7 +15811,7 @@ function renderNotifExtras(box){
     <div class="section-title" style="margin-top:0;">${L({rur:'Azaan se pehle yaad-dahani', en:'Reminder before Azaan'})}</div>
     <div class="ramzan-card" style="margin:0 0 14px;">
       ${FIVE.map(k=> xRow(`${xIcon(k)} ${xLabel(k)}`, '', `<select class="az-select" data-pre="${k}" style="flex:0 0 auto; width:auto;">${opts.map(m=>`<option value="${m}" ${(+state.preAzan[k]||0)===m ? 'selected' : ''}>${m ? m + ' min ' + L({rur:'pehle', en:'before'}) : L({rur:'Off', en:'Off'})}</option>`).join('')}</select>`)).join('')}
-      <div style="font-size:10.5px; color:var(--sub); margin-top:6px;">${L({rur:'Juma ke din Zuhr wali yaad-dahani "Juma" ke naam se aati hai.', en:'On Fridays the Zuhr reminder is labelled Jumu\u2019ah.'})}</div>
+      <div style="font-size:11px; color:var(--sub); margin-top:6px;">${L({rur:'Juma ke din Zuhr wali yaad-dahani "Juma" ke naam se aati hai.', en:'On Fridays the Zuhr reminder is labelled Jumu\u2019ah.'})}</div>
     </div>
     <div class="section-title" style="margin-top:0;">${L({rur:'Juma ki tayyari', en:'Jumu\u2019ah preparation'})}</div>
     <div class="ramzan-card" style="margin:0 0 14px;">
@@ -15948,7 +15953,7 @@ function renderSafarBar(isToday, intro){
   const reduced = ()=> document.body.classList.contains('calm') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   if(intro && !reduced()){ el.classList.add('intro'); el.addEventListener('animationend', function f(e){ if(e.animationName === 'heroIntro'){ el.classList.remove('intro'); el.removeEventListener('animationend', f); } }); }
   const hide = dir=>{
-    safarStripHidden = true;
+    safarStripHidden = true; buzz('dismiss');
     if(reduced()){ el.remove(); return; }
     el.classList.remove('dragging'); el.classList.add('snap');
     el.style.transform = `translateX(${dir * 110}%)`; el.style.opacity = '0';
@@ -15987,7 +15992,7 @@ function renderSafarScreen(){
   }
   const manualHtml = `
     <div class="ramzan-card x-safar-sw ${on ? 'on' : ''}" style="margin:0 0 12px;">
-      <div class="roza-toggle" style="padding:4px 0;"><span><span style="font-size:24px; vertical-align:middle;">🧳</span> <b style="font-size:15px;">${L({rur:'Safar mode', en:'Travel mode'})}</b><span style="display:block; font-size:11.5px; color:var(--sub); margin-top:3px;">${on ? L({rur:'ON hai: Zuhr, Asr, Isha 2 rakaat', en:'ON: Zuhr, Asr, Isha are 2 rak\u2019ahs'}) : L({rur:'OFF hai', en:'OFF'})}</span></span>${xSw('xSafarSw', s.dated ? on : !!s.on)}</div>
+      <div class="roza-toggle" style="padding:4px 0;"><span><span style="font-size:24px; vertical-align:middle;">🧳</span> <b style="font-size:16px;">${L({rur:'Safar mode', en:'Travel mode'})}</b><span style="display:block; font-size:11px; color:var(--sub); margin-top:3px;">${on ? L({rur:'ON hai: Zuhr, Asr, Isha 2 rakaat', en:'ON: Zuhr, Asr, Isha are 2 rak\u2019ahs'}) : L({rur:'OFF hai', en:'OFF'})}</span></span>${xSw('xSafarSw', s.dated ? on : !!s.on)}</div>
       ${s.dated ? `<div style="font-size:11px; color:var(--sub); margin-top:4px;">${L({rur:'Tareekhein lagi hain, isliye yeh unke hisaab se khud on/off hota hai. Switch dabane par tareekhein hat jayengi.', en:'Dates are set, so this follows them. Using the switch removes the dates.'})}</div>` : ''}
     </div>
     <div class="ramzan-card" style="margin:0 0 14px;">
@@ -16016,7 +16021,7 @@ function renderSafarScreen(){
       <div class="cal-detail-row-title" style="font-size:12.5px; color:var(--sub); margin-bottom:8px;">${L({rur:'Musafir ki namaz (Hanafi)', en:'The traveller\u2019s prayer (Hanafi)'})}</div>
       <div class="stats-row"><span>Zuhr, Asr, Isha</span><b>${L({rur:'2 rakaat farz', en:'2 rak\u2019ahs fard'})}</b></div>
       <div class="stats-row"><span>Fajr / Maghrib / Witr</span><b>2 / 3 / 3</b></div>
-      <div style="font-size:11.5px; color:var(--sub); margin-top:8px; line-height:1.5;">${L({rur:'Hanafi mein takreeban 77-78 km ya zyada ke safar ki niyyat par, apni basti se nikalte hi qasr shuru hota hai; jahan 15 din ya zyada rukne ki niyyat ho wahan muqeem ho jate hain. Doosre madhab mein tafseel alag hai, apne ulema se mashwara karein.', en:'In Hanafi fiqh qasr starts once you leave your town with the intention of travelling about 77-78 km or more; intending to stay 15 days or more in a place makes you a resident there. Other schools differ in detail; consult your ulema.'})}</div>
+      <div style="font-size:11px; color:var(--sub); margin-top:8px; line-height:1.5;">${L({rur:'Hanafi mein takreeban 77-78 km ya zyada ke safar ki niyyat par, apni basti se nikalte hi qasr shuru hota hai; jahan 15 din ya zyada rukne ki niyyat ho wahan muqeem ho jate hain. Doosre madhab mein tafseel alag hai, apne ulema se mashwara karein.', en:'In Hanafi fiqh qasr starts once you leave your town with the intention of travelling about 77-78 km or more; intending to stay 15 days or more in a place makes you a resident there. Other schools differ in detail; consult your ulema.'})}</div>
       <button type="button" class="res-btn" id="xSafarGuide" style="margin-top:10px;">🕌 ${L({rur:'Poora Safar ki Namaz guide', en:'Full guide: prayer while travelling'})}</button>
     </div>`;
   const b = document.getElementById('detailBody');
@@ -16320,11 +16325,11 @@ async function renderSilentSettings(){
   const startOpts = [['0', L({rur:'Azaan par', en:'At Azaan'})], ...[5,10,15,20,30].map(m=>[String(m), L({rur:`Azaan + ${m} min`, en:`Azaan + ${m} min`})])].concat(iqOn ? [['jamaat', L({rur:'Jamaat − 2 min', en:'Jamaat − 2 min'})]] : []);
   const durOpts = [10,15,20,30,45,60];
   document.getElementById('detailBody').innerHTML = `
-    ${!P ? `<div style="font-size:11.5px; line-height:1.5; color:var(--sub); margin:0 0 12px; padding:8px 10px; border-radius:10px; background:color-mix(in srgb, var(--yellow) 12%, var(--card2));">📱 ${L({rur:'Yeh feature sirf Waqt24 Android app mein chalta hai, browser mein phone silent nahi kiya ja sakta. Settings yahan bhi save ho jati hain.', en:'This works only in the Waqt24 Android app; a browser cannot silence the phone. Settings are still saved here.'})}</div>` : ''}
+    ${!P ? `<div style="font-size:11px; line-height:1.5; color:var(--sub); margin:0 0 12px; padding:8px 10px; border-radius:10px; background:color-mix(in srgb, var(--yellow) 12%, var(--card2));">📱 ${L({rur:'Yeh feature sirf Waqt24 Android app mein chalta hai, browser mein phone silent nahi kiya ja sakta. Settings yahan bhi save ho jati hain.', en:'This works only in the Waqt24 Android app; a browser cannot silence the phone. Settings are still saved here.'})}</div>` : ''}
     <div class="ramzan-card" style="margin:0 0 14px;">
       ${xRow(L({rur:'Namaz ke waqt phone silent karein', en:'Silence the phone during prayer'}), L({rur:'Waqt khatam hote hi phone pehle jaisa ho jata hai', en:'The phone goes back to normal afterwards'}), xSw('xSilOn', S.on))}
       ${xRow(L({rur:'Tareeqa', en:'Mode'}), '', `<select class="az-select" id="xSilMode" style="flex:0 0 auto; width:auto;"><option value="vibrate" ${S.mode !== 'silent' ? 'selected' : ''}>${L({rur:'Vibrate', en:'Vibrate'})}</option><option value="silent" ${S.mode === 'silent' ? 'selected' : ''}>${L({rur:'Poora silent', en:'Fully silent'})}</option></select>`)}
-      ${S.mode === 'silent' && P && st && !st.dnd ? `<div style="font-size:11.5px; color:var(--sub); margin:4px 0 8px;">${L({rur:'Poora silent karne ke liye "Do Not Disturb" ki ijaazat chahiye. Ijaazat na ho to phone vibrate par jayega.', en:'Fully silent needs "Do Not Disturb" access. Without it the phone switches to vibrate.'})}</div><button type="button" class="res-btn" id="xSilDnd">🔓 ${L({rur:'Ijaazat dein', en:'Grant access'})}</button>` : ''}
+      ${S.mode === 'silent' && P && st && !st.dnd ? `<div style="font-size:11px; color:var(--sub); margin:4px 0 8px;">${L({rur:'Poora silent karne ke liye "Do Not Disturb" ki ijaazat chahiye. Ijaazat na ho to phone vibrate par jayega.', en:'Fully silent needs "Do Not Disturb" access. Without it the phone switches to vibrate.'})}</div><button type="button" class="res-btn" id="xSilDnd">🔓 ${L({rur:'Ijaazat dein', en:'Grant access'})}</button>` : ''}
     </div>
     ${FIVE.map(k=>{ const c = S.p[k]; return `<div class="ramzan-card x-sil-row" style="margin:0 0 8px;">
       <div class="roza-toggle"><b>${xIcon(k)} ${xLabel(k)}</b>${xSw('xSil_' + k, c.on)}</div>
@@ -16407,7 +16412,7 @@ function setShowCards(on, toast){
 }
 (()=>{
   const b = document.getElementById('cardsBtn');
-  const flip = ()=>{ setShowCards(state.showCards === false, true); try{ buzz(10); }catch(e){} };
+  const flip = ()=>{ setShowCards(state.showCards === false, true); };
   const row = document.getElementById('cardsRow');
   if(row) row.onclick = flip;   /* the label is part of the tap area too */
   if(b) b.onkeydown = e=>{ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); flip(); } };
@@ -16423,7 +16428,7 @@ function applyCtrlFold(){
 }
 (()=>{
   const t = document.getElementById('ctrlTog');
-  if(t) t.onclick = e=>{ e.stopPropagation(); state.ctrlFold = !state.ctrlFold; saveState(); applyCtrlFold(); try{ buzz(8); }catch(err){} };
+  if(t) t.onclick = e=>{ e.stopPropagation(); state.ctrlFold = !state.ctrlFold; saveState(); applyCtrlFold(); };
   applyCtrlFold();
 })();
 /* ------------------------------------------------------------
@@ -16448,9 +16453,11 @@ function applyCtrlFold(){
     if(!t){
       t = document.createElement('button'); t.type = 'button'; t.className = 'cr-tog';
       t.innerHTML = '<span class="cr-chev" aria-hidden="true"></span>';
-      t.onclick = e=>{ e.stopPropagation(); open[k] = !open[k]; save(); apply(row, k, true); try{ buzz(8); }catch(err){} };
+      t.onclick = e=>{ e.stopPropagation(); open[k] = !open[k]; save(); apply(row, k, true); };
     }
     if(row.lastElementChild !== t) row.appendChild(t);
+    /* tapping the empty space inside the open panel (not a chip) closes it too */
+    if(!row.__crTap){ row.__crTap = true; row.addEventListener('click', e=>{ if(e.target !== row || row.classList.contains('cr-fold')) return; const kk = rowKey(row); if(!open[kk]) return; open[kk] = false; save(); apply(row, kk, true); }); }
     apply(row, k, false);
   }
   function apply(row, k, user){

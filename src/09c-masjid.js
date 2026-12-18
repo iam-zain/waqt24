@@ -13,7 +13,7 @@ function renderMasjid(){
       <div class="masjid-msg" id="masjidMsg"></div>
     </div>
     <div class="masjid-card soft">
-      <div class="masjid-h" style="font-size:15px;">⏰ ${L({rur:'Apni masjid ki jamaat ka waqt', en:'Your masjid’s jamaat times'})}</div>
+      <div class="masjid-h" style="font-size:16px;">⏰ ${L({rur:'Apni masjid ki jamaat ka waqt', en:'Your masjid’s jamaat times'})}</div>
       <p>${L({rur:'Jamaat ka waqt set karein, Home par jamaat ki yaad-dahani milegi.', en:'Set the jamaat times and get a jamaat reminder on Home.'})}</p>
       <button type="button" class="masjid-btn" id="masjidJamaat">${L({rur:'Jamaat settings kholein', en:'Open jamaat settings'})}</button>
     </div>`;

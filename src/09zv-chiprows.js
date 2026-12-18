@@ -20,9 +20,11 @@
     if(!t){
       t = document.createElement('button'); t.type = 'button'; t.className = 'cr-tog';
       t.innerHTML = '<span class="cr-chev" aria-hidden="true"></span>';
-      t.onclick = e=>{ e.stopPropagation(); open[k] = !open[k]; save(); apply(row, k, true); try{ buzz(8); }catch(err){} };
+      t.onclick = e=>{ e.stopPropagation(); open[k] = !open[k]; save(); apply(row, k, true); };
     }
     if(row.lastElementChild !== t) row.appendChild(t);
+    /* tapping the empty space inside the open panel (not a chip) closes it too */
+    if(!row.__crTap){ row.__crTap = true; row.addEventListener('click', e=>{ if(e.target !== row || row.classList.contains('cr-fold')) return; const kk = rowKey(row); if(!open[kk]) return; open[kk] = false; save(); apply(row, kk, true); }); }
     apply(row, k, false);
   }
   function apply(row, k, user){
