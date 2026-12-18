@@ -3721,3 +3721,22 @@ body.ctrl-fold #tab-home .controlBar .cb-tog{ flex-basis:44px; }
 #tab-home .dateSub .hijri{ flex:0 0 auto; margin-top:0; font-size:13.5px; }
 #tab-home .dateSub .cityLabel{ flex:0 1 auto; min-width:0; margin-top:0; font-size:13.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 #tab-home .dateCenter > .streak-chip{ grid-column:1 / -1; justify-self:center; }
+
+/* Control bar polish: every column centred (label over its control), chevron set apart, slimmer when folded */
+#tab-home .controlBar .controlCol, #tab-home .controlBar .controlCol.bulkCol{ align-items:center; justify-content:center; }
+#tab-home .controlBar .controlCol.bulkCol{ flex:1 1 auto; padding-right:6px; }
+#tab-home .controlBar .cb-tog{ flex:0 0 32px; margin:0 -4px 0 8px; border-left:1.5px solid color-mix(in srgb, var(--text) 24%, transparent); }
+body.ctrl-fold #tab-home .controlBar{ min-height:0; height:20px; margin-top:0; border-bottom:1px solid var(--line); overflow:visible; }
+body.ctrl-fold #tab-home .controlBar .cb-tog{ border-left:0; margin:0 -4px 0 0; height:20px; }
+body.ctrl-fold #tab-home .controlBar .cb-tog::before{ inset:-10px -8px -12px -16px; }
+@media (max-width:340px){
+  #tab-home .controlBar .controlCol{ padding:2px 3px; }
+  #tab-home .controlBar .bulkBtns{ gap:3px; }
+  #tab-home .controlBar .bulk-btn{ width:22px; height:22px; font-size:10.5px; }
+  #tab-home .controlBar .bulkBtns{ gap:2px; }
+  #tab-home .controlBar .controlDivider{ margin:2px 1px; }
+  #tab-home .controlBar .bulkLabel{ font-size:10.5px; }
+  #tab-home .controlBar .roza-mini{ transform:scale(.9); }
+  #tab-home .controlBar .cb-tog{ flex-basis:26px; margin-left:4px; }
+}
+body.ctrl-fold .cb-chev{ transform:translateX(2px) rotate(135deg); }
