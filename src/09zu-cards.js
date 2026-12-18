@@ -23,3 +23,16 @@ function setShowCards(on, toast){
   if(b) b.onkeydown = e=>{ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); flip(); } };
   applyShowCards();
 })();
+
+/* The Home control bar (Namaz Mode | Show Cards | 5 Farz Namaz) folds away behind its chevron, so only the prayer times show.
+   Remembered in state.ctrlFold (open by default). */
+function applyCtrlFold(){
+  const f = !!state.ctrlFold, t = document.getElementById('ctrlTog');
+  document.body.classList.toggle('ctrl-fold', f);
+  if(t){ t.setAttribute('aria-expanded', f ? 'false' : 'true'); t.setAttribute('aria-label', f ? L({rur:'Upar ke buttons dikhayein', en:'Show the top controls'}) : L({rur:'Upar ke buttons chhupayein', en:'Hide the top controls'})); }
+}
+(()=>{
+  const t = document.getElementById('ctrlTog');
+  if(t) t.onclick = e=>{ e.stopPropagation(); state.ctrlFold = !state.ctrlFold; saveState(); applyCtrlFold(); try{ buzz(8); }catch(err){} };
+  applyCtrlFold();
+})();

@@ -3697,3 +3697,17 @@ body.cards-off #safarStrip, body.cards-off #homeHero, body.cards-off #tab-home >
 #tab-home .controlBar .controlCol.bulkCol{ flex:1 1 auto; align-items:flex-end; padding-right:0; }
 #tab-home .controlBar .bulkLabel{ font-size:12px; line-height:1.1; }
 @media (max-width:360px){ #tab-home .controlBar .controlCol{ padding:2px 6px; } #tab-home .controlBar .controlCol:first-child{ padding-left:0; } }
+
+/* Control bar fold chevron */
+#tab-home .controlBar{ position:relative; align-items:stretch; }
+#tab-home .controlBar .controlCol{ padding:2px 7px; }
+#tab-home .controlBar .controlCol.bulkCol{ padding-right:2px; }
+.cb-tog{ flex:0 0 30px; align-self:stretch; display:flex; align-items:center; justify-content:center; margin:0 -4px 0 0; padding:0; border:0; background:none; color:var(--sub); cursor:pointer; position:relative; -webkit-tap-highlight-color:transparent; }
+.cb-tog::before{ content:''; position:absolute; inset:-6px -6px -6px -4px; }
+.cb-tog:active{ opacity:.6; }
+.cb-chev{ width:8px; height:8px; border-right:2px solid currentColor; border-bottom:2px solid currentColor; transform:translateY(2px) rotate(-135deg); transition:transform .25s ease; }
+body.ctrl-fold .cb-chev{ transform:translateY(-2px) rotate(45deg); }
+body.ctrl-fold #tab-home .controlBar{ padding-top:0; padding-bottom:0; min-height:26px; justify-content:flex-end; }
+body.ctrl-fold #tab-home .controlBar > :not(.cb-tog){ display:none; }
+body.ctrl-fold #tab-home .controlBar .cb-tog{ flex-basis:44px; }
+@media (max-width:360px){ #tab-home .controlBar .controlCol{ padding:2px 5px; } #tab-home .controlBar .bulkBtns{ gap:3px; } #tab-home .controlBar .bulkLabel{ font-size:11px; } }
