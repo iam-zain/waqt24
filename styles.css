@@ -3711,3 +3711,13 @@ body.ctrl-fold #tab-home .controlBar{ padding-top:0; padding-bottom:0; min-heigh
 body.ctrl-fold #tab-home .controlBar > :not(.cb-tog){ display:none; }
 body.ctrl-fold #tab-home .controlBar .cb-tog{ flex-basis:44px; }
 @media (max-width:360px){ #tab-home .controlBar .controlCol{ padding:2px 5px; } #tab-home .controlBar .bulkBtns{ gap:3px; } #tab-home .controlBar .bulkLabel{ font-size:11px; } }
+
+/* Date bar in 2 rows: ‹ date › share on top; Hijri date · city across the full width below (a long city name gets "…") */
+#tab-home .date-bar{ padding:6px 4px 8px; display:grid; grid-template-columns:auto minmax(0,1fr) auto auto; grid-template-areas:"back greg fwd share" "sub sub sub sub"; align-items:center; column-gap:6px; row-gap:2px; }
+#tab-home .date-bar > #dateBack{ grid-area:back; } #tab-home .date-bar > #dateFwd{ grid-area:fwd; } #tab-home .date-bar > #shareDayBtn{ grid-area:share; }
+#tab-home .date-bar > .dateCenter{ display:contents; }
+#tab-home .dateCenter .greg{ grid-area:greg; text-align:center; cursor:pointer; }
+#tab-home .dateCenter .dateSub{ grid-area:sub; display:flex; justify-content:center; align-items:baseline; gap:8px; min-width:0; padding:0 4px 2px; cursor:pointer; }
+#tab-home .dateSub .hijri{ flex:0 0 auto; margin-top:0; font-size:13.5px; }
+#tab-home .dateSub .cityLabel{ flex:0 1 auto; min-width:0; margin-top:0; font-size:13.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#tab-home .dateCenter > .streak-chip{ grid-column:1 / -1; justify-self:center; }
