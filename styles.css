@@ -3776,3 +3776,6 @@ body.ctrl-fold #tab-home .controlBar .cb-tog{ height:24px; }
 .cr-chev{ width:8px; height:8px; border-right:2px solid currentColor; border-bottom:2px solid currentColor; transform:translateY(-2px) rotate(45deg); transition:transform .25s ease; }
 .cr-tog[aria-expanded="true"] .cr-chev{ transform:translateY(2px) rotate(-135deg); }
 .cr-tog:active{ transform:scale(.92); }
+/* Open chip grid: the chevron stays at the same top-right spot as when folded (no scrolling down to close) */
+.chip-row.cr:not(.cr-fold){ padding-right:44px !important; }
+.chip-row.cr:not(.cr-fold) > .cr-tog{ position:absolute; top:0; right:0; }
