@@ -53,7 +53,9 @@ function devaToRoman(text){
   return out;
 }
 /* ayahs where the Hindi edition's wording is odd ("aibjoo"): Hindi + Hinglish follow the Urdu (Jalandhry) text instead */
-const TR_OVR = { '68:10': { hi:'और किसी ऐसे शख़्स के कहने में न आ जाना जो बहुत क़समें खाने वाला, ज़लील औक़ात है', rom:'Aur kisi aise shakhs ke kahne mein na aa jana jo bahut qasmein khane wala, zaleel auqat hai' } };
+const TR_OVR = { /* 2:201: the Hindi source edition has a typo, "बाग" (garden) where "आग" (fire) is meant */
+  '2:201': { hi:'और बाज़ बन्दे ऐसे हैं कि जो दुआ करते हैं कि ऐ मेरे पालने वाले मुझे दुनिया में नेअमत दे और आख़िरत में सवाब दे और दोज़ख़ की आग से बचा', rom:'Aur baz bande aise hain ki jo dua karte hain ki ai mere palne vale mujhe duniya mein neamat de aur akhirat mein savab de aur dozakh ki aag se bacha' },
+  '68:10': { hi:'और किसी ऐसे शख़्स के कहने में न आ जाना जो बहुत क़समें खाने वाला, ज़लील औक़ात है', rom:'Aur kisi aise shakhs ke kahne mein na aa jana jo bahut qasmein khane wala, zaleel auqat hai' } };
 const trOvr = (s, a, lang)=>{ const o = TR_OVR[s + ':' + a.numberInSurah]; return o && o[lang] || null; };
 const TR_MEM = {};
 const trLang = ()=> (TR_LANGS.find(l=>l.k === state.quranTr) || TR_LANGS.find(l=>l.k === (state.lang === 'en' ? 'en' : 'rom'))).k;
