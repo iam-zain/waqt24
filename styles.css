@@ -3677,3 +3677,13 @@ html body #tabbar.tb-float.gh-layer *{ transition:none !important; animation:non
 #tab-home > .missed-bar.mb-slim{ padding:0 40px 0 12px; min-height:42px; }
 #tab-home > .home-card.hc-open{ padding-bottom:8px; }
 #tab-home > .juma-bar .xb-list{ max-height:42dvh; overflow-y:auto; overscroll-behavior:contain; margin-top:0; }
+
+/* Card toggle: chevron always in the same spot (just left of ✕), with a big tap area; strip text keeps clear of ✕ */
+#tab-home > .home-card .mb-head > span, #tab-home > .home-card .xb-head > span{ align-self:stretch; display:flex; align-items:center; gap:0; margin-right:-4px; }
+#tab-home > .home-card .hc-tog{ position:relative; display:flex; align-items:center; justify-content:flex-end; gap:6px; min-width:44px; min-height:40px; height:100%; padding:0 8px 0 10px; margin:0; border:0; background:none; color:var(--accentInk, var(--accent)); font:inherit; font-size:12.5px; font-weight:700; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+#tab-home > .home-card .hc-tog::before{ content:''; position:absolute; inset:-4px -2px -4px -14px; }
+#tab-home > .home-card .hc-chev{ width:7px; height:7px; border-right:2px solid currentColor; border-bottom:2px solid currentColor; transform:translateY(-2px) rotate(45deg); transition:transform .25s ease; flex:0 0 auto; }
+#tab-home > .home-card .hc-tog[aria-expanded="true"] .hc-chev{ transform:translateY(2px) rotate(-135deg); }
+#tab-home > .home-card .hc-tog:active{ opacity:.6; }
+.hero-strip{ padding-right:48px; }
+.hs-next{ margin-right:2px; }

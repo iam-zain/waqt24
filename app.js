@@ -841,7 +841,7 @@ function renderMissedBar(viewDate, isToday, sched, now){
   if(miss.length === 1){ bar.classList.add('mb-slim'); const p = miss[0];
     bar.innerHTML = `<span class="mb-t">⏰ <b>${p.name}</b> ${L({rur:'ka waqt nikla', en:'time has passed'})}</span><button type="button" class="mb-ok" data-k="${p.key}">✓ ${L({rur:'Padh li', en:'Prayed'})}</button><button type="button" class="mb-qz" data-k="${p.key}">＋ ${L({rur:'Qaza', en:'Qaza'})}</button><button type="button" class="mb-x hero-x" aria-label="Aaj ke liye chhupayein">✕</button>`;
   } else
-  bar.innerHTML = `<div class="mb-head"><b>⏰ ${miss.length === 1 ? miss[0].name + ' ka waqt nikal gaya' : miss.length + ' namazon ka waqt nikal gaya'}</b><span>${miss.length > 1 ? `<button type="button" class="mb-tog" aria-expanded="${open}">${open ? '▴' : '▾ ' + L({rur:'Dekhein', en:'View'})}</button>` : ''}<button type="button" class="mb-x hero-x" aria-label="Aaj ke liye chhupayein">✕</button></span></div>`
+  bar.innerHTML = `<div class="mb-head"><b>⏰ ${miss.length === 1 ? miss[0].name + ' ka waqt nikal gaya' : miss.length + ' namazon ka waqt nikal gaya'}</b><span>${miss.length > 1 ? `<button type="button" class="mb-tog hc-tog" aria-expanded="${open}">${open ? '' : `<span class="hc-tl">${L({rur:'Dekhein', en:'View'})}</span>`}<span class="hc-chev" aria-hidden="true"></span></button>` : ''}<button type="button" class="mb-x hero-x" aria-label="Aaj ke liye chhupayein">✕</button></span></div>`
     + (open ? miss : []).map(p=>`<div class="mb-row"><span>${PRAYER_META[p.key] ? PRAYER_META[p.key].icon : ''} ${p.name}</span><span class="mb-btns"><button type="button" class="mb-ok" data-k="${p.key}">✓ Padh li</button><button type="button" class="mb-qz" data-k="${p.key}">＋ Qaza mein</button></span></div>`).join('');
   if(open && miss.length > 1) bar.classList.add('hc-open');
   const off = ()=>{ state.missedOff = state.missedOff || {}; state.missedOff[dk] = true; saveState(); };
@@ -849,7 +849,7 @@ function renderMissedBar(viewDate, isToday, sched, now){
   bar.onclick = e=>{
     if(bar.__swiped && performance.now() - bar.__swiped < 350) return;
     const b = e.target.closest('button');
-    if(!b){ if(miss.length > 1 && e.target.closest('.mb-head')){ window.__missedOpen = !window.__missedOpen; renderMissedBar(viewDate, isToday, sched, now); } return; }
+    if(!b){ if(miss.length > 1 && (e.target.closest('.mb-head') || !open)){ window.__missedOpen = !window.__missedOpen; renderMissedBar(viewDate, isToday, sched, now); } return; }
     if(b.classList.contains('mb-tog')){ window.__missedOpen = !window.__missedOpen; renderMissedBar(viewDate, isToday, sched, now); return; }
     if(b.classList.contains('mb-x')){ e.stopPropagation(); bar.__hcHide(1); return; }
     const k = b.dataset.k; if(!k) return;
@@ -15826,14 +15826,14 @@ function renderJumaBar(viewDate, isToday){
   const dk = dayKey(viewDate), done = state.juma.done[dk] || [];
   const bar = document.createElement('div'); bar.id = 'jumaBar'; bar.className = 'x-bar juma-bar home-card' + (window.__jumaOpen ? ' hc-open' : '');
   const open = !!window.__jumaOpen;
-  bar.innerHTML = `<div class="xb-head"><b>🕌 ${L({rur:'Juma ki Sunnat', en:'Sunnahs of Jumu\u2019ah'})} · ${done.length}/${JUMA_LIST.length}</b><span><button type="button" class="xb-tog" aria-expanded="${open}">${open ? '▴' : '▾'}</button><button type="button" class="xb-x hero-x" aria-label="${L({rur:'Aaj ke liye chhupayein', en:'Hide for today'})}">✕</button></span></div>`
+  bar.innerHTML = `<div class="xb-head"><b>🕌 ${L({rur:'Juma ki Sunnat', en:'Sunnahs of Jumu\u2019ah'})} · ${done.length}/${JUMA_LIST.length}</b><span><button type="button" class="xb-tog hc-tog" aria-expanded="${open}" aria-label="${open ? L({rur:'Band karein', en:'Collapse'}) : L({rur:'Kholein', en:'Expand'})}"><span class="hc-chev" aria-hidden="true"></span></button><button type="button" class="xb-x hero-x" aria-label="${L({rur:'Aaj ke liye chhupayein', en:'Hide for today'})}">✕</button></span></div>`
     + (open ? `<div class="xb-list">${JUMA_LIST.map(it=>`<label class="xb-item"><input type="checkbox" data-j="${it.id}" ${done.includes(it.id) ? 'checked' : ''}><span>${it.ic} ${L(it.t)}<small>${it.s}</small></span></label>`).join('')}
       <div class="xb-acts"><button type="button" class="xb-kahf">📖 ${L({rur:'Surah Kahf kholein', en:'Open Surah al-Kahf'})}</button></div></div>` : '');
   homeCardSwipe(bar, ()=>{ state.juma.done[dk] = (state.juma.done[dk] || []).concat('_hide'); saveState(); });
   bar.onclick = e=>{
     if(bar.__swiped && performance.now() - bar.__swiped < 350) return;
     if(e.target.closest('.xb-x')){ e.stopPropagation(); bar.__hcHide(1); return; }
-    if(e.target.closest('.xb-tog') || (e.target.closest('.xb-head') && !e.target.closest('button'))){ window.__jumaOpen = !window.__jumaOpen; renderJumaBar(viewDate, isToday); return; }
+    if(e.target.closest('.xb-tog') || (!e.target.closest('button') && (e.target.closest('.xb-head') || !open))){ window.__jumaOpen = !window.__jumaOpen; renderJumaBar(viewDate, isToday); return; }
     if(e.target.closest('.xb-kahf')){ try{ openOverlay(()=> renderQuranReader(QURAN_SURAHS[17].page)); }catch(err){} return; }
   };
   bar.onchange = e=>{
