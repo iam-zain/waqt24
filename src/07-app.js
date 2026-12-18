@@ -315,6 +315,15 @@ window.addEventListener('appinstalled', ()=>{ deferredInstall = null; showToast(
 function isStandalone(){
   return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
 }
+/* "App Install Karein" only makes sense in a browser tab: hide it in the installed app, in the Android APK, and right after installing */
+function syncInstallItem(){
+  const it = document.querySelector('.more-item[data-open="install"]'); if(!it) return;
+  const native = !!(window.Capacitor && (Capacitor.isNativePlatform ? Capacitor.isNativePlatform() : Capacitor.platform && Capacitor.platform !== 'web'));
+  it.hidden = isStandalone() || native;
+}
+window.addEventListener('appinstalled', ()=> setTimeout(syncInstallItem, 300));
+try{ const mq = window.matchMedia('(display-mode: standalone)'); (mq.addEventListener ? mq.addEventListener('change', syncInstallItem) : mq.addListener(syncInstallItem)); }catch(e){}
+setTimeout(syncInstallItem, 0);
 function renderInstall(){
   document.getElementById('detailTitle').textContent = 'App Install Karein';
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
