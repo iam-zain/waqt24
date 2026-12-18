@@ -5,7 +5,7 @@
    - 5 wrong tries -> wait 30 s. Forgot PIN -> the only way out is to erase the locked parts' data (asked twice).
    This is a screen guard against someone picking up the phone, not encryption: the data is still on the phone.
    ------------------------------------------------------------ */
-const PIN_PARTS = ()=>[['qaza', '🧎', L({rur:'Qaza Namaz ka hisaab', en:'Qaza count'})], ['maaf', '🌸', L({rur:'Maaf Din', en:'Excused Days'})], ['myduas', '🤲', L({rur:'Apni Duayein', en:'My Duas'})], ['calnotes', '📝', L({rur:'Calendar notes', en:'Calendar notes'})]];
+const PIN_PARTS = ()=>[['qaza', '🧎', L({rur:'Qaza Namaz ka hisaab', en:'Qaza count'})], ['maaf', '🌸', L({rur:'Maaf Din', en:'Excused Days'})], ['myduas', '🤲', L({rur:'Apni Duayein', en:'My Duas'})], ['calnotes', '📝', L({rur:'Calendar notes', en:'Calendar notes'})], ['zakat', '💰', L({rur:'Zakat ka hisaab', en:'Zakat'})], ['fitr', '🐐', L({rur:'Fitrah aur Qurbani', en:'Fitrah and Qurbani'})]];
 let pinOpenNow = false, pinHiddenAt = 0, pinFails = 0, pinWaitUntil = 0;
 function pinSet(){ return !!(state.pin && state.pin.h); }
 function pinLocked(part){ return pinSet() && !pinOpenNow && !!(state.pin.lock && state.pin.lock[part]); }
@@ -63,6 +63,8 @@ function pinForgot(){
   if(lk.maaf && state.maaf) state.maaf.periods = [];
   if(lk.myduas) state.myDuas = [];
   if(lk.calnotes) state.calNotes = {};
+  if(lk.zakat){ delete state.zakat; }
+  if(lk.fitr){ delete state.fitrQurbani; delete state.fq; }
   state.pin = null; pinOpenNow = false; saveState();
   try{ scheduledNotifDay = null; scheduleNotifications(true); if(typeof nativeSchedule === 'function') nativeSchedule(true); }catch(e){}
   pinRefreshOutside(); showToast(L({rur:'PIN aur chhupa data hata diya gaya', en:'PIN and locked data removed'}), '🔓'); closeModal();
@@ -71,13 +73,16 @@ function pinForgot(){
 /* ---- guard the screens ---- */
 (()=>{
   const guard = (name, part, title)=>{
-    const wrap = f=> function(){ const args = arguments, self = this; if(pinLocked(part)){ pinGate(part, title(), ()=> f.apply(self, args)); return; } return f.apply(self, args); };
+    /* after unlocking, run the screen through its whole chain again (later files add cards to it) */
+    const wrap = f=> function(){ const args = arguments, self = this; if(pinLocked(part)){ pinGate(part, title(), ()=> window[name].apply(self, args)); return; } return f.apply(self, args); };
     if(typeof navOrig !== 'undefined' && navOrig[name]) navOrig[name] = wrap(navOrig[name]);
     if(typeof window[name] === 'function') window[name] = wrap(window[name]);
   };
   guard('renderQaza', 'qaza', ()=> 'Qaza Namaz');
   guard('renderMaafScreen', 'maaf', ()=> L({rur:'Maaf Din', en:'Excused Days'}));
   guard('renderMyDuas', 'myduas', ()=> L({rur:'Apni Duayein', en:'My Duas'}));
+  guard('renderZakat', 'zakat', ()=> L({rur:'Zakat', en:'Zakat'}));
+  guard('renderFitrQurbani', 'fitr', ()=> L({rur:'Fitrah aur Qurbani', en:'Fitrah and Qurbani'}));
   /* outside hints */
   const ub = updateQazaBadge; updateQazaBadge = function(){ const r = ub.apply(this, arguments); if(pinLocked('qaza')){ const s = document.getElementById('qazaSub'); if(s) s.textContent = '🔒'; } return r; };
   const mb = renderMaafBar; renderMaafBar = function(){ if(pinLocked('maaf')){ const o = document.getElementById('maafBar'); if(o) o.remove(); return; } return mb.apply(this, arguments); };
@@ -111,7 +116,7 @@ function renderPinSettings(step){
       if(!/^\d{4}$/.test(a)){ err.textContent = L({rur:'4 ank ka PIN chunein', en:'Choose a 4-digit PIN'}); return; }
       if(a !== b){ err.textContent = L({rur:'Dono PIN alag hain', en:'The PINs do not match'}); return; }
       const salt = [...crypto.getRandomValues(new Uint8Array(16))].map(x=> x.toString(16).padStart(2, '0')).join('');
-      const lock = (state.pin && state.pin.lock) || { qaza:true, maaf:true, myduas:true, calnotes:true };
+      const lock = (state.pin && state.pin.lock) || { qaza:true, maaf:true, myduas:true, calnotes:true, zakat:false, fitr:false };
       state.pin = { h:await pinHash(a, salt), salt, lock }; pinOpenNow = true; saveState();
       showToast(L({rur:'PIN lag gaya', en:'PIN set'}), '🔒'); renderPinSettings();
     };
