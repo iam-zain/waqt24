@@ -3892,3 +3892,7 @@ html:not([data-tone="light"]) #ambient{ opacity:.45; }
 .cn-acts{ display:flex; gap:8px; margin-top:8px; } .cn-acts .qz-btn{ flex:1; } .cn-acts .md-save{ background:var(--accent); border-color:var(--accent); color:var(--fardText, #fff); }
 .ics-box{ margin:0 0 12px; } .ics-notes{ display:flex; align-items:center; gap:8px; font-size:12.5px; margin-top:8px; color:var(--text); } .ics-notes input{ width:18px; height:18px; accent-color:var(--accent); }
 .ics-sub{ font-size:11px; color:var(--sub); margin-top:6px; line-height:1.45; }
+/* Aaj ki Ayat tab: three tabs share the row */
+.dc-tabs button{ white-space:nowrap; }
+.dc-ay{ font-size:14px; line-height:1.6; }
+.dc-ay[dir="rtl"]{ font-family:'Noto Nastaliq Urdu','Noto Naskh Arabic',serif; font-size:16px; line-height:2; }
