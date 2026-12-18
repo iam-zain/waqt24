@@ -15,6 +15,16 @@ function qrMaafRamzanDays(){
   return n;
 }
 function qrLeft(){ const q = qrState(); return Math.max(0, q.m + qrMaafRamzanDays() - q.d); }
+/* plan: N fasts a week -> rough finish date (skips nothing; only a guide) */
+function qrPlanHtml(left){
+  const q = qrState(), pace = [1,2,3,5].includes(+q.pace) ? +q.pace : 2;
+  const weeks = Math.ceil(left / pace), end = new Date(); end.setDate(end.getDate() + weeks * 7);
+  const endTxt = end.getDate() + ' ' + MON[end.getMonth()] + ' ' + end.getFullYear();
+  return `<div class="qr-plan"><div class="qr-plan-h">🎯 ${L({rur:'Hafte mein kitne?', en:'How many a week?'})}</div>
+    <div class="cal-toggle qr-pace">${[1,2,3,5].map(n=>`<button type="button" data-qrp="${n}" class="${n === pace ? 'active' : ''}">${n}</button>`).join('')}</div>
+    <div class="qr-plan-r">${L({rur:`Is raftaar se ~${weeks} hafte · <b>${endTxt}</b> tak mukammal, in shaa Allah`, en:`At this pace ~${weeks} weeks · done by <b>${endTxt}</b>, in shaa Allah`})}</div>
+    <div class="qzp-hint">${L({rur:'Peer aur Jumeraat ke din aasaan rehte hain. Eid aur Ayyam-e-Tashreeq mein roza mana hai.', en:'Mondays and Thursdays are easy picks. Fasting is not allowed on Eid and the days of Tashreeq.'})}</div></div>`;
+}
 function qazaRozaCard(){
   const body = document.getElementById('detailBody'); if(!body || body.querySelector('#qrCard')) return;
   const anchor = body.querySelector('#qzPlan') || body.querySelector('.qz-total'); if(!anchor) return;
@@ -26,6 +36,7 @@ function qazaRozaCard(){
     <div class="qr-in"><label for="qrM">${L({rur:'Kitne roze qaza hain? (likh sakte hain)', en:'How many fasts to make up? (type it)'})}</label>
       <div class="qr-adj"><button type="button" class="qz-btn" id="qrMinus" aria-label="${L({rur:'Ek kam', en:'One less'})}">−</button><input type="number" id="qrM" class="qr-m" min="0" max="9999" step="1" inputmode="numeric" value="${q.m}"><button type="button" class="qz-btn" id="qrPlus" aria-label="${L({rur:'Ek jodein', en:'Add one'})}">＋</button></div></div>
     <div class="qr-parts">${L({rur:`Likhe hue: ${q.m}`, en:`Entered: ${q.m}`})}${auto ? ' · ' + L({rur:`Ramzan ke maaf din: ${auto}`, en:`Ramadan excused days: ${auto}`}) : ''} · ${L({rur:`Ada kiye: ${q.d}`, en:`Made up: ${q.d}`})}${today ? ' · ' + L({rur:`aaj ${today}`, en:`today ${today}`}) : ''}</div>
+    ${left ? qrPlanHtml(left) : ''}
     <button type="button" class="qz-btn full qr-done" id="qrDone" ${left ? '' : 'disabled'}>✓ ${L({rur:'Aaj ek qaza roza rakha', en:'Made up one fast today'})}</button>
     <div class="qr-reset"><button type="button" class="qz-btn danger full" id="qrResetLeft">↺ ${L({rur:'Baaki Qaza Roze Reset Karein (0)', en:'Reset fasts left (0)'})}</button>
       <button type="button" class="qz-btn danger full" id="qrResetDone">↺ ${L({rur:'Rakhe Gaye Qaza Roze ka Record Reset Karein', en:'Reset the made-up fasts record'})}</button></div>
@@ -43,6 +54,7 @@ function qazaRozaCard(){
     btn.onclick = ()=>{ if(armed){ clearTimeout(armed); armed = null; action(); return; } btn.textContent = L({rur:'Pakka? Dobara dabayein', en:'Sure? Tap again'}); armed = setTimeout(()=>{ armed = null; btn.textContent = label; }, 4000); }; };
   twoStep(el.querySelector('#qrResetLeft'), ()=>{ q.m = 0; q.d = qrMaafRamzanDays(); redo(); showToast(L({rur:'Baaki qaza roze 0 ho gaye', en:'Fasts left set to 0'})); });
   twoStep(el.querySelector('#qrResetDone'), ()=>{ q.d = 0; q.log = {}; redo(); showToast(L({rur:'Rakhe gaye rozon ka record saaf', en:'Made-up record cleared'})); });
+  el.querySelectorAll('[data-qrp]').forEach(b=> b.onclick = ()=>{ q.pace = +b.dataset.qrp; buzz('tap'); redo(); });
   el.querySelector('#qrDone').onclick = ()=>{ if(!qrLeft()) return; q.d++; const k = dayKey(new Date()); q.log[k] = (q.log[k] || 0) + 1; buzz('mark'); showToast(L({rur:'Allah qubool farmaye', en:'May Allah accept it'}), '🌙'); redo(); };
 }
 (()=>{

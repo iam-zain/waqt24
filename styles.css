@@ -4010,3 +4010,9 @@ body.easy #homeHero .hero-n{ font-size:22px; } body.easy #homeHero .hero-cd b{ f
 .qr-reset{ display:flex; flex-direction:column; gap:8px; margin-top:12px; }
 /* Jaiza goal cards: the same green line icons as the menu cards */
 .hd-card .wk-head .wk-hi{ color:var(--accentInk, var(--accent)); } .hd-card .wk-head .wk-hi svg{ width:20px; height:20px; }
+/* qaza roze plan */
+.qr-plan{margin:10px 0;padding:10px 12px;border:1px solid var(--border,rgba(255,255,255,.1));border-radius:12px;background:rgba(255,255,255,.02)}
+.qr-plan-h{font-weight:700;font-size:var(--fs-sm,14px);margin-bottom:8px}
+.qr-pace{display:flex;width:100%}.qr-pace button{flex:1}
+.qr-plan-r{margin:9px 0 4px;font-size:var(--fs-sm,14px)}
+.qr-plan-r b{color:var(--accent,#3bb273)}
