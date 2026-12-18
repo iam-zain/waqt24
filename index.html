@@ -34,7 +34,7 @@
 #bootSplash.gone{ opacity:0; transform:scale(1.04); pointer-events:none; }
 #bootSplash svg{ width:min(56vw,230px); height:auto; overflow:visible; }
 #bootSplash .bs-base{ fill:none; stroke:var(--text,#e9edf3); stroke-opacity:.16; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; }
-#bootSplash .bs-det{ fill:none; stroke:var(--accent,#3a9bd9); stroke-width:2; stroke-linecap:round; opacity:calc(var(--p) * .55); }
+#bootSplash .bs-det{ fill:none; stroke:var(--accent,#3a9bd9); stroke-width:1.3; stroke-linecap:round; opacity:calc(.12 + var(--p) * .45); }
 #bootSplash .bs-trace{ fill:none; stroke:var(--accent,#3a9bd9); stroke-width:2.8; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:1 1; stroke-dashoffset:calc(1 - var(--p)); filter:drop-shadow(0 0 4px var(--accent,#3a9bd9)); }
 #bootSplash .bs-glow{ fill:var(--accent,#3a9bd9); opacity:calc(.08 + var(--p) * .3); transform-origin:100px 30px; animation:bsBreath 2.4s ease-in-out infinite; filter:blur(8px); }
 #bootSplash .bs-dot{ fill:var(--accent,#3a9bd9); opacity:0; animation:bsRise 2.6s ease-in infinite; }
@@ -54,14 +54,14 @@
 <body>
 <div id="bootSplash" role="status" aria-label="Waqt24 khul raha hai">
 <svg viewBox="0 0 200 200" aria-hidden="true"><defs>
-<path id="bsHand" d="M68 198 C66 182 58 168 50 156 C42 144 36 130 34 116 C33 106 40 102 45 108 C49 114 52 120 56 124 L46 72 C42 56 54 48 58 58 C56 40 72 36 72 50 C72 38 86 40 85 54 C86 50 96 54 93 68 C95 88 98 104 99 118 C99 150 98 176 97 198" pathLength="1"/>
+<path id="bsHand" d="M64 198 C63 186 60 178 56 170 C50 160 44 150 40 140 C36 130 31 118 29 108 C27 99 31 92 37 94 C42 96 45 104 48 112 C50 118 52 122 54 124 C51 104 47 84 46 70 C45 60 50 55 55 56 C59 57 60 63 60 70 C60 84 61 96 62 106 C61 90 59 72 59 58 C58 47 64 42 69 43 C74 45 74 52 74 60 C74 74 73 90 73 104 C73 90 73 76 74 64 C74 55 80 51 84 54 C88 57 87 64 87 70 C87 82 86 94 85 106 C85 96 85 88 85 82 C85 74 89 70 92 72 C95 74 96 80 96 88 C97 102 99 112 99 124 C99 148 98 170 97 198" pathLength="1"/>
 <clipPath id="bsClip"><use href="#bsHand" transform="translate(0 0)"/><use href="#bsHand" transform="translate(200 0) scale(-1 1)"/></clipPath>
 <linearGradient id="bsFill" x1="0" y1="1" x2="0" y2="0"><stop offset="0" class="bs-s1"/><stop offset="1" class="bs-s2"/></linearGradient></defs>
 <ellipse class="bs-glow" cx="100" cy="30" rx="36" ry="20"/>
 <g><circle class="bs-dot" cx="88" cy="40" r="1.8"/><circle class="bs-dot" cx="100" cy="34" r="2.2"/><circle class="bs-dot" cx="112" cy="40" r="1.8"/><circle class="bs-dot" cx="94" cy="46" r="1.4"/><circle class="bs-dot" cx="106" cy="46" r="1.4"/></g>
 <rect id="bsLevel" clip-path="url(#bsClip)" x="0" y="200" width="200" height="200" fill="url(#bsFill)"/>
 <g class="bs-base"><use href="#bsHand" transform="translate(0 0)"/><use href="#bsHand" transform="translate(200 0) scale(-1 1)"/></g>
-<g class="bs-det"><path d="M58 58 L63 102 M72 50 L75 98 M85 54 L87 100 M58 136 C70 129 86 129 96 135" transform="translate(0 0)"/><path d="M58 58 L63 102 M72 50 L75 98 M85 54 L87 100 M58 136 C70 129 86 129 96 135" transform="translate(200 0) scale(-1 1)"/></g>
+<g class="bs-det"><path d="M97 128 C88 126 76 124 66 118 M96 140 C84 138 70 136 58 130 M56 128 C50 140 50 156 58 176 M49 92 C52 93 57 93 60 92 M48 76 C51 77 56 77 59 76 M60 86 C64 87 69 87 73 86 M60 68 C63 69 68 69 74 68 M74 88 C77 89 82 89 86 88 M74 72 C77 73 82 73 86 72 M86 96 C89 97 93 97 96 96 M86 86 C89 87 92 87 95 86 M34 112 C37 110 41 110 44 113" transform="translate(0 0)"/><path d="M97 128 C88 126 76 124 66 118 M96 140 C84 138 70 136 58 130 M56 128 C50 140 50 156 58 176 M49 92 C52 93 57 93 60 92 M48 76 C51 77 56 77 59 76 M60 86 C64 87 69 87 73 86 M60 68 C63 69 68 69 74 68 M74 88 C77 89 82 89 86 88 M74 72 C77 73 82 73 86 72 M86 96 C89 97 93 97 96 96 M86 86 C89 87 92 87 95 86 M34 112 C37 110 41 110 44 113" transform="translate(200 0) scale(-1 1)"/></g>
 <g class="bs-trace"><use href="#bsHand" transform="translate(0 0)"/><use href="#bsHand" transform="translate(200 0) scale(-1 1)"/></g>
 </svg>
 <div class="bs-word" id="bsWord"></div>
