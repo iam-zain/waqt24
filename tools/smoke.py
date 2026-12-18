@@ -34,7 +34,9 @@ with sync_playwright() as p:
     # settings sub-screens, calculation methods, timezone sanity
     pg.evaluate('openOverlay(renderSettingsMenu)'); pg.wait_for_timeout(300)
     for k in pg.eval_on_selector_all('#detailBody [data-sec]', 'els=>els.map(e=>e.dataset.sec)'):
+        if k == 'tour': continue   # starts the tour over the whole app
         pg.evaluate('openOverlay(renderSettingsMenu)'); pg.wait_for_timeout(150)
+        pg.evaluate("document.querySelectorAll('#detailBody .set-grp.closed').forEach(g=>g.classList.remove('closed'))")   # groups start folded
         pg.click(f'#detailBody [data-sec="{k}"]'); pg.wait_for_timeout(250); opened += 1
     for m in ['mwl','karachi','isna','egypt','makkah']:
         pg.evaluate(f"state.calcMethod='{m}'")
