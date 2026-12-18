@@ -3762,3 +3762,17 @@ body.ctrl-fold #tab-home .controlBar .cb-tog{ height:24px; }
 #safarStrip .hero-strip, #homeHero .hero-strip{ gap:0; } #safarStrip .hs-ic, #homeHero .hs-ic{ margin-right:8px; } #homeHero .hs-next, #safarStrip .ss-set{ margin-left:8px; }
 .hero-cd b{ white-space:nowrap; } .hero-cd b .dg{ white-space:pre; }   /* spaces between the rolling digits keep their width ("10h 17 min", not "10h17min") */
 .hero-cd b .dg{ font-size:inherit; color:inherit; font-weight:inherit; }   /* the label rule ".hero-cd span" must not shrink the rolling digits */
+
+/* Chip rows fold to one line; chevron at the end opens / closes the full grid (src/09zv-chiprows.js) */
+.chip-row.cr{ position:relative; align-items:center; }
+.chip-row.cr-fold{ flex-wrap:nowrap; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; -webkit-overflow-scrolling:touch; scroll-behavior:smooth; overscroll-behavior-x:contain; }
+.chip-row.cr-fold::-webkit-scrollbar{ display:none; }
+.chip-row.cr-fold > *{ flex:0 0 auto; white-space:nowrap; }
+.cr-tog{ flex:0 0 auto; width:34px; height:34px; border-radius:50%; border:1px solid var(--line); background:var(--card2); color:var(--accentInk, var(--accent)); display:inline-flex; align-items:center; justify-content:center; padding:0; cursor:pointer; position:relative; -webkit-tap-highlight-color:transparent; margin-left:auto; }
+.cr-tog::before{ content:''; position:absolute; inset:-6px; }
+.cr-tog[hidden]{ display:none; }
+.chip-row.cr-fold > .cr-tog{ position:sticky; right:0; margin-left:0; box-shadow:-16px 0 14px -2px var(--bg); }
+.chip-row:not(.cr-fold) > .cr-tog{ margin-left:0; }
+.cr-chev{ width:8px; height:8px; border-right:2px solid currentColor; border-bottom:2px solid currentColor; transform:translateY(-2px) rotate(45deg); transition:transform .25s ease; }
+.cr-tog[aria-expanded="true"] .cr-chev{ transform:translateY(2px) rotate(-135deg); }
+.cr-tog:active{ transform:scale(.92); }
