@@ -1381,9 +1381,9 @@ function renderSettingsMenu(){
     ['calc',uiIcon('calc'),'Namaz ka Hisaab', (calcMethod().name.split(' (')[0]) + ' · ' + (state.asrMethod==='shafi' ? "Asr: Shafi'i" : 'Asr: Hanafi') + (hijriOffset() ? ` · Hijri ${hijriOffset()>0?'+':''}${hijriOffset()}` : '')],
     ['iqamah',uiIcon('iqamah'),'Jamaat ka Waqt (Iqamah)', iqamahState().on ? 'On' : 'Off'],
     ['safar',uiIcon('location'),L({rur:'Safar (Musafir) Mode', en:'Travel (Musafir) Mode'}), (safarAuto() ? 'Auto · ' : '') + (safarOn() ? 'On' : 'Off')],
-    ['khawateen','<span style="font-size:19px;">🌸</span>',L({rur:'Khawateen (Maaf Din)', en:'For Women (Excused Days)'}), (()=>{ try{ if(typeof pinLocked === 'function' && pinLocked('maaf')) return '🔒'; const c = maafCurrent(); return c ? L({rur:'On', en:'On'}) : (maafState().periods.some(p=> p.f > ymd(new Date())) ? L({rur:'Tareekh tay hai', en:'Dates set'}) : L({rur:'Band', en:'Off'})); }catch(e){ return ''; } })()],
+    ['khawateen',uiIcon('khawateen'),L({rur:'Khawateen (Maaf Din)', en:'For Women (Excused Days)'}), (()=>{ try{ if(typeof pinLocked === 'function' && pinLocked('maaf')) return '🔒'; const c = maafCurrent(); return c ? L({rur:'On', en:'On'}) : (maafState().periods.some(p=> p.f > ymd(new Date())) ? L({rur:'Tareekh tay hai', en:'Dates set'}) : L({rur:'Band', en:'Off'})); }catch(e){ return ''; } })()],
     ['silent',uiIcon('notif'),L({rur:'Namaz mein Phone Silent', en:'Silence Phone for Prayer'}), (xState().silent.on ? 'On' : 'Off') + ' · Android app'],
-    ['pinlock','<span style="font-size:18px;">🔒</span>',L({rur:'PIN Lock', en:'PIN Lock'}), (()=>{ try{ return pinSet() ? L({rur:'Laga hai', en:'On'}) : L({rur:'Amal ko dikhawe se bachayein', en:'Keep your deeds private'}); }catch(e){ return ''; } })()],
+    ['pinlock',uiIcon('pinlock'),L({rur:'PIN Lock', en:'PIN Lock'}), (()=>{ try{ return pinSet() ? L({rur:'Laga hai', en:'On'}) : L({rur:'Amal ko dikhawe se bachayein', en:'Keep your deeds private'}); }catch(e){ return ''; } })()],
     ['extras',uiIcon('about'),L({rur:'Mazeed Features', en:'More Features'}), (()=>{ const e = xState().extras, n = [e.afterSalah, e.hadithQuiz, e.quizBreakdown, state.notif.hadees].filter(Boolean).length; return n ? n + ' on' : L({rur:'Sab band', en:'All off'}); })()],
     ['howto',uiIcon('howto'),'Istemal ka Tareeqa', ''],
     ['backup',uiIcon('backup'),'Data Backup', ''],
@@ -1393,7 +1393,7 @@ function renderSettingsMenu(){
   const SET_GROUPS = [
     [L({rur:'Namaz aur shahar', en:'Prayer and city'}), ['location','calc','iqamah','nafil','azaan','notif','silent','safar','khawateen','qibla']],
     [L({rur:'Dikhawat aur awaaz', en:'Look and sound'}), ['lang','timefmt','textsize','homecard','feedback']],
-    [L({rur:'🔒 Privacy aur Mazeed', en:'🔒 Privacy and more'}), ['pinlock','extras']],
+    [L({rur:'Privacy aur Mazeed', en:'Privacy and more'}), ['pinlock','extras']],
     [L({rur:'Madad aur data', en:'Help and data'}), ['howto','backup','about']],
   ];
   const SET_KW = { pinlock:'pin lock privacy chhupayein riyakari dikhawa password', khawateen:'khawateen aurat women maaf haiz nifaas period', safar:'safar musafir travel qasr', silent:'silent vibrate dnd awaaz band phone', extras:'extra tasbeeh azkaar hadees quiz category notification', location:'city shahar gps location', calc:'method hisaab asr hanafi shafi hijri fajr isha time calculation', iqamah:'jamaat iqamah masjid', nafil:'nafil ishraq chasht tahajjud', azaan:'adhan azan awaaz', notif:'reminder alert yaad notification', qibla:'compass direction rukh', lang:'language zubaan english urdu hinglish', timefmt:'12 24 hour clock time format', textsize:'font size arabic bara chhota', homecard:'home card hero strip', feedback:'vibration haptic sound awaaz', howto:'help guide tareeqa', backup:'backup restore export import data', about:'privacy version sources naya kya hai whats new' };
@@ -1412,6 +1412,20 @@ function renderSettingsMenu(){
     });
     document.getElementById('setNone').hidden = any;
   };
+  /* 12 / 24 hours switches right in the list, no need to open the screen */
+  { const row = document.querySelector('#detailBody [data-sec="timefmt"]');
+    if(row){ const chev = row.querySelector('.chev'), seg = document.createElement('div'); seg.className = 'set-seg';
+      const draw = ()=>{ seg.innerHTML = ['12', '24'].map(f=>`<button type="button" data-f="${f}" class="${(state.timeFormat === '12' ? '12' : '24') === f ? 'on' : ''}" aria-pressed="${(state.timeFormat === '12' ? '12' : '24') === f}">${f}</button>`).join('');
+        const sub = row.querySelector('.lblSub'); if(sub) sub.textContent = state.timeFormat === '12' ? '12 Ghante (AM/PM)' : '24 Ghante'; };
+      draw(); seg.onclick = e=>{ e.stopPropagation(); const b = e.target.closest('[data-f]'); if(!b || b.classList.contains('on')) return; setTimeFormat(b.dataset.f); draw(); };
+      if(chev) chev.replaceWith(seg); else row.appendChild(seg); } }
+  /* Vibration and Sound: two on/off toggles right in the list */
+  { const row = document.querySelector('#detailBody [data-sec="feedback"]');
+    if(row){ const chev = row.querySelector('.chev'), seg = document.createElement('div'); seg.className = 'set-seg multi';
+      const draw = ()=>{ seg.innerHTML = [['haptics', L({rur:'Vib', en:'Vib'})], ['sounds', L({rur:'Awaaz', en:'Sound'})]].map(([k, t])=>`<button type="button" data-k="${k}" class="${state[k] !== false ? 'on' : ''}" aria-pressed="${state[k] !== false}">${t}</button>`).join('');
+        const sub = row.querySelector('.lblSub'); if(sub) sub.textContent = (state.haptics === false ? 'Vib off' : 'Vib on') + ' · ' + (state.sounds === false ? 'Sound off' : 'Sound on'); };
+      draw(); seg.onclick = e=>{ e.stopPropagation(); const b = e.target.closest('[data-k]'); if(!b) return; const k = b.dataset.k; state[k] = state[k] === false; saveState(); draw(); if(k === 'haptics' && state.haptics !== false) buzz('toggle'); };
+      if(chev) chev.replaceWith(seg); else row.appendChild(seg); } }
   document.querySelectorAll('#detailBody .set-grp-t').forEach(h=> h.onclick = ()=>{
     const g = h.parentElement, k = g.dataset.g, open = g.classList.contains('closed');
     g.classList.toggle('closed', !open); h.setAttribute('aria-expanded', open); open ? setGrpOpen.add(k) : setGrpOpen.delete(k);

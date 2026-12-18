@@ -5071,9 +5071,9 @@ function renderSettingsMenu(){
     ['calc',uiIcon('calc'),'Namaz ka Hisaab', (calcMethod().name.split(' (')[0]) + ' · ' + (state.asrMethod==='shafi' ? "Asr: Shafi'i" : 'Asr: Hanafi') + (hijriOffset() ? ` · Hijri ${hijriOffset()>0?'+':''}${hijriOffset()}` : '')],
     ['iqamah',uiIcon('iqamah'),'Jamaat ka Waqt (Iqamah)', iqamahState().on ? 'On' : 'Off'],
     ['safar',uiIcon('location'),L({rur:'Safar (Musafir) Mode', en:'Travel (Musafir) Mode'}), (safarAuto() ? 'Auto · ' : '') + (safarOn() ? 'On' : 'Off')],
-    ['khawateen','<span style="font-size:19px;">🌸</span>',L({rur:'Khawateen (Maaf Din)', en:'For Women (Excused Days)'}), (()=>{ try{ if(typeof pinLocked === 'function' && pinLocked('maaf')) return '🔒'; const c = maafCurrent(); return c ? L({rur:'On', en:'On'}) : (maafState().periods.some(p=> p.f > ymd(new Date())) ? L({rur:'Tareekh tay hai', en:'Dates set'}) : L({rur:'Band', en:'Off'})); }catch(e){ return ''; } })()],
+    ['khawateen',uiIcon('khawateen'),L({rur:'Khawateen (Maaf Din)', en:'For Women (Excused Days)'}), (()=>{ try{ if(typeof pinLocked === 'function' && pinLocked('maaf')) return '🔒'; const c = maafCurrent(); return c ? L({rur:'On', en:'On'}) : (maafState().periods.some(p=> p.f > ymd(new Date())) ? L({rur:'Tareekh tay hai', en:'Dates set'}) : L({rur:'Band', en:'Off'})); }catch(e){ return ''; } })()],
     ['silent',uiIcon('notif'),L({rur:'Namaz mein Phone Silent', en:'Silence Phone for Prayer'}), (xState().silent.on ? 'On' : 'Off') + ' · Android app'],
-    ['pinlock','<span style="font-size:18px;">🔒</span>',L({rur:'PIN Lock', en:'PIN Lock'}), (()=>{ try{ return pinSet() ? L({rur:'Laga hai', en:'On'}) : L({rur:'Amal ko dikhawe se bachayein', en:'Keep your deeds private'}); }catch(e){ return ''; } })()],
+    ['pinlock',uiIcon('pinlock'),L({rur:'PIN Lock', en:'PIN Lock'}), (()=>{ try{ return pinSet() ? L({rur:'Laga hai', en:'On'}) : L({rur:'Amal ko dikhawe se bachayein', en:'Keep your deeds private'}); }catch(e){ return ''; } })()],
     ['extras',uiIcon('about'),L({rur:'Mazeed Features', en:'More Features'}), (()=>{ const e = xState().extras, n = [e.afterSalah, e.hadithQuiz, e.quizBreakdown, state.notif.hadees].filter(Boolean).length; return n ? n + ' on' : L({rur:'Sab band', en:'All off'}); })()],
     ['howto',uiIcon('howto'),'Istemal ka Tareeqa', ''],
     ['backup',uiIcon('backup'),'Data Backup', ''],
@@ -5083,7 +5083,7 @@ function renderSettingsMenu(){
   const SET_GROUPS = [
     [L({rur:'Namaz aur shahar', en:'Prayer and city'}), ['location','calc','iqamah','nafil','azaan','notif','silent','safar','khawateen','qibla']],
     [L({rur:'Dikhawat aur awaaz', en:'Look and sound'}), ['lang','timefmt','textsize','homecard','feedback']],
-    [L({rur:'🔒 Privacy aur Mazeed', en:'🔒 Privacy and more'}), ['pinlock','extras']],
+    [L({rur:'Privacy aur Mazeed', en:'Privacy and more'}), ['pinlock','extras']],
     [L({rur:'Madad aur data', en:'Help and data'}), ['howto','backup','about']],
   ];
   const SET_KW = { pinlock:'pin lock privacy chhupayein riyakari dikhawa password', khawateen:'khawateen aurat women maaf haiz nifaas period', safar:'safar musafir travel qasr', silent:'silent vibrate dnd awaaz band phone', extras:'extra tasbeeh azkaar hadees quiz category notification', location:'city shahar gps location', calc:'method hisaab asr hanafi shafi hijri fajr isha time calculation', iqamah:'jamaat iqamah masjid', nafil:'nafil ishraq chasht tahajjud', azaan:'adhan azan awaaz', notif:'reminder alert yaad notification', qibla:'compass direction rukh', lang:'language zubaan english urdu hinglish', timefmt:'12 24 hour clock time format', textsize:'font size arabic bara chhota', homecard:'home card hero strip', feedback:'vibration haptic sound awaaz', howto:'help guide tareeqa', backup:'backup restore export import data', about:'privacy version sources naya kya hai whats new' };
@@ -5102,6 +5102,20 @@ function renderSettingsMenu(){
     });
     document.getElementById('setNone').hidden = any;
   };
+  /* 12 / 24 hours switches right in the list, no need to open the screen */
+  { const row = document.querySelector('#detailBody [data-sec="timefmt"]');
+    if(row){ const chev = row.querySelector('.chev'), seg = document.createElement('div'); seg.className = 'set-seg';
+      const draw = ()=>{ seg.innerHTML = ['12', '24'].map(f=>`<button type="button" data-f="${f}" class="${(state.timeFormat === '12' ? '12' : '24') === f ? 'on' : ''}" aria-pressed="${(state.timeFormat === '12' ? '12' : '24') === f}">${f}</button>`).join('');
+        const sub = row.querySelector('.lblSub'); if(sub) sub.textContent = state.timeFormat === '12' ? '12 Ghante (AM/PM)' : '24 Ghante'; };
+      draw(); seg.onclick = e=>{ e.stopPropagation(); const b = e.target.closest('[data-f]'); if(!b || b.classList.contains('on')) return; setTimeFormat(b.dataset.f); draw(); };
+      if(chev) chev.replaceWith(seg); else row.appendChild(seg); } }
+  /* Vibration and Sound: two on/off toggles right in the list */
+  { const row = document.querySelector('#detailBody [data-sec="feedback"]');
+    if(row){ const chev = row.querySelector('.chev'), seg = document.createElement('div'); seg.className = 'set-seg multi';
+      const draw = ()=>{ seg.innerHTML = [['haptics', L({rur:'Vib', en:'Vib'})], ['sounds', L({rur:'Awaaz', en:'Sound'})]].map(([k, t])=>`<button type="button" data-k="${k}" class="${state[k] !== false ? 'on' : ''}" aria-pressed="${state[k] !== false}">${t}</button>`).join('');
+        const sub = row.querySelector('.lblSub'); if(sub) sub.textContent = (state.haptics === false ? 'Vib off' : 'Vib on') + ' · ' + (state.sounds === false ? 'Sound off' : 'Sound on'); };
+      draw(); seg.onclick = e=>{ e.stopPropagation(); const b = e.target.closest('[data-k]'); if(!b) return; const k = b.dataset.k; state[k] = state[k] === false; saveState(); draw(); if(k === 'haptics' && state.haptics !== false) buzz('toggle'); };
+      if(chev) chev.replaceWith(seg); else row.appendChild(seg); } }
   document.querySelectorAll('#detailBody .set-grp-t').forEach(h=> h.onclick = ()=>{
     const g = h.parentElement, k = g.dataset.g, open = g.classList.contains('closed');
     g.classList.toggle('closed', !open); h.setAttribute('aria-expanded', open); open ? setGrpOpen.add(k) : setGrpOpen.delete(k);
@@ -8848,6 +8862,9 @@ function reloadSmooth(backToSettings){
     support:   'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z',
     help:      '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/>',
     refresh:   'M20 11a8 8 0 0 0-14-4.5L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4.5L20 15M20 20v-5h-5',
+    khawateen: '<circle cx="12" cy="12" r="2.3"/><ellipse cx="12" cy="6.4" rx="2.7" ry="3.7" transform="rotate(0 12 12)"/><ellipse cx="12" cy="6.4" rx="2.7" ry="3.7" transform="rotate(72 12 12)"/><ellipse cx="12" cy="6.4" rx="2.7" ry="3.7" transform="rotate(144 12 12)"/><ellipse cx="12" cy="6.4" rx="2.7" ry="3.7" transform="rotate(216 12 12)"/><ellipse cx="12" cy="6.4" rx="2.7" ry="3.7" transform="rotate(288 12 12)"/>',
+    pinlock:   '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3M12 14.5v2.5"/>',
+    mydua:     '<path d="M5 4h10l4 4v12H5z"/><path d="M15 4v4h4M8.5 12h7M8.5 15.5h5"/>',
     sun:       '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>',
     moon:      'M20 14.5A8 8 0 1 1 9.5 4 6.5 6.5 0 0 0 20 14.5z',
     auto:      '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z"/>',
@@ -16734,7 +16751,7 @@ function mdEntryCard(){
   const body = document.getElementById('detailBody'); if(!body || body.querySelector('#mdEntry')) return;
   const n = myDuas().length;
   const el = document.createElement('div'); el.className = 'more-item md-entry'; el.id = 'mdEntry'; el.setAttribute('role', 'button'); el.tabIndex = 0;
-  el.innerHTML = `<div class="ic">📝</div><div class="lbl">${L({rur:'Apni Duayein', en:'My Duas'})}<span class="lblSub">${n ? L({rur:`${n} likhi hui`, en:`${n} written`}) : L({rur:'Apni zaati duayein likhein, yaad-dahani ke saath', en:'Write your own duas, with reminders'})}</span></div><div class="chev">›</div>`;
+  el.innerHTML = `<div class="ic">${uiIcon('mydua') || '📝'}</div><div class="lbl">${L({rur:'Apni Duayein', en:'My Duas'})}<span class="lblSub">${n ? L({rur:`${n} likhi hui`, en:`${n} written`}) : L({rur:'Apni zaati duayein likhein, yaad-dahani ke saath', en:'Write your own duas, with reminders'})}</span></div><div class="chev">›</div>`;
   el.onclick = ()=> renderMyDuas();
   const sw = body.querySelector('.search-bar-wrap'); if(sw) sw.before(el); else body.prepend(el);
 }
@@ -17074,6 +17091,19 @@ navWrap('renderPinSettings', 2);
 })();
 /* entry: Settings > Privacy aur Mazeed > PIN Lock (05-learn.js) */
 try{ updateQazaBadge(); }catch(e){}
+/* PIN boxes take digits 0-9 only: anything else (letters, spaces, symbols, pasted text) is dropped as it is typed */
+document.addEventListener('beforeinput', e=>{
+  const t = e.target; if(!t || !t.classList || !t.classList.contains('pin-in')) return;
+  if(!e.data || !/\D/.test(e.data)) return;
+  e.preventDefault();                                   /* keep only the digits of what was typed or pasted */
+  const d = e.data.replace(/\D/g, ''); if(!d) return;
+  const a = t.selectionStart ?? t.value.length, b = t.selectionEnd ?? a;
+  t.value = (t.value.slice(0, a) + d + t.value.slice(b)).slice(0, 4);
+}, true);
+document.addEventListener('input', e=>{
+  const t = e.target; if(!t || !t.classList || !t.classList.contains('pin-in')) return;
+  const v = t.value.replace(/\D/g, '').slice(0, 4); if(v !== t.value) t.value = v;
+}, true);
 /* ===== Salutation after the name of Allah: "Allah ﷻ" everywhere =====
    Every text on screen is covered: the names, the Qur'an translations (Hinglish / English, Hindi अल्लाह, Urdu اللہ), the quiz and
    all other screens. It is applied to the text of the page as it appears or changes, so nothing needs editing one by one.

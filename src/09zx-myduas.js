@@ -75,7 +75,7 @@ function mdEntryCard(){
   const body = document.getElementById('detailBody'); if(!body || body.querySelector('#mdEntry')) return;
   const n = myDuas().length;
   const el = document.createElement('div'); el.className = 'more-item md-entry'; el.id = 'mdEntry'; el.setAttribute('role', 'button'); el.tabIndex = 0;
-  el.innerHTML = `<div class="ic">📝</div><div class="lbl">${L({rur:'Apni Duayein', en:'My Duas'})}<span class="lblSub">${n ? L({rur:`${n} likhi hui`, en:`${n} written`}) : L({rur:'Apni zaati duayein likhein, yaad-dahani ke saath', en:'Write your own duas, with reminders'})}</span></div><div class="chev">›</div>`;
+  el.innerHTML = `<div class="ic">${uiIcon('mydua') || '📝'}</div><div class="lbl">${L({rur:'Apni Duayein', en:'My Duas'})}<span class="lblSub">${n ? L({rur:`${n} likhi hui`, en:`${n} written`}) : L({rur:'Apni zaati duayein likhein, yaad-dahani ke saath', en:'Write your own duas, with reminders'})}</span></div><div class="chev">›</div>`;
   el.onclick = ()=> renderMyDuas();
   const sw = body.querySelector('.search-bar-wrap'); if(sw) sw.before(el); else body.prepend(el);
 }

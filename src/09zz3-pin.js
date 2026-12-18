@@ -141,3 +141,16 @@ navWrap('renderPinSettings', 2);
 })();
 /* entry: Settings > Privacy aur Mazeed > PIN Lock (05-learn.js) */
 try{ updateQazaBadge(); }catch(e){}
+/* PIN boxes take digits 0-9 only: anything else (letters, spaces, symbols, pasted text) is dropped as it is typed */
+document.addEventListener('beforeinput', e=>{
+  const t = e.target; if(!t || !t.classList || !t.classList.contains('pin-in')) return;
+  if(!e.data || !/\D/.test(e.data)) return;
+  e.preventDefault();                                   /* keep only the digits of what was typed or pasted */
+  const d = e.data.replace(/\D/g, ''); if(!d) return;
+  const a = t.selectionStart ?? t.value.length, b = t.selectionEnd ?? a;
+  t.value = (t.value.slice(0, a) + d + t.value.slice(b)).slice(0, 4);
+}, true);
+document.addEventListener('input', e=>{
+  const t = e.target; if(!t || !t.classList || !t.classList.contains('pin-in')) return;
+  const v = t.value.replace(/\D/g, '').slice(0, 4); if(v !== t.value) t.value = v;
+}, true);

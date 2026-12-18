@@ -3941,3 +3941,9 @@ button.set-grp-t:active{ background:color-mix(in srgb, var(--text) 6%, transpare
 .set-grp:not(.closed){ padding-bottom:8px; }
 .set-grp:not(.closed){ padding-bottom:2px; } .set-grp .set-list > .more-item:last-child{ margin-bottom:8px; }
 .more-item[hidden]{ display:none !important; }
+/* inline 12 | 24 switch in the Settings list */
+.set-seg{ display:flex; flex:0 0 auto; padding:3px; border-radius:11px; background:var(--card2); border:1px solid var(--line); gap:2px; }
+.set-seg button{ min-width:40px; height:30px; border:0; border-radius:8px; background:none; color:var(--sub); font:inherit; font-size:14px; font-weight:700; cursor:pointer; position:relative; }
+.set-seg button::before{ content:''; position:absolute; inset:-6px -1px; }
+.set-seg button.on{ background:var(--accent); color:var(--fardText, #fff); }
+.set-seg.multi{ gap:4px; } .set-seg.multi button{ padding:0 10px; }
