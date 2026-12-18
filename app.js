@@ -3903,7 +3903,7 @@ function relatedHtml(items, titleFn, subFn, iconFn, colorFn){
 }
 function wireRelated(items, openFn, navCat){
   document.querySelectorAll('#detailBody .rel-card').forEach(el=>{
-    el.onclick = ()=>{ const i = +el.dataset.ri; setNavCtx(items, i, openFn, navCat()); openFn(items[i]); const b = document.getElementById('detailBody'); if(b) b.scrollTop = 0; };
+    el.onclick = ()=>{ const i = +el.dataset.ri; setNavCtx(items, i, openFn, navCat()); navPushNext = true; openFn(items[i]);   /* a related item is a step forward: Back returns to this one */ const b = document.getElementById('detailBody'); if(b) b.scrollTop = 0; };
   });
 }
 function hadeesRelated(h){ return relatedItems(h, HADEES, hadeesCats, 4); }
@@ -5081,7 +5081,7 @@ function renderSettingsMenu(){
   ];
   /* Settings are grouped under headings and can be searched (the words after each key are extra search terms) */
   const SET_GROUPS = [
-    [L({rur:'Namaz aur shahar', en:'Prayer and city'}), ['location','calc','iqamah','nafil','azaan','notif','silent','safar','khawateen','qibla']],
+    [L({rur:'Namaz aur shahar', en:'Prayer and city'}), ['location','khawateen','calc','iqamah','nafil','notif','silent','qibla']   /* Azaan and Safar live in Deegar > Khidmaat (Azaan's settings: the button on its screen) */],
     [L({rur:'Dikhawat aur awaaz', en:'Look and sound'}), ['lang','timefmt','textsize','homecard','feedback']],
     [L({rur:'Privacy aur Mazeed', en:'Privacy and more'}), ['pinlock','extras']],
     [L({rur:'Madad aur data', en:'Help and data'}), ['howto','backup','about']],
@@ -7880,15 +7880,23 @@ function closeModal(){
    phone's back button steps back one screen instead of closing the overlay. */
 const navStack = [];
 let curScreen = null;
+let navPushNext = false;   /* set right before opening a screen that should stack on top of one of the same level */
 let suppressPops = 0;
 const navOrig = {};
 function overlayActive(){ return document.getElementById('detailOverlay').classList.contains('active'); }
 function onNavigate(s){ onNavigate0(s); homeBtnSync(); }
 function onNavigate0(s){
+  const pushReq = navPushNext; navPushNext = false;   /* the request counts for this one navigation only */
   if(s && s.fn !== 'renderQuranReader' && quranReaderOpen) quranWake(false);
   if(!overlayActive()){ navStack.length = 0; curScreen = s; return; }
   if(!curScreen){ curScreen = s; return; }
   if(s.level > curScreen.level){
+    curScreen.scroll = document.getElementById('detailBody').scrollTop;
+    navStack.push(curScreen);
+    history.pushState({ waqtModal:true, nav:true }, '');
+    curScreen = s;
+  } else if(s.level === curScreen.level && pushReq && s.fn === curScreen.fn){
+    /* same kind of screen, but opened as a new step (e.g. "Isi topic par aur"): keep the current one to come back to */
     curScreen.scroll = document.getElementById('detailBody').scrollTop;
     navStack.push(curScreen);
     history.pushState({ waqtModal:true, nav:true }, '');
@@ -16629,12 +16637,34 @@ if(typeof HOME_CARD_ORDER !== 'undefined' && !HOME_CARD_ORDER.includes('maafBar'
 function syncMaafMenu(){ const it = document.querySelector('.more-item[data-open="maaf"]'); if(it) it.remove(); }
 
 /* ---- 6. The Maaf Din screen ---- */
+let mfHistOpen = false;   /* the history starts folded */
+/* every marked period, newest first, grouped by year, with a short summary of the person's own dates */
+function maafHistoryHtml(cur){
+  const M = maafState(), today = ymd(new Date());
+  const all = M.periods.slice().sort((a, b)=> b.f.localeCompare(a.f));
+  if(!all.length) return `<div class="mf-empty">${L({rur:'Abhi koi tareekh nahi.', en:'No dates yet.'})}</div>`;
+  const done = all.filter(p=> p.t && p.t < today).slice().sort((a, b)=> a.f.localeCompare(b.f));
+  const avgLen = done.length ? Math.round(done.reduce((n, p)=> n + maafDaysIn(p), 0) / done.length) : 0;
+  const starts = all.filter(p=> p.f <= today).map(p=> p.f).sort(), gaps = [];
+  for(let i = 1; i < starts.length; i++){ const g = Math.round((new Date(starts[i] + 'T12:00:00') - new Date(starts[i - 1] + 'T12:00:00')) / 86400000); if(g > 10 && g < 90) gaps.push(g); }
+  const avgGap = gaps.length ? Math.round(gaps.reduce((a, b)=> a + b, 0) / gaps.length) : 0;
+  const sum = `<div class="mf-sum">
+    <div><b>${all.length}</b><span>${L({rur:'kul daur', en:'periods'})}</span></div>
+    <div><b>${avgLen || '–'}</b><span>${L({rur:'ausat din', en:'avg days'})}</span></div>
+    <div><b>${avgGap || '–'}</b><span>${L({rur:'ek se agle tak (din)', en:'start to start (days)'})}</span></div></div>
+    <div class="mf-sum-note">${L({rur:'Yeh sirf aapki apni likhi tareekhon ka hisaab hai.', en:'Worked out only from the dates you entered.'})}</div>`;
+  const tag = p=> p === cur ? `<span class="mf-tag now">${L({rur:'Abhi', en:'Now'})}</span>` : p.f > today ? `<span class="mf-tag up">${L({rur:'Aane wale', en:'Upcoming'})}</span>` : '';
+  let html = sum, yr = '';
+  all.forEach(p=>{
+    const y = p.f.slice(0, 4); if(y !== yr){ yr = y; html += `<div class="mf-yr">${y}</div>`; }
+    html += `<div class="stats-row"><span>${tag(p)}${maafLbl(p.f)} – ${p.t ? maafLbl(p.t) : '…'}</span><span style="display:flex; align-items:center; gap:10px;"><b>${maafDaysIn(p)} ${L({rur:'din', en:'days'})}</b><button type="button" class="mf-del" data-f="${p.f}" data-t="${p.t || ''}" aria-label="${L({rur:'Hatayein', en:'Remove'})}">✕</button></span></div>`;
+  });
+  return html;
+}
 function renderMaafScreen(){
   const M = maafState(), cur = maafCurrent(), today = ymd(new Date());
   document.getElementById('detailTitle').textContent = L({rur:'Khawateen · Maaf Din', en:'For Women · Excused Days'});
   const curTxt = !cur ? L({rur:'Band hai', en:'Off'}) : cur.t ? L({rur:`${maafLbl(cur.f)} se ${maafLbl(cur.t)} tak`, en:`${maafLbl(cur.f)} to ${maafLbl(cur.t)}`}) : L({rur:`${maafLbl(cur.f)} se chal rahe hain · din ${maafDaysIn(cur)}`, en:`Since ${maafLbl(cur.f)} · day ${maafDaysIn(cur)}`});
-  const list = M.periods.filter(p=> p !== cur).sort((a, b)=> b.f.localeCompare(a.f)).slice(0, 15);
-  const tag = p=> p.f > today ? `<span class="mf-tag up">${L({rur:'Aane wale', en:'Upcoming'})}</span>` : `<span class="mf-tag">${L({rur:'Pichhle', en:'Past'})}</span>`;
   document.getElementById('detailBody').innerHTML = `
     <div class="ramzan-card x-safar-sw ${cur ? 'on' : ''}" style="margin:0 0 12px;">
       <div class="roza-toggle" style="padding:4px 0;"><span><span style="font-size:24px; vertical-align:middle;">🌸</span> <b style="font-size:16px;">${L({rur:'Abhi maaf din', en:'Excused days now'})}</b>
@@ -16649,9 +16679,9 @@ function renderMaafScreen(){
     <div class="ramzan-card" style="margin:0 0 12px;">
       ${xRow('🔕 ' + L({rur:'Maaf dino mein yaad-dahani band', en:'Quiet reminders on excused days'}), L({rur:'Namaz, azaan, jamaat aur Juma ki notification nahi aayegi', en:'No prayer, azaan, jamaat or Jumu\u2019ah notifications'}), xSw('mfQuiet', M.quiet))}
     </div>
-    <div class="section-title" style="margin:14px 0 8px;">${L({rur:'Tareekhen', en:'Dates'})}</div>
-    <div class="ramzan-card" style="margin:0 0 12px;">
-      ${list.length ? list.map(p=>`<div class="stats-row"><span>${tag(p)} ${maafLbl(p.f)} – ${p.t ? maafLbl(p.t) : '…'}</span><span style="display:flex; align-items:center; gap:10px;"><b>${maafDaysIn(p)} ${L({rur:'din', en:'days'})}</b><button type="button" class="mf-del" data-f="${p.f}" data-t="${p.t || ''}" aria-label="${L({rur:'Hatayein', en:'Remove'})}">✕</button></span></div>`).join('') : `<div style="font-size:12.5px; color:var(--sub);">${L({rur:'Abhi koi nahi.', en:'None yet.'})}</div>`}
+    <div class="mf-hist ${mfHistOpen ? '' : 'closed'}">
+      <button type="button" class="mf-hist-t" id="mfHistT" aria-expanded="${mfHistOpen}"><span>📋 ${L({rur:'Tareekhen aur history', en:'Dates and history'})} <small>(${M.periods.length})</small></span><span class="cr-chev" aria-hidden="true"></span></button>
+      <div class="mf-hist-b">${maafHistoryHtml(cur)}</div>
     </div>
     <div class="backup-note">${L({rur:'Haiz aur nifaas ke dino mein namaz maaf hai aur uski qaza nahi hoti; Ramzan ke jo roze chhoot jaayein unki qaza baad mein rakhi jaati hai. Paak hone ka waqt kisi namaz ke waqt ke andar ho to us namaz ka hukm, aur baaqi tafseel ke liye ulema se mashwara karein.', en:'During menses and postnatal bleeding salah is excused and is not made up; missed Ramadan fasts are made up later. If purity comes within a prayer\u2019s time, ask a scholar about that prayer and other details.'})}</div>
     <div class="backup-note">🔒 ${L({rur:'Yeh sab sirf isi phone mein rehta hai. Chahein to Settings > PIN Lock se ise PIN ke peeche rakh sakti hain.', en:'All of this stays on this phone only. You can also hide it with a PIN in Settings > PIN Lock.'})}</div>`;
@@ -16661,6 +16691,7 @@ function renderMaafScreen(){
   b.querySelector('#mfSw').onclick = ()=>{ const c = maafCurrent(); if(c) endAt(c, maafAddDays(today, -1)); else M.periods.push({ f:today, t:null }); done(); };
   const endBtn = (id, t)=>{ const e = b.querySelector(id); if(e) e.onclick = ()=>{ const c = maafCurrent(); if(!c) return; endAt(c, t); done(); }; };
   endBtn('#mfEndToday', maafAddDays(today, -1)); endBtn('#mfEndTomorrow', today);
+  b.querySelector('#mfHistT').onclick = e=>{ mfHistOpen = !mfHistOpen; const h = e.currentTarget.parentElement; h.classList.toggle('closed', !mfHistOpen); e.currentTarget.setAttribute('aria-expanded', mfHistOpen); };
   b.querySelector('#mfQuiet').onclick = ()=>{ M.quiet = !M.quiet; done(); };
   b.querySelectorAll('.mf-del').forEach(x=> x.onclick = ()=>{ const i = M.periods.findIndex(p=> p.f === x.dataset.f && (p.t || '') === x.dataset.t); if(i >= 0){ M.periods.splice(i, 1); done(); } });
   b.querySelector('#mfAdd').onclick = ()=>{

@@ -3947,3 +3947,17 @@ button.set-grp-t:active{ background:color-mix(in srgb, var(--text) 6%, transpare
 .set-seg button::before{ content:''; position:absolute; inset:-6px -1px; }
 .set-seg button.on{ background:var(--accent); color:var(--fardText, #fff); }
 .set-seg.multi{ gap:4px; } .set-seg.multi button{ padding:0 10px; }
+
+/* Khawateen history (folded by default) */
+.mf-hist{ margin:14px 0 12px; border-radius:14px; border:1px solid var(--line); background:var(--card); overflow:hidden; }
+.mf-hist-t{ display:flex; width:100%; align-items:center; justify-content:space-between; padding:13px 14px; border:0; background:none; color:var(--text); font:inherit; font-size:16px; font-weight:700; cursor:pointer; }
+.mf-hist-t small{ color:var(--sub); font-weight:600; font-size:12.5px; } .mf-hist-t .cr-chev{ color:var(--accentInk, var(--accent)); }
+.mf-hist:not(.closed) .mf-hist-t .cr-chev{ transform:translateY(2px) rotate(-135deg); }
+.mf-hist.closed .mf-hist-b{ display:none; }
+.mf-hist-b{ padding:0 14px 12px; }
+.mf-sum{ display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; margin-bottom:4px; } .mf-sum div{ background:var(--card2); border-radius:10px; padding:8px 6px; text-align:center; display:flex; flex-direction:column; gap:2px; }
+.mf-sum b{ font-size:19px; } .mf-sum span{ font-size:11px; color:var(--sub); line-height:1.25; }
+.mf-sum-note{ font-size:11px; color:var(--sub); margin:4px 0 6px; }
+.mf-yr{ font-size:11px; font-weight:800; letter-spacing:.06em; color:var(--sub); margin:10px 0 2px; }
+.mf-tag.now{ background:color-mix(in srgb, #e58fb5 30%, transparent); color:#e58fb5; }
+.mf-empty{ font-size:12.5px; color:var(--sub); padding:4px 0; }

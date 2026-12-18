@@ -56,15 +56,23 @@ function closeModal(){
    phone's back button steps back one screen instead of closing the overlay. */
 const navStack = [];
 let curScreen = null;
+let navPushNext = false;   /* set right before opening a screen that should stack on top of one of the same level */
 let suppressPops = 0;
 const navOrig = {};
 function overlayActive(){ return document.getElementById('detailOverlay').classList.contains('active'); }
 function onNavigate(s){ onNavigate0(s); homeBtnSync(); }
 function onNavigate0(s){
+  const pushReq = navPushNext; navPushNext = false;   /* the request counts for this one navigation only */
   if(s && s.fn !== 'renderQuranReader' && quranReaderOpen) quranWake(false);
   if(!overlayActive()){ navStack.length = 0; curScreen = s; return; }
   if(!curScreen){ curScreen = s; return; }
   if(s.level > curScreen.level){
+    curScreen.scroll = document.getElementById('detailBody').scrollTop;
+    navStack.push(curScreen);
+    history.pushState({ waqtModal:true, nav:true }, '');
+    curScreen = s;
+  } else if(s.level === curScreen.level && pushReq && s.fn === curScreen.fn){
+    /* same kind of screen, but opened as a new step (e.g. "Isi topic par aur"): keep the current one to come back to */
     curScreen.scroll = document.getElementById('detailBody').scrollTop;
     navStack.push(curScreen);
     history.pushState({ waqtModal:true, nav:true }, '');

@@ -213,7 +213,7 @@ function relatedHtml(items, titleFn, subFn, iconFn, colorFn){
 }
 function wireRelated(items, openFn, navCat){
   document.querySelectorAll('#detailBody .rel-card').forEach(el=>{
-    el.onclick = ()=>{ const i = +el.dataset.ri; setNavCtx(items, i, openFn, navCat()); openFn(items[i]); const b = document.getElementById('detailBody'); if(b) b.scrollTop = 0; };
+    el.onclick = ()=>{ const i = +el.dataset.ri; setNavCtx(items, i, openFn, navCat()); navPushNext = true; openFn(items[i]);   /* a related item is a step forward: Back returns to this one */ const b = document.getElementById('detailBody'); if(b) b.scrollTop = 0; };
   });
 }
 function hadeesRelated(h){ return relatedItems(h, HADEES, hadeesCats, 4); }
@@ -1391,7 +1391,7 @@ function renderSettingsMenu(){
   ];
   /* Settings are grouped under headings and can be searched (the words after each key are extra search terms) */
   const SET_GROUPS = [
-    [L({rur:'Namaz aur shahar', en:'Prayer and city'}), ['location','calc','iqamah','nafil','azaan','notif','silent','safar','khawateen','qibla']],
+    [L({rur:'Namaz aur shahar', en:'Prayer and city'}), ['location','khawateen','calc','iqamah','nafil','notif','silent','qibla']   /* Azaan and Safar live in Deegar > Khidmaat (Azaan's settings: the button on its screen) */],
     [L({rur:'Dikhawat aur awaaz', en:'Look and sound'}), ['lang','timefmt','textsize','homecard','feedback']],
     [L({rur:'Privacy aur Mazeed', en:'Privacy and more'}), ['pinlock','extras']],
     [L({rur:'Madad aur data', en:'Help and data'}), ['howto','backup','about']],
