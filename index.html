@@ -27,7 +27,7 @@
 <meta name="twitter:description" content="Roz ki namaz, sehri, iftar aur nawafil ke auqaat ek nazar mein.">
 <meta name="twitter:image" content="https://iam-zain.github.io/waqt24/icons/icon-512.png">
 <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=7cf2ec76">
+<link rel="stylesheet" href="styles.css?v=e9575274">
 <style>
 /* Loading screen: two raised hands in dua; the outline traces and light fills the palms as the app loads */
 #bootSplash{ position:fixed; inset:0; z-index:99999; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; background:var(--bg,#0d1420); color:var(--text,#e9edf3); --p:0; transition:opacity .45s ease, transform .45s ease; }
@@ -81,10 +81,12 @@ document.addEventListener('DOMContentLoaded',function(){bump(.4);});
 window.addEventListener('load',function(){bump(.8);});
 window.__bootDone=function(){done=true;bump(1);};
 var MIN=rm?350:1300;
+/* --p goes only on the few shapes that use it: set on the splash root it restyled all ~235 nodes every frame */
+var pe=el.querySelectorAll('.bs-det,.bs-trace,.bs-glow'),lastP='';
 function frame(now){
  var t=now-t0; if(!done) bump(Math.min(.9,.9*(1-Math.exp(-t/1800))));
  shown+=(target-shown)*(rm?1:.09); if(target-shown<.002) shown=target;
- el.style.setProperty('--p',shown.toFixed(4)); if(lvl) lvl.setAttribute('y',(200-shown*165).toFixed(1));
+ var pv=shown.toFixed(3); if(pv!==lastP){lastP=pv; for(var i=0;i<pe.length;i++) pe[i].style.setProperty('--p',pv); if(lvl) lvl.setAttribute('y',(200-shown*165).toFixed(1));}
  if(done&&shown>=.999&&t>=MIN&&!ended){ended=true;setTimeout(function(){el.classList.add('gone');if(wt)clearInterval(wt);setTimeout(function(){el.remove();},500);},220);return;}
  if(t>9000&&!done){window.__bootDone();}
  requestAnimationFrame(frame);
@@ -277,8 +279,8 @@ requestAnimationFrame(frame);
   </div>
 </div>
 
-<script defer src="data.js?v=492288a6"></script>
+<script defer src="data.js?v=d83487a7"></script>
 <script defer src="i18n.js?v=3a9e2c79"></script>
-<script defer src="app.js?v=f44681af"></script>
+<script defer src="app.js?v=e0cce4b6"></script>
 </body>
 </html>

@@ -309,10 +309,9 @@ queueQuizGen(function generateKhaasShabdQuiz(){
   const pool = shuffleArr(KHAAS_SHABD).slice(0, 40);
   pool.forEach(w=>{
     const wrongPool = KHAAS_SHABD.filter(x=>x.m!==w.m);
-    const wrongs = shuffleArr(wrongPool).slice(0,3).map(x=>x.m);
-    const options = shuffleArr([w.m, ...wrongs]);
-    const correctIdx = options.indexOf(w.m);
-    QUIZ_BANK.push([`"${w.tr}" (${w.ar}) ka matlab kya hai?`, options, correctIdx, "Khaas Shabd", undefined, { u:`${w.tr}: ${w.m}. ${w.ex}`, e:`${w.tr}: ${w.en || w.m}. ${w.exen || ""}` }]);
+    const objs = shuffleArr([w, ...shuffleArr(wrongPool).slice(0,3)]);
+    const options = objs.map(x=> x.m), correctIdx = objs.indexOf(w);
+    QUIZ_BANK.push([`"${w.tr}" (${w.ar}) ka matlab kya hai?`, options, correctIdx, "Khaas Shabd", { q:`What does "${w.tr}" (${w.ar}) mean?`, o:objs.map(x=> x.en || x.m) }, { u:`${w.tr}: ${w.m}. ${w.ex}`, e:`${w.tr}: ${w.en || w.m}. ${w.exen || ""}` }]);
   });
 });
 
@@ -335,10 +334,9 @@ queueQuizGen(function generateNamesQuiz(){
     // 1) meaning questions, full pool
     shuffleArr(dataset).forEach(w=>{
       const wrongPool = dataset.filter(x=>x.m!==w.m);
-      const wrongs = shuffleArr(wrongPool).slice(0,3).map(x=>x.m);
-      const options = shuffleArr([w.m, ...wrongs]);
-      const correctIdx = options.indexOf(w.m);
-      QUIZ_BANK.push([`"${w.tr}" (${w.ar}) ka matlab kya hai?`, options, correctIdx, catName]);
+      const objs = shuffleArr([w, ...shuffleArr(wrongPool).slice(0,3)]);
+      const options = objs.map(x=> x.m), correctIdx = objs.indexOf(w);
+      QUIZ_BANK.push([`"${w.tr}" (${w.ar}) ka matlab kya hai?`, options, correctIdx, catName, { q:`What does "${w.tr}" (${w.ar}) mean?`, o:objs.map(x=> x.en || x.m) }]);
     });
     const realTrs = new Set(dataset.map(w=>w.tr));
     const fakePool = genericPool.filter(w=>!realTrs.has(w.tr));
@@ -348,14 +346,14 @@ queueQuizGen(function generateNamesQuiz(){
       const fakes = shuffleArr(fakePool).slice(0,3);
       const options = shuffleArr([real, ...fakes]).map(label);
       const correctIdx = options.indexOf(label(real));
-      QUIZ_BANK.push([`In mein se kaunsa naam ${subject} ka sahi naam hai?`, options, correctIdx, catName]);
+      QUIZ_BANK.push([`In mein se kaunsa naam ${subject} ka sahi naam hai?`, options, correctIdx, catName, { q:`Which of these is a real name of ${subject}?`, o:options }]);
     });
     // 3) which one is NOT a real name (3 real + 1 fake)
     shuffleArr(fakePool).slice(0, 20).forEach(fake=>{
       const reals = shuffleArr(dataset).slice(0,3);
       const options = shuffleArr([fake, ...reals]).map(label);
       const correctIdx = options.indexOf(label(fake));
-      QUIZ_BANK.push([`In mein se kaunsa naam ${subject} ka sahi naam NAHI hai?`, options, correctIdx, catName]);
+      QUIZ_BANK.push([`In mein se kaunsa naam ${subject} ka sahi naam NAHI hai?`, options, correctIdx, catName, { q:`Which of these is NOT a name of ${subject}?`, o:options }]);
     });
   });
 });

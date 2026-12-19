@@ -4008,10 +4008,9 @@ queueQuizGen(function generateKhaasShabdQuiz(){
   const pool = shuffleArr(KHAAS_SHABD).slice(0, 40);
   pool.forEach(w=>{
     const wrongPool = KHAAS_SHABD.filter(x=>x.m!==w.m);
-    const wrongs = shuffleArr(wrongPool).slice(0,3).map(x=>x.m);
-    const options = shuffleArr([w.m, ...wrongs]);
-    const correctIdx = options.indexOf(w.m);
-    QUIZ_BANK.push([`"${w.tr}" (${w.ar}) ka matlab kya hai?`, options, correctIdx, "Khaas Shabd", undefined, { u:`${w.tr}: ${w.m}. ${w.ex}`, e:`${w.tr}: ${w.en || w.m}. ${w.exen || ""}` }]);
+    const objs = shuffleArr([w, ...shuffleArr(wrongPool).slice(0,3)]);
+    const options = objs.map(x=> x.m), correctIdx = objs.indexOf(w);
+    QUIZ_BANK.push([`"${w.tr}" (${w.ar}) ka matlab kya hai?`, options, correctIdx, "Khaas Shabd", { q:`What does "${w.tr}" (${w.ar}) mean?`, o:objs.map(x=> x.en || x.m) }, { u:`${w.tr}: ${w.m}. ${w.ex}`, e:`${w.tr}: ${w.en || w.m}. ${w.exen || ""}` }]);
   });
 });
 
@@ -4034,10 +4033,9 @@ queueQuizGen(function generateNamesQuiz(){
     // 1) meaning questions, full pool
     shuffleArr(dataset).forEach(w=>{
       const wrongPool = dataset.filter(x=>x.m!==w.m);
-      const wrongs = shuffleArr(wrongPool).slice(0,3).map(x=>x.m);
-      const options = shuffleArr([w.m, ...wrongs]);
-      const correctIdx = options.indexOf(w.m);
-      QUIZ_BANK.push([`"${w.tr}" (${w.ar}) ka matlab kya hai?`, options, correctIdx, catName]);
+      const objs = shuffleArr([w, ...shuffleArr(wrongPool).slice(0,3)]);
+      const options = objs.map(x=> x.m), correctIdx = objs.indexOf(w);
+      QUIZ_BANK.push([`"${w.tr}" (${w.ar}) ka matlab kya hai?`, options, correctIdx, catName, { q:`What does "${w.tr}" (${w.ar}) mean?`, o:objs.map(x=> x.en || x.m) }]);
     });
     const realTrs = new Set(dataset.map(w=>w.tr));
     const fakePool = genericPool.filter(w=>!realTrs.has(w.tr));
@@ -4047,14 +4045,14 @@ queueQuizGen(function generateNamesQuiz(){
       const fakes = shuffleArr(fakePool).slice(0,3);
       const options = shuffleArr([real, ...fakes]).map(label);
       const correctIdx = options.indexOf(label(real));
-      QUIZ_BANK.push([`In mein se kaunsa naam ${subject} ka sahi naam hai?`, options, correctIdx, catName]);
+      QUIZ_BANK.push([`In mein se kaunsa naam ${subject} ka sahi naam hai?`, options, correctIdx, catName, { q:`Which of these is a real name of ${subject}?`, o:options }]);
     });
     // 3) which one is NOT a real name (3 real + 1 fake)
     shuffleArr(fakePool).slice(0, 20).forEach(fake=>{
       const reals = shuffleArr(dataset).slice(0,3);
       const options = shuffleArr([fake, ...reals]).map(label);
       const correctIdx = options.indexOf(label(fake));
-      QUIZ_BANK.push([`In mein se kaunsa naam ${subject} ka sahi naam NAHI hai?`, options, correctIdx, catName]);
+      QUIZ_BANK.push([`In mein se kaunsa naam ${subject} ka sahi naam NAHI hai?`, options, correctIdx, catName, { q:`Which of these is NOT a name of ${subject}?`, o:options }]);
     });
   });
 });
@@ -6700,7 +6698,7 @@ function renderRaabta(){
 /* ============================================================
    ISTEMAL KA TAREEQA (How to Use)
    ============================================================ */
-const HOWTO_ICO = {'🗓️':'calendar','📋':'check','🌅':'sun','📘':'aaj','✍️':'mydua','🌸':'khawateen','🤍':'sadqa','🧳':'safar','🔒':'pinlock','🗃️':'settings','🗂️':'settings','👴':'textsize','📒':'hifz','🔎':'search','✨':'sparkle','🏡':'home','✅':'check','🌜':'ramzan','🎛️':'settings','📅':'calendar','🪔':'explore','🎯':'target','💚':'asma','🌙':'prophetNames','🤲':'dua','📖':'quran','📗':'quranWords','🎧':'azaan','🧠':'quiz','🧭':'qibla','📿':'tasbeeh','📚':'khaasShabd','🔤':'dailyWord','💡':'mythBusters','⭐':'bookmarks','📊':'stats','🕰️':'islamicMonths','☪️':'ramzan','🔁':'hijriConv','🔭':'islamicMonths','🎉':'islamicEvents','🧎':'qaza','📍':'location','⚙️':'settings','🎨':'palette','💾':'backup','📲':'install','📮':'raabta','📳':'feedback','🔠':'textsize','🃏':'homecard','🕒':'timefmt','🧮':'calc','🎧':'azaan','🌐':'lang','🛑':'stop','🔊':'azaan','🕌':'masjid','📝':'edit','🆘':'help','🐞':'bug','🤝':'support','🔔':'notif','🖼️':'about'};
+const HOWTO_ICO = {'🏘️':'family','🗓️':'calendar','📋':'check','🌅':'sun','📘':'aaj','✍️':'mydua','🌸':'khawateen','🤍':'sadqa','🧳':'safar','🔒':'pinlock','🗃️':'settings','🗂️':'settings','👴':'textsize','📒':'hifz','🔎':'search','✨':'sparkle','🏡':'home','✅':'check','🌜':'ramzan','🎛️':'settings','📅':'calendar','🪔':'explore','🎯':'target','💚':'asma','🌙':'prophetNames','🤲':'dua','📖':'quran','📗':'quranWords','🎧':'azaan','🧠':'quiz','🧭':'qibla','📿':'tasbeeh','📚':'khaasShabd','🔤':'dailyWord','💡':'mythBusters','⭐':'bookmarks','📊':'stats','🕰️':'islamicMonths','☪️':'ramzan','🔁':'hijriConv','🔭':'islamicMonths','🎉':'islamicEvents','🧎':'qaza','📍':'location','⚙️':'settings','🎨':'palette','💾':'backup','📲':'install','📮':'raabta','📳':'feedback','🔠':'textsize','🃏':'homecard','🕒':'timefmt','🧮':'calc','🎧':'azaan','🌐':'lang','🛑':'stop','🔊':'azaan','🕌':'masjid','📝':'edit','🆘':'help','🐞':'bug','🤝':'support','🔔':'notif','🖼️':'about'};
 const howIc = e => (HOWTO_ICO[e] && typeof uiIcon === 'function' && uiIcon(HOWTO_ICO[e])) || e;
 function renderHowTo(){
   document.getElementById('detailTitle').textContent = 'Istemal ka Tareeqa';
@@ -8873,6 +8871,7 @@ function reloadSmooth(backToSettings){
     aadaab:    'M12 21v-9M12 12c0-4 3-6 7-6 0 4-3 6-7 6zM12 14c0-3-2-5-6-5 0 3 2 5 6 5z',
     khaasShabd:'M5 4h10a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM17 8h2v12h-2M9 8h4',
     dailyWord: '<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8 3v4M16 3v4M8 14.5h8"/>',
+    family:    '<path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M12 17.5s-3-1.8-3-3.7a1.6 1.6 0 0 1 3-.8 1.6 1.6 0 0 1 3 .8c0 1.9-3 3.7-3 3.7z"/>',
     search:    '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
     sparkle:   '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.7 1.8 1.8.7-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7z"/>',
     aaj:       '<path d="M5 19.5V5a2 2 0 0 1 2-2h12v14H7a2 2 0 0 0-2 2.5z"/><path d="M5 19.5A2 2 0 0 0 7 21h12v-4"/><path d="M9 7.5h6M9 11h4"/>',
@@ -12611,20 +12610,22 @@ function bmfWire(body, redraw){
 queueQuizGen(function generateAnbiyaDuaQuiz(){
   const list = DUAS.filter(d=> d.cat === 'Anbiya (Mushkil Waqt)' && /: /.test(d.title)).map(d=>{
     const i = d.title.indexOf(': ');
-    return { d, who:d.title.slice(0, i).replace('(AS)', 'AS'), when:d.title.slice(i + 2) };
+    const et = String(d.ent || ''), j = et.indexOf(': ');
+    return { d, who:d.title.slice(0, i).replace('(AS)', 'AS'), when:d.title.slice(i + 2), whoEn:j > 0 ? et.slice(0, j).replace('(AS)', 'AS') : d.title.slice(0, i).replace('(AS)', 'AS'), whenEn:j > 0 ? et.slice(j + 2) : d.title.slice(i + 2) };
   });
   if(list.length < 4) return;
   const CAT = 'Ambiya-e-Kiram AS';   /* joins the existing Ambiya quiz category */
   const body = (head, d)=> `${head}\n\n${d.translit}\n\n${d.arabic}\n\nHawala: ${d.ref}`;
-  const mk = (head, x, key)=>{
-    const wrong = shuffleArr(list.filter(y=> y[key] !== x[key])).slice(0, 3).map(y=> y[key]);
-    const opts = shuffleArr([x[key], ...wrong]);
-    QUIZ_BANK.push([body(head, x.d), opts, opts.indexOf(x[key]), CAT, undefined, { u:`${x.who}: ${x.when}. Hawala: ${x.d.ref}`, e:`${x.who}: ${x.d.ent || x.when}. Source: ${x.d.ref}` }]);
+  const bodyEn = (head, d)=> `${head}\n\n${d.translit}\n\n${d.arabic}\n\nSource: ${d.ref}`;
+  const mk = (head, x, key, headEn)=>{
+    const objs = shuffleArr([x, ...shuffleArr(list.filter(y=> y[key] !== x[key])).slice(0, 3)]);
+    const opts = objs.map(y=> y[key]), kEn = key === 'who' ? 'whoEn' : 'whenEn';
+    QUIZ_BANK.push([body(head, x.d), opts, objs.indexOf(x), CAT, { q:bodyEn(headEn, x.d), o:objs.map(y=> y[kEn]) }, { u:`${x.who}: ${x.when}. Hawala: ${x.d.ref}`, e:`${x.who}: ${x.d.ent || x.when}. Source: ${x.d.ref}` }]);
   };
   /* "Ye dua kis Nabi ki hai?" (the Hasbunallah verse is left out: it is also reported from Hazrat Ibrahim AS in the fire) */
-  list.filter(x=> !/Muhammad/.test(x.who)).forEach(x=> mk('Ye dua kis Nabi ki hai?', x, 'who'));
+  list.filter(x=> !/Muhammad/.test(x.who)).forEach(x=> mk('Ye dua kis Nabi ki hai?', x, 'who', 'Which prophet made this du\'a?'));
   /* "Ye dua kis halat mein ki?" */
-  list.forEach(x=> mk(`${x.who} ne ye dua kis halat mein ki?`, x, 'when'));
+  list.forEach(x=> mk(`${x.who} ne ye dua kis halat mein ki?`, x, 'when', `In what situation did ${x.whoEn} make this du'a?`));
 });
 /* ============================================================
    SEEKHNE KE ZARIYE: recommended YouTube channels, series, movies, books, podcasts, websites, kids' content, courses.
@@ -18895,6 +18896,246 @@ function tasbeehTodayCount(d){ try{ return (tasbeehLog()[dayKey(d || new Date())
     return r;
   };
 })();
+/* ------------------------------------------------------------
+   Hifz, part 2 (Ayaat tab):
+   - Dohraana: a memorised item (●) comes back after 1, 3, 7, 15, 30 days; "Aaj dohraayein" list on top
+   - Tap a row's name: Arabic (Indo-Pak, qip/<surah>.json), talaffuz and Roman Urdu meaning
+   - "🙈 Khud sunayein": the Arabic is hidden word by word; tap a word to show it
+   - ⬇️ Offline: the ayahs' audio is saved in the cache 'waqt24-hifz-audio' (sw.js serves it from there)
+   - Memorised: a short glow and a MashaAllah toast (Surah tab too)
+   qip/*.json: quran.com Indo-Pak text (alfurqan dataset) + Tanzil transliteration in Roman Urdu style.
+   Checked letter by letter against the Uthmani text (quran-json): 6234/6236 identical; 21:88 and 72:16
+   differ only by the written noon of the Indo-Pak rasm.
+   ------------------------------------------------------------ */
+const HZ_GAPS = [1, 3, 7, 15, 30];
+const HZ_AUDIO_CACHE = 'waqt24-hifz-audio';
+let hzOpenKey = '', hzTest = false, hzReveal = new Set();
+const hzDaysSince = k=>{ if(!k) return 999; const [y, m, d] = k.split('-').map(Number); return Math.round((new Date().setHours(12, 0, 0, 0) - new Date(y, m - 1, d, 12).getTime()) / 86400000); };
+function hzDue(it){ return it && it.s === 2 && hzDaysSince(it.r) >= HZ_GAPS[Math.min(it.lv || 0, HZ_GAPS.length - 1)]; }
+const QIP = {};
+function qipLoad(s){ if(!QIP[s]) QIP[s] = fetch('qip/' + s + '.json').then(r=>{ if(!r.ok) throw 0; return r.json(); }).catch(e=>{ delete QIP[s]; throw e; }); return QIP[s]; }
+async function hzTexts(from, to){
+  const out = [];
+  for(let ab = from; ab <= to && out.length < 60; ab++){
+    const x = qaSurahAyah(ab); const [ip, mean] = await Promise.all([qipLoad(x.s), trLoad(x.s, isEn() ? 'en' : 'rom').catch(()=> [])]);
+    const row = ip[x.a - 1] || ['', '']; out.push({ s:x.s, a:x.a, ar:row[0], tr:row[1], m:mean[x.a - 1] || '' });
+  }
+  return out;
+}
+function hzDetailHtml(rows, key){
+  let w = 0;
+  return `<div class="hz-det">
+    <div class="hz-det-bar"><button type="button" data-hzt class="${hzTest ? 'on' : ''}">🙈 ${L({rur:'Khud sunayein', en:'Test yourself'})}</button>${hzTest ? `<button type="button" data-hzall>${L({rur:'Sab dikhayein', en:'Show all'})}</button>` : ''}</div>
+    ${rows.map(r=> `<div class="hz-ay"><div class="aj-ar ip hz-ar" dir="rtl" lang="ar">${hzTest ? r.ar.split(/\s+/).map(t=>{ const i = w++; return `<span class="hz-w${hzReveal.has(key + i) ? ' on' : ''}" data-w="${i}">${t}</span>`; }).join(' ') : r.ar} <span class="aj-no">﴿${r.a.toLocaleString('ar-EG')}﴾</span></div>
+      ${hzTest ? '' : `<div class="aj-tr">${r.tr}</div><div class="aj-m">${r.m}</div>`}</div>`).join('')}
+    ${rows.length >= 60 ? `<div class="qzp-hint">${L({rur:'Pehli 60 ayaat dikhayi gayi hain.', en:'The first 60 ayahs are shown.'})}</div>` : ''}</div>`;
+}
+async function hzDownload(key, from, to, btn){
+  if(!('caches' in window)){ showToast(L({rur:'Is browser mein offline save nahi ho sakta', en:'This browser cannot save offline'})); return; }
+  const c = await caches.open(HZ_AUDIO_CACHE), n = to - from + 1; let ok = 0;
+  for(let ab = from; ab <= to; ab++){
+    const url = qaFile(ab, false, 'a');
+    try{
+      if(await c.match(url)){ ok++; continue; }
+      let res; try{ res = await fetch(url, { mode:'cors' }); }catch(e){ res = await fetch(url, { mode:'no-cors' }); }
+      if(res && (res.ok || res.type === 'opaque')){ await c.put(url, res); ok++; }
+    }catch(e){}
+    if(btn) btn.textContent = `${ok}/${n}`;
+  }
+  const H = hzState(), it = H[key] || (H[key] = { from, to, t:hzRefTxt(from, to), s:0 }); it.off = ok === n; saveState();
+  showToast(ok === n ? L({rur:'Audio offline save ho gaya', en:'Audio saved for offline'}) : L({rur:`${ok}/${n} ayaat save hui; internet check karke dobara koshish karein`, en:`${ok}/${n} saved; check the internet and try again`}), ok === n ? '✅' : '⚠️');
+  renderHifz();
+}
+/* Ayaat tab: due list on top, tap-to-open rows, offline button */
+(()=>{
+  const orig = renderHifzAyaat;
+  renderHifzAyaat = function(){
+    orig.apply(this, arguments);
+    const P = document.getElementById('hzPane'); if(!P) return;
+    const H = hzState(), due = Object.keys(H).filter(k=> hzDue(H[k]));
+    if(due.length){
+      const box = document.createElement('div'); box.className = 'hz-due';
+      box.innerHTML = `<div class="mf-sec">🔁 ${L({rur:'Aaj dohraayein', en:'Revise today'})} <span class="gs-count">${due.length}</span></div>` + due.map(k=> `<div class="hz-due-row"><span><b>${H[k].t}</b><small>${hzRefTxt(H[k].from, H[k].to)}</small></span><button type="button" data-hzd="${k}">✓ ${L({rur:'Dohra liya', en:'Revised'})}</button></div>`).join('');
+      P.querySelector('.hifz-sum').after(box);
+      box.querySelectorAll('[data-hzd]').forEach(b=> b.onclick = ()=>{ const it = H[b.dataset.hzd]; it.r = dayKey(new Date()); it.lv = Math.min((it.lv || 0) + 1, HZ_GAPS.length - 1); saveState(); buzz('done'); showToast(L({rur:`MashaAllah! Agla dohraana ${HZ_GAPS[it.lv]} din baad`, en:`MashaAllah! Next revision in ${HZ_GAPS[it.lv]} days`}), '🔁'); renderHifz(); });
+    }
+    P.querySelectorAll('.hifz-row').forEach(row=>{
+      const key = row.dataset.key, from = +row.dataset.from, to = +row.dataset.to, it = H[key] || {};
+      const acts = row.querySelector('.hifz-acts');
+      const dl = document.createElement('button'); dl.type = 'button'; dl.textContent = it.off ? '✅' : '⬇️'; dl.title = it.off ? L({rur:'Offline save hai', en:'Saved offline'}) : L({rur:'Audio offline rakhein', en:'Save audio offline'});
+      dl.onclick = e=>{ e.stopPropagation(); if(it.off){ showToast(dl.title, '✅'); return; } dl.disabled = true; hzDownload(key, from, to, dl); };
+      acts.prepend(dl);
+      if(hzDue(it)) row.classList.add('due');
+      const nm = row.querySelector('.hifz-name'); nm.setAttribute('role', 'button'); nm.tabIndex = 0;
+      nm.onclick = ()=>{ hzOpenKey = hzOpenKey === key ? '' : key; hzTest = false; hzReveal.clear(); renderHifz(); };
+      if(hzOpenKey === key){
+        row.classList.add('open');
+        const det = document.createElement('div'); det.className = 'hz-det-wrap'; det.innerHTML = `<div class="hz-det"><div class="qzp-hint">${L({rur:'Load ho raha hai…', en:'Loading…'})}</div></div>`;
+        row.after(det);
+        const draw = rows=>{ det.innerHTML = hzDetailHtml(rows, key);
+          det.querySelector('[data-hzt]').onclick = ()=>{ hzTest = !hzTest; hzReveal.clear(); draw(rows); };
+          const all = det.querySelector('[data-hzall]'); if(all) all.onclick = ()=>{ det.querySelectorAll('.hz-w').forEach(w=>{ w.classList.add('on'); hzReveal.add(key + w.dataset.w); }); };
+          det.querySelectorAll('.hz-w').forEach(w=> w.onclick = ()=>{ w.classList.add('on'); hzReveal.add(key + w.dataset.w); buzz(8); });
+          det.onclick = e=>{ if(e.target === det || e.target.classList.contains('hz-ay') || e.target.classList.contains('aj-m') || e.target.classList.contains('aj-tr')){ hzOpenKey = ''; renderHifz(); } };
+        };
+        hzTexts(from, to).then(draw).catch(()=>{ det.innerHTML = `<div class="hz-det"><div class="empty-state">${L({rur:'Arabi matan load nahi ho saka. Internet check karein.', en:'Could not load the Arabic text. Check the internet.'})}</div></div>`; });
+      }
+    });
+  };
+})();
+/* status change to ● (both tabs): set the revision start, glow + toast */
+document.addEventListener('click', e=>{
+  const b = e.target.closest && e.target.closest('#detailBody .hifz-st'); if(!b) return;
+  const row = b.closest('.hifz-row'), key = row && row.dataset.key, wasDone = row && row.classList.contains('st2');
+  requestAnimationFrame(()=> requestAnimationFrame(()=>{
+    if(key){ const it = hzState()[key]; if(it && it.s === 2 && !wasDone){ it.r = dayKey(new Date()); it.lv = 0; saveState(); } }
+    const now = key ? document.querySelector(`#detailBody .hifz-row[data-key="${key}"]`) : (b.dataset.hs ? (document.querySelector(`#detailBody .hifz-st[data-hs="${b.dataset.hs}"]`) || {}).parentElement : null);
+    const done = !!(now && now.classList.contains('st2'));
+    if(!wasDone && done){
+      showToast(L({rur:'MashaAllah! Yaad ho gayi', en:'MashaAllah! Memorised'}), '🌟');
+      const r2 = now; if(r2 && !motionOff()) r2.animate([{ boxShadow:'0 0 0 0 rgba(255,214,110,0)' }, { boxShadow:'0 0 0 6px rgba(255,214,110,.45)' }, { boxShadow:'0 0 0 0 rgba(255,214,110,0)' }], { duration:900, easing:'ease-out' });
+    }
+  }));
+}, true);
+/* ------------------------------------------------------------
+   Aaj ka Sabaq, part 2: a streak (days in a row with at least one item done) and a daily reminder
+   (state.aajRem: off / fajr / zuhr / isha → 30 min after that prayer starts). Hafte ka Khulasa gets
+   a comparison with the week before.
+   ------------------------------------------------------------ */
+function aajStreak(){
+  const log = state.aajLog || {}, d = new Date(); d.setHours(12, 0, 0, 0);
+  if(!log[dayKey(d)]) d.setDate(d.getDate() - 1);   /* today not started yet: count up to yesterday */
+  let n = 0; while(log[dayKey(d)] && n < 400){ n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+const AAJ_REM = ()=> [['off', L({rur:'Band', en:'Off'})], ['fajr', 'Fajr'], ['zuhr', 'Zuhr'], ['isha', 'Isha']];
+(()=>{
+  const wrap = orig=> function(){
+    const r = orig.apply(this, arguments);
+    try{
+      const head = document.querySelector('#detailBody .aj-head'); if(!head) return r;
+      const st = aajStreak(), hij = head.querySelector('.aj-hij');
+      if(st >= 2 && hij && !head.querySelector('.aj-streak')) hij.insertAdjacentHTML('afterend', `<div class="aj-streak">🔥 ${L({rur:`${st} din lagataar`, en:`${st} days in a row`})}</div>`);
+      const foot = document.querySelector('#detailBody .aj-foot');
+      if(foot && !document.getElementById('ajRem')){
+        const cur = state.aajRem || 'off';
+        foot.insertAdjacentHTML('beforebegin', `<div class="aj-rem" id="ajRem"><span>🔔 ${L({rur:'Roz yaad dilayein (namaz ke 30 min baad)', en:'Daily reminder (30 min after the prayer)'})}</span>
+          <div class="tg-opts">${AAJ_REM().map(([k, l])=> `<button type="button" data-ajr="${k}" class="${k === cur ? 'on' : ''}">${l}</button>`).join('')}</div></div>`);
+        document.querySelectorAll('[data-ajr]').forEach(b=> b.onclick = ()=>{
+          state.aajRem = b.dataset.ajr; saveState(); buzz('tap');
+          try{ if(state.aajRem !== 'off' && window.Notification && Notification.permission === 'default') Notification.requestPermission(); }catch(e){}
+          try{ scheduledNotifDay = null; scheduleNotifications(true); }catch(e){} try{ if(typeof nativeSchedule === 'function') nativeSchedule(true); }catch(e){}
+          document.querySelectorAll('[data-ajr]').forEach(x=> x.classList.toggle('on', x === b));
+          showToast(state.aajRem === 'off' ? L({rur:'Yaad-dahani band', en:'Reminder off'}) : L({rur:'Yaad-dahani lag gayi', en:'Reminder set'}), '🔔');
+        });
+      }
+    }catch(e){}
+    return r;
+  };
+  if(typeof navOrig !== 'undefined' && navOrig.renderAaj) navOrig.renderAaj = wrap(navOrig.renderAaj); else renderAaj = wrap(renderAaj);
+  /* streak on the Home card */
+  const ob = renderAajBar;
+  renderAajBar = function(){ const r = ob.apply(this, arguments); try{ const st = aajStreak(), b = document.querySelector('#aajBar .xb-head b'); if(b && st >= 2) b.insertAdjacentText('beforeend', ' · 🔥' + st); }catch(e){} return r; };
+  /* reminder */
+  if(typeof extraNotifPlan === 'function'){
+    const oe = extraNotifPlan;
+    extraNotifPlan = function(day){
+      const out = oe.apply(this, arguments), w = state.aajRem;
+      if(!w || w === 'off' || state.dailyOff) return out;
+      try{ const p = buildSchedule(day).find(x=> x.key === w); if(p && p.start) out.push({ at:new Date(p.start.getTime() + 30 * 60000), key:dayKey(day) + 'aaj', title:'📚 ' + L({rur:'Aaj ka Sabaq', en:'Today\'s lessons'}), body:L({rur:'Ayat, Hadees, Du\'a, Lafz aur 7 aur cheezein aapka intezar kar rahi hain.', en:'Ayah, Hadith, Du\'a, Word and 7 more are waiting for you.'}) }); }catch(e){}
+      return out;
+    };
+  }
+})();
+
+/* ---- Hafte ka Khulasa: compare with the week before ---- */
+(()=>{
+  const ws = weekStats;
+  weekStats = function(back){
+    if(!back) return ws.apply(this, arguments);
+    /* the same sums for an older 7-day block */
+    const RealDate = Date, shift = back * 86400000;
+    const days = []; for(let i = 7; i >= 1; i--){ const d = new RealDate(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - i - back); days.push(d); }
+    let farz = 0, farzMax = 0, aajDays = 0, pages = 0;
+    days.forEach(d=>{ const k = dayKey(d), maaf = typeof isMaafDay === 'function' && isMaafDay(d);
+      if(!maaf){ farz += FIVE.filter(p=>{ const s = getStatus(d, p); return s === 'green' || s === 'yellow'; }).length; farzMax += 5; }
+      if((state.aajLog || {})[k]) aajDays++; try{ pages += tilawatCount(d); }catch(e){} });
+    return { farz, farzMax, aajDays, pages, shift };
+  };
+  const wl = weekLines;
+  weekLines = function(W){
+    const L2 = wl.apply(this, arguments);
+    try{
+      const P = weekStats(7), arrow = (a, b)=> a > b ? ` ↑${a - b}` : a < b ? ` ↓${b - a}` : '';
+      L2.forEach(row=>{
+        if(row[0] === '🕌' && P.farzMax) row[2] += arrow(W.farz, P.farz);
+        if(row[0] === '📚') row[2] += arrow(W.aajDays, P.aajDays);
+        if(row[0] === '📖') row[2] += arrow(W.pages, P.pages);
+      });
+      L2.push(['📊', L({rur:'Pichhla hafta: namaz', en:'Week before: prayers'}), P.farzMax ? `${P.farz}/${P.farzMax}` : '–']);
+    }catch(e){}
+    return L2;
+  };
+})();
+/* ------------------------------------------------------------
+   Gharwalon ki Namaz: a small tracker for family members (children, parents) next to your own.
+   state.family = { members:[{ id, name }], log:{ [dayKey]: { [id]: { fajr:1, zuhr:1, ... } } } }
+   Deegar item after Khawateen. Each member: five taps for today (or any day with ‹ ›) and a 7-day %.
+   ------------------------------------------------------------ */
+let famDay = 0;   /* 0 = today, -1 = yesterday ... */
+function famState(){ const f = state.family || (state.family = { members:[], log:{} }); if(!Array.isArray(f.members)) f.members = []; if(!f.log) f.log = {}; return f; }
+const FAM_P = [['fajr', 'F'], ['zuhr', 'Z'], ['asr', 'A'], ['maghrib', 'M'], ['isha', 'I']];
+const famEsc = s=> String(s || '').replace(/[&<>"]/g, c=>({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' })[c]);
+function famWeek(id){
+  const F = famState(); let n = 0;
+  for(let i = 0; i < 7; i++){ const d = new Date(); d.setDate(d.getDate() - i); const x = ((F.log[dayKey(d)] || {})[id]) || {}; n += FAM_P.filter(([k])=> x[k]).length; }
+  return Math.round(n / 35 * 100);
+}
+function syncFamilyMenu(){
+  if(document.querySelector('.more-item[data-open="family"]')) return;
+  const after = document.querySelector('.more-item[data-open="maaf"]') || document.querySelector('.more-item[data-open="qaza"]'); if(!after) return;
+  const it = document.createElement('div'); it.className = 'more-item'; it.dataset.open = 'family'; it.setAttribute('role', 'button'); it.tabIndex = 0;
+  it.innerHTML = `<div class="ic">${(typeof uiIcon === 'function' && uiIcon('family')) || '🏠'}</div><div class="lbl">${L({rur:'Gharwalon ki Namaz', en:'Family prayers'})}<span class="lblSub">${L({rur:'Bachchon aur gharwalon ki namaz ka hisaab', en:'Track prayers for children and family'})}</span></div><div class="chev">›</div>`;
+  it.onclick = ()=> openOverlay(()=> renderFamily());
+  after.after(it);
+}
+function renderFamily(){
+  document.getElementById('detailTitle').textContent = L({rur:'Gharwalon ki Namaz', en:'Family prayers'});
+  const F = famState(), d = new Date(); d.setDate(d.getDate() + famDay); const k = dayKey(d), day = F.log[k] || {};
+  const dLbl = famDay === 0 ? L({rur:'Aaj', en:'Today'}) : famDay === -1 ? L({rur:'Kal', en:'Yesterday'}) : `${DOW[d.getDay()]}, ${d.getDate()} ${MON[d.getMonth()]}`;
+  const body = document.getElementById('detailBody');
+  body.innerHTML = `<div class="aad-intro">${L({rur:'Gharwalon ki namaz yahan mark karein, jaise bachchon ki aadat banane ke liye. Ye sirf aapke phone mein rehta hai.', en:'Mark prayers for family members here, for example to build a habit in children. It stays on your phone only.'})}</div>
+    <div class="fam-date"><button type="button" id="famPrev" aria-label="${L({rur:'Pichhla din', en:'Previous day'})}">‹</button><b>${dLbl}</b><button type="button" id="famNext" ${famDay >= 0 ? 'disabled' : ''} aria-label="${L({rur:'Agla din', en:'Next day'})}">›</button></div>
+    ${F.members.length ? `<div class="fam-list">${F.members.map(m=>{ const x = day[m.id] || {}, c = FAM_P.filter(([p])=> x[p]).length;
+      return `<div class="fam-row" data-id="${m.id}"><div class="fam-h"><b>${famEsc(m.name)}</b><span>${c}/5 · ${L({rur:'7 din', en:'7 days'})} ${famWeek(m.id)}%</span><button type="button" class="fam-x" data-del="${m.id}" aria-label="${L({rur:'Hatayein', en:'Remove'})}">✕</button></div>
+        <div class="fam-ps">${FAM_P.map(([p, s])=> `<button type="button" class="${x[p] ? 'on' : ''}" data-p="${p}" aria-pressed="${!!x[p]}"><i>${x[p] ? '✓' : s}</i><small>${{ fajr:'Fajr', zuhr:'Zuhr', asr:'Asr', maghrib:'Maghrib', isha:'Isha' }[p]}</small></button>`).join('')}</div></div>`; }).join('')}</div>`
+      : `<div class="empty-state">${L({rur:'Abhi koi naam nahi. Neeche se jodein.', en:'No one yet. Add a name below.'})}</div>`}
+    <div class="fam-add"><input id="famName" maxlength="30" placeholder="${L({rur:'Naam, jaise: Ayaan', en:'Name, e.g. Ayaan'})}"><button type="button" class="qz-btn" id="famAdd">＋ ${L({rur:'Jodein', en:'Add'})}</button></div>`;
+  const redo = ()=>{ const y = body.scrollTop; renderFamily(); body.scrollTop = y; };
+  document.getElementById('famPrev').onclick = ()=>{ famDay--; redo(); };
+  document.getElementById('famNext').onclick = ()=>{ if(famDay < 0){ famDay++; redo(); } };
+  body.querySelectorAll('.fam-row').forEach(row=>{
+    const id = row.dataset.id;
+    row.querySelectorAll('[data-p]').forEach(b=> b.onclick = ()=>{
+      const L0 = F.log[k] || (F.log[k] = {}), x = L0[id] || (L0[id] = {}), p = b.dataset.p;
+      if(x[p]) delete x[p]; else x[p] = 1; saveState(); buzz('mark');
+      if(FAM_P.every(([q])=> x[q])) showToast(L({rur:'MashaAllah! Paanchon namazein, Allah qubool kare', en:'MashaAllah! All five prayers, may Allah accept'}), '🌟');
+      redo();
+    });
+  });
+  body.querySelectorAll('[data-del]').forEach(b=> b.onclick = ()=>{
+    const i = F.members.findIndex(m=> m.id === b.dataset.del); if(i < 0) return;
+    const [gone] = F.members.splice(i, 1); saveState(); redo();
+    undoToast(L({rur:'Naam hata diya', en:'Removed'}), ()=>{ F.members.splice(i, 0, gone); saveState(); redo(); });
+  });
+  const inp = document.getElementById('famName'), add = ()=>{ const n = inp.value.trim(); if(!n) return; F.members.push({ id:'m' + Date.now().toString(36), name:n }); saveState(); buzz('done'); famDay = 0; redo(); };
+  document.getElementById('famAdd').onclick = add; inp.onkeydown = e=>{ if(e.key === 'Enter') add(); };
+  /* old days drop off after 120 days */
+  Object.keys(F.log).forEach(x=>{ if(hzDaysSince(x) > 120) delete F.log[x]; });
+}
+navWrap('renderFamily', 1);
+setTimeout(()=>{ try{ syncFamilyMenu(); }catch(e){} }, 0);
+(()=>{ const o = renderHome; renderHome = function(){ const r = o.apply(this, arguments); try{ syncFamilyMenu(); }catch(e){} return r; }; })();
 /* ===== Salutation after the name of Allah: "Allah ﷻ" everywhere =====
    Every text on screen is covered: the names, the Qur'an translations (Hinglish / English, Hindi अल्लाह, Urdu اللہ), the quiz and
    all other screens. It is applied to the text of the page as it appears or changes, so nothing needs editing one by one.

@@ -1,5 +1,5 @@
 // BUILD and the ?v= hashes below are rewritten by tools/build.py; do not edit them by hand.
-const BUILD = '96c106a4';
+const BUILD = '55ef7d98';
 const CACHE_NAME = 'waqt24-' + BUILD;         // the page shell; replaced on every build
 // Quran page images and Azaan recordings live in their own cache that survives every build, so a reader
 // who already downloaded a page never re-downloads it because something else in the app changed.
@@ -9,9 +9,9 @@ const QURAN_CACHE = 'waqt24-quran-v1';
 const STATIC_CACHE = 'waqt24-static-v1';
 const SHELL = ['./', './index.html'];
 const VERSIONED = [
-  './styles.css?v=7cf2ec76',
-  './app.js?v=f44681af',
-  './data.js?v=492288a6',
+  './styles.css?v=e9575274',
+  './app.js?v=e0cce4b6',
+  './data.js?v=d83487a7',
   './i18n.js?v=3a9e2c79',
 ];
 const STATIC = [
@@ -42,7 +42,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter((k) => k !== CACHE_NAME && k !== QURAN_CACHE && k !== STATIC_CACHE).map((k) => caches.delete(k)));
+    await Promise.all(keys.filter((k) => k !== CACHE_NAME && k !== QURAN_CACHE && k !== STATIC_CACHE && k !== 'waqt24-hifz-audio').map((k) => caches.delete(k)));
     // drop versioned files from earlier builds
     const st = await caches.open(STATIC_CACHE);
     const keep = new Set(VERSIONED.map((a) => new URL(a, self.location).href));
@@ -79,7 +79,17 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  if (url.pathname.includes('/quran/') || url.pathname.includes('/tafseer/') || url.pathname.includes('/qtr/')) {
+  // Hifz audio the person saved for offline (cache 'waqt24-hifz-audio'): answer from it first
+  if (url.hostname === 'everyayah.com') {
+    event.respondWith(caches.open('waqt24-hifz-audio').then((c) => c.match(event.request.url)).then((hit) => {
+      if (!hit) return fetch(event.request);
+      if (hit.type === 'opaque' || !event.request.headers.get('range')) return hit;
+      return serveFromResponse(event.request, hit);
+    }).catch(() => fetch(event.request)));
+    return;
+  }
+
+  if (url.pathname.includes('/quran/') || url.pathname.includes('/tafseer/') || url.pathname.includes('/qtr/') || url.pathname.includes('/qip/')) {
     event.respondWith(
       caches.match(event.request).then((cached) => {
         if (cached) return cached;
@@ -149,3 +159,16 @@ self.addEventListener('notificationclick', (event) => {
     })
   );
 });
+
+/* Range reply cut from a stored full response (used for the Hifz audio saved offline) */
+async function serveFromResponse(request, res) {
+  const range = request.headers.get('range');
+  const m = range && /bytes=(\d*)-(\d*)/.exec(range);
+  if (!m) return res;
+  const buf = await res.clone().arrayBuffer();
+  const size = buf.byteLength;
+  const start = m[1] === '' ? Math.max(0, size - parseInt(m[2], 10)) : parseInt(m[1], 10);
+  const end = (m[1] !== '' && m[2] !== '') ? Math.min(parseInt(m[2], 10), size - 1) : size - 1;
+  if (isNaN(start) || start >= size || end < start) return new Response(null, { status: 416, headers: { 'Content-Range': 'bytes */' + size } });
+  return new Response(buf.slice(start, end + 1), { status: 206, headers: { 'Content-Type': res.headers.get('Content-Type') || 'audio/mpeg', 'Content-Range': 'bytes ' + start + '-' + end + '/' + size, 'Content-Length': String(end - start + 1), 'Accept-Ranges': 'bytes' } });
+}
