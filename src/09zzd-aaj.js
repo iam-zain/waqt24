@@ -123,20 +123,33 @@ function aajMark(k, onlyOn){
     setTimeout(()=> quboolCard({ ic:'📚', h:L({rur:'Aaj ka Sabaq mukammal', en:'Today\'s lessons complete'}), sub:L({rur:'MashaAllah! Ilm ka safar jaari rahe', en:'MashaAllah! Keep learning'}) }), 300);
 }
 
-/* Home: a slim teaser in place of the old Du'a / Hadees / Ayat card */
-renderDailyCard = function(){
-  const el = document.getElementById('dailyCard'); if(!el) return;
-  if(state.dailyOff || state.dailyHideDay === dayKey(new Date()) || !uiGateOpen(30)){ el.style.display = 'none'; el.innerHTML = ''; return; }
-  el.style.display = '';
-  { const list = document.getElementById('timesList'); if(list && el.parentElement !== list) list.appendChild(el); }
-  const S = aajState(), n = AAJ_KINDS.length, done = S.read.length;
-  let pv = ''; try{ const w = ASMA_UL_HUSNA[aajIdx('asma', ASMA_UL_HUSNA.length, 1)]; pv = `${w.tr} · ${isEn() && w.en ? w.en : w.m}`; }catch(e){}
-  el.classList.add('dc-collapsed', 'aj-teaser');
-  el.innerHTML = `<button type="button" class="ajt-main" id="ajtOpen"><span class="ajt-ic">📚</span><span class="ajt-l"><b>${L({rur:'Aaj ka Sabaq', en:'Today\'s lessons'})}</b><span>${L({rur:'Ayat · Hadees · Du\'a · Lafz', en:'Ayah · Hadith · Du\'a · Word'})} +7${pv ? ' · 💚 ' + pv : ''}</span></span>
-      <span class="ajt-n${done === n ? ' all' : ''}">${done}/${n}</span></button><button type="button" class="ajt-x" id="ajtX" aria-label="${L({rur:'Aaj ke liye band karein', en:'Hide for today'})}">✕</button>`;
-  document.getElementById('ajtOpen').onclick = ()=> openOverlay(renderAaj);
-  document.getElementById('ajtX').onclick = ()=>{ state.dailyHideDay = dayKey(new Date()); saveState(); renderDailyCard(); };
-};
+/* Home: "Aaj ka Sabaq" is one of the Home cards (same size, swipe / ✕ hides it for today), on top of the stack;
+   it comes a few seconds after the app opens. The old daily card under the times list is retired. */
+const AAJ_BAR_DELAY = 6;
+if(typeof HOME_CARD_ORDER !== 'undefined' && !HOME_CARD_ORDER.includes('aajBar')) HOME_CARD_ORDER.unshift('aajBar');
+renderDailyCard = function(){ const el = document.getElementById('dailyCard'); if(el){ el.style.display = 'none'; el.innerHTML = ''; } };
 try{ renderDailyCard(); }catch(e){}
+function renderAajBar(){
+  const old = document.getElementById('aajBar'); if(old) old.remove();
+  const k = dayKey(new Date());
+  if(state.dailyOff || state.dailyHideDay === k || !uiGateOpen(AAJ_BAR_DELAY)) return;
+  try{ const v = homeViewDate, now = new Date(); if(!(isSameDay(v, now) || isSameDay(v, operatingDate(now)))) return; }catch(e){}
+  const S = aajState(), n = AAJ_KINDS.length, done = S.read.length;
+  const bar = document.createElement('div'); bar.id = 'aajBar'; bar.className = 'x-bar aaj-bar home-card';
+  bar.innerHTML = `<div class="xb-head"><span class="hs-ic">📚</span><b>${L({rur:'Aaj ka Sabaq', en:'Today\'s lessons'})} · ${done}/${n}</b><span class="aajb-sub">${L({rur:'Ayat, Hadees, Du\'a, Lafz +7', en:'Ayah, Hadith, Du\'a, Word +7'})}</span><span><button type="button" class="xb-x hero-x" aria-label="${L({rur:'Aaj ke liye chhupayein', en:'Hide for today'})}">✕</button></span></div>`;
+  homeCardSwipe(bar, ()=>{ state.dailyHideDay = k; saveState(); });
+  bar.onclick = e=>{
+    if(bar.__swiped && performance.now() - bar.__swiped < 350) return;
+    if(e.target.closest('.xb-x')){ e.stopPropagation(); bar.__hcHide(1); return; }
+    openOverlay(renderAaj);
+  };
+  placeHomeCard(bar);
+}
+(()=>{
+  const orig = renderHome;
+  renderHome = function(){ const r = orig.apply(this, arguments); try{ renderAajBar(); }catch(e){} return r; };
+  setTimeout(()=>{ try{ renderHome(); }catch(e){} }, AAJ_BAR_DELAY * 1000 + 150);
+})();
+
 (()=>{ const sub = ()=>{ const s = document.getElementById('aajSub'); if(s){ const S = aajState(); s.textContent = `${S.read.length}/${AAJ_KINDS.length} ` + L({rur:'padh liya', en:'done'}) + ' · ' + L({rur:'Ayat, Hadees, Du\'a, Lafz aur 7 aur', en:'Ayah, Hadith, Du\'a, Word and 7 more'}); } };
   const orig = saveState; saveState = function(){ const r = orig.apply(this, arguments); try{ sub(); }catch(e){} return r; }; setTimeout(sub, 0); })();

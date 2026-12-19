@@ -5268,10 +5268,15 @@ function renderMoreSettings(){
   }
   function renderHomeCardPane(){
     const m = state.heroMode || 'full', sc = state.showCards !== false;
-    pane.innerHTML = `<div class="ts-lbl">${L({rur:'Show Cards (Safar, namaz, Juma, Qaza)', en:'Show Cards (Travel, prayer, Jumu\u2019ah, missed)'})}</div>
+    pane.innerHTML = `<div class="ts-lbl">${L({rur:'Show Cards (Aaj ka Sabaq, Safar, namaz, Juma, Qaza)', en:'Show Cards (Lessons, Travel, prayer, Jumu\u2019ah, missed)'})}</div>
     <div class="theme-row" style="padding:0 0 12px;">
       <button data-sc="1" class="${sc?'active':''}">${L({rur:'ON', en:'ON'})}</button>
       <button data-sc="0" class="${!sc?'active':''}">${L({rur:'OFF', en:'OFF'})}</button>
+    </div>
+    <div class="ts-lbl">${L({rur:'Aaj ka Sabaq card', en:'Today\'s lessons card'})}</div>
+    <div class="theme-row" style="padding:0 0 12px;">
+      <button data-aj="1" class="${!state.dailyOff?'active':''}">${L({rur:'ON', en:'ON'})}</button>
+      <button data-aj="0" class="${state.dailyOff?'active':''}">${L({rur:'OFF', en:'OFF'})}</button>
     </div>
     <div class="ts-lbl">${L({rur:'Namaz ka card', en:'Prayer card'})}</div>
     <div class="theme-row" style="padding:0 0 12px;">
@@ -5286,6 +5291,7 @@ function renderMoreSettings(){
     </div>
     <div class="backup-note">${L({rur:'Home par abhi ki namaz aur agli namaz ka card. Card ko left/right swipe ya ✕ se sirf is baar ke liye chhota ya band kar sakte hain; app dobara kholne par wapas aa jata hai. Hamesha ke liye chhota ya band rakhna ho to yahan se chunein.', en:'The card on Home showing the current and next prayer. Swiping it away or tapping ✕ only hides it for this visit; it returns when you reopen the app. Choose here to keep it slim or off permanently.'})}</div>`;
     pane.querySelectorAll('[data-sc]').forEach(b=>{ b.onclick = ()=>{ setShowCards(b.dataset.sc === '1', false); renderHomeCardPane(); }; });
+    pane.querySelectorAll('[data-aj]').forEach(b=>{ b.onclick = ()=>{ state.dailyOff = b.dataset.aj === '0'; saveState(); renderHome(); renderHomeCardPane(); }; });
     pane.querySelectorAll('[data-ha]').forEach(b=>{ b.onclick = ()=>{ state.heroAuto = b.dataset.ha === '1'; saveState(); renderHomeCardPane(); }; });
     pane.querySelectorAll('[data-hm]').forEach(b=>{ b.onclick = ()=>{ setHeroMode(b.dataset.hm); renderHomeCardPane(); }; });
   }
@@ -18136,21 +18142,34 @@ function aajMark(k, onlyOn){
     setTimeout(()=> quboolCard({ ic:'📚', h:L({rur:'Aaj ka Sabaq mukammal', en:'Today\'s lessons complete'}), sub:L({rur:'MashaAllah! Ilm ka safar jaari rahe', en:'MashaAllah! Keep learning'}) }), 300);
 }
 
-/* Home: a slim teaser in place of the old Du'a / Hadees / Ayat card */
-renderDailyCard = function(){
-  const el = document.getElementById('dailyCard'); if(!el) return;
-  if(state.dailyOff || state.dailyHideDay === dayKey(new Date()) || !uiGateOpen(30)){ el.style.display = 'none'; el.innerHTML = ''; return; }
-  el.style.display = '';
-  { const list = document.getElementById('timesList'); if(list && el.parentElement !== list) list.appendChild(el); }
-  const S = aajState(), n = AAJ_KINDS.length, done = S.read.length;
-  let pv = ''; try{ const w = ASMA_UL_HUSNA[aajIdx('asma', ASMA_UL_HUSNA.length, 1)]; pv = `${w.tr} · ${isEn() && w.en ? w.en : w.m}`; }catch(e){}
-  el.classList.add('dc-collapsed', 'aj-teaser');
-  el.innerHTML = `<button type="button" class="ajt-main" id="ajtOpen"><span class="ajt-ic">📚</span><span class="ajt-l"><b>${L({rur:'Aaj ka Sabaq', en:'Today\'s lessons'})}</b><span>${L({rur:'Ayat · Hadees · Du\'a · Lafz', en:'Ayah · Hadith · Du\'a · Word'})} +7${pv ? ' · 💚 ' + pv : ''}</span></span>
-      <span class="ajt-n${done === n ? ' all' : ''}">${done}/${n}</span></button><button type="button" class="ajt-x" id="ajtX" aria-label="${L({rur:'Aaj ke liye band karein', en:'Hide for today'})}">✕</button>`;
-  document.getElementById('ajtOpen').onclick = ()=> openOverlay(renderAaj);
-  document.getElementById('ajtX').onclick = ()=>{ state.dailyHideDay = dayKey(new Date()); saveState(); renderDailyCard(); };
-};
+/* Home: "Aaj ka Sabaq" is one of the Home cards (same size, swipe / ✕ hides it for today), on top of the stack;
+   it comes a few seconds after the app opens. The old daily card under the times list is retired. */
+const AAJ_BAR_DELAY = 6;
+if(typeof HOME_CARD_ORDER !== 'undefined' && !HOME_CARD_ORDER.includes('aajBar')) HOME_CARD_ORDER.unshift('aajBar');
+renderDailyCard = function(){ const el = document.getElementById('dailyCard'); if(el){ el.style.display = 'none'; el.innerHTML = ''; } };
 try{ renderDailyCard(); }catch(e){}
+function renderAajBar(){
+  const old = document.getElementById('aajBar'); if(old) old.remove();
+  const k = dayKey(new Date());
+  if(state.dailyOff || state.dailyHideDay === k || !uiGateOpen(AAJ_BAR_DELAY)) return;
+  try{ const v = homeViewDate, now = new Date(); if(!(isSameDay(v, now) || isSameDay(v, operatingDate(now)))) return; }catch(e){}
+  const S = aajState(), n = AAJ_KINDS.length, done = S.read.length;
+  const bar = document.createElement('div'); bar.id = 'aajBar'; bar.className = 'x-bar aaj-bar home-card';
+  bar.innerHTML = `<div class="xb-head"><span class="hs-ic">📚</span><b>${L({rur:'Aaj ka Sabaq', en:'Today\'s lessons'})} · ${done}/${n}</b><span class="aajb-sub">${L({rur:'Ayat, Hadees, Du\'a, Lafz +7', en:'Ayah, Hadith, Du\'a, Word +7'})}</span><span><button type="button" class="xb-x hero-x" aria-label="${L({rur:'Aaj ke liye chhupayein', en:'Hide for today'})}">✕</button></span></div>`;
+  homeCardSwipe(bar, ()=>{ state.dailyHideDay = k; saveState(); });
+  bar.onclick = e=>{
+    if(bar.__swiped && performance.now() - bar.__swiped < 350) return;
+    if(e.target.closest('.xb-x')){ e.stopPropagation(); bar.__hcHide(1); return; }
+    openOverlay(renderAaj);
+  };
+  placeHomeCard(bar);
+}
+(()=>{
+  const orig = renderHome;
+  renderHome = function(){ const r = orig.apply(this, arguments); try{ renderAajBar(); }catch(e){} return r; };
+  setTimeout(()=>{ try{ renderHome(); }catch(e){} }, AAJ_BAR_DELAY * 1000 + 150);
+})();
+
 (()=>{ const sub = ()=>{ const s = document.getElementById('aajSub'); if(s){ const S = aajState(); s.textContent = `${S.read.length}/${AAJ_KINDS.length} ` + L({rur:'padh liya', en:'done'}) + ' · ' + L({rur:'Ayat, Hadees, Du\'a, Lafz aur 7 aur', en:'Ayah, Hadith, Du\'a, Word and 7 more'}); } };
   const orig = saveState; saveState = function(){ const r = orig.apply(this, arguments); try{ sub(); }catch(e){} return r; }; setTimeout(sub, 0); })();
 /* ===== Salutation after the name of Allah: "Allah ﷻ" everywhere =====
@@ -18289,7 +18308,7 @@ function applyDisplayPrefs(){
   const rows = [
     ['hc',  uiIcon('auto'), {rur:'Zyada contrast', en:'High contrast'}, ()=>!!state.hc],
     ['calm',uiIcon('leaf'), {rur:'Kam animation', en:'Calmer motion'}, ()=>!!state.calm],
-    ['daily',uiIcon('dua'), {rur:'Home par Du\'a/Hadees', en:'Daily Du\'a/Hadees'}, ()=>!state.dailyOff],
+    ['daily',uiIcon('dua'), {rur:'Aaj ka Sabaq card', en:'Today\'s lessons card'}, ()=>!state.dailyOff],
   ];
   const draw = ()=>{
     const tabs = [['home',uiIcon('home'),'Maskan'], ['calendar',uiIcon('calendar'),'Taareekh'], ['explore',uiIcon('explore'),"Ma'rifat"], ['more',uiIcon('more'),'Deegar']], cur = state.startTab || 'home';

@@ -1569,10 +1569,15 @@ function renderMoreSettings(){
   }
   function renderHomeCardPane(){
     const m = state.heroMode || 'full', sc = state.showCards !== false;
-    pane.innerHTML = `<div class="ts-lbl">${L({rur:'Show Cards (Safar, namaz, Juma, Qaza)', en:'Show Cards (Travel, prayer, Jumu\u2019ah, missed)'})}</div>
+    pane.innerHTML = `<div class="ts-lbl">${L({rur:'Show Cards (Aaj ka Sabaq, Safar, namaz, Juma, Qaza)', en:'Show Cards (Lessons, Travel, prayer, Jumu\u2019ah, missed)'})}</div>
     <div class="theme-row" style="padding:0 0 12px;">
       <button data-sc="1" class="${sc?'active':''}">${L({rur:'ON', en:'ON'})}</button>
       <button data-sc="0" class="${!sc?'active':''}">${L({rur:'OFF', en:'OFF'})}</button>
+    </div>
+    <div class="ts-lbl">${L({rur:'Aaj ka Sabaq card', en:'Today\'s lessons card'})}</div>
+    <div class="theme-row" style="padding:0 0 12px;">
+      <button data-aj="1" class="${!state.dailyOff?'active':''}">${L({rur:'ON', en:'ON'})}</button>
+      <button data-aj="0" class="${state.dailyOff?'active':''}">${L({rur:'OFF', en:'OFF'})}</button>
     </div>
     <div class="ts-lbl">${L({rur:'Namaz ka card', en:'Prayer card'})}</div>
     <div class="theme-row" style="padding:0 0 12px;">
@@ -1587,6 +1592,7 @@ function renderMoreSettings(){
     </div>
     <div class="backup-note">${L({rur:'Home par abhi ki namaz aur agli namaz ka card. Card ko left/right swipe ya ✕ se sirf is baar ke liye chhota ya band kar sakte hain; app dobara kholne par wapas aa jata hai. Hamesha ke liye chhota ya band rakhna ho to yahan se chunein.', en:'The card on Home showing the current and next prayer. Swiping it away or tapping ✕ only hides it for this visit; it returns when you reopen the app. Choose here to keep it slim or off permanently.'})}</div>`;
     pane.querySelectorAll('[data-sc]').forEach(b=>{ b.onclick = ()=>{ setShowCards(b.dataset.sc === '1', false); renderHomeCardPane(); }; });
+    pane.querySelectorAll('[data-aj]').forEach(b=>{ b.onclick = ()=>{ state.dailyOff = b.dataset.aj === '0'; saveState(); renderHome(); renderHomeCardPane(); }; });
     pane.querySelectorAll('[data-ha]').forEach(b=>{ b.onclick = ()=>{ state.heroAuto = b.dataset.ha === '1'; saveState(); renderHomeCardPane(); }; });
     pane.querySelectorAll('[data-hm]').forEach(b=>{ b.onclick = ()=>{ setHeroMode(b.dataset.hm); renderHomeCardPane(); }; });
   }

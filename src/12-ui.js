@@ -12,7 +12,7 @@ function applyDisplayPrefs(){
   const rows = [
     ['hc',  uiIcon('auto'), {rur:'Zyada contrast', en:'High contrast'}, ()=>!!state.hc],
     ['calm',uiIcon('leaf'), {rur:'Kam animation', en:'Calmer motion'}, ()=>!!state.calm],
-    ['daily',uiIcon('dua'), {rur:'Home par Du\'a/Hadees', en:'Daily Du\'a/Hadees'}, ()=>!state.dailyOff],
+    ['daily',uiIcon('dua'), {rur:'Aaj ka Sabaq card', en:'Today\'s lessons card'}, ()=>!state.dailyOff],
   ];
   const draw = ()=>{
     const tabs = [['home',uiIcon('home'),'Maskan'], ['calendar',uiIcon('calendar'),'Taareekh'], ['explore',uiIcon('explore'),"Ma'rifat"], ['more',uiIcon('more'),'Deegar']], cur = state.startTab || 'home';
