@@ -4175,3 +4175,13 @@ body.calm .qs-arc, body.calm .qs-ping{ animation:none; }
 .aj-ar.ip{ font-family:'Lateef','Scheherazade New','Noto Naskh Arabic',serif; font-size:31px; line-height:2.05; text-align:center; word-spacing:2px; }
 .aj-ar.ip .aj-no{ font-size:24px; color:var(--accent); white-space:nowrap; }
 .aj-card.open .aj-b{ cursor:pointer; }
+/* motion 2 */
+.aj-tick{ display:inline-block; }
+.aj-ring{ will-change:transform; }
+.hc-hint{ position:fixed; z-index:0; border-radius:14px; display:flex; align-items:center; justify-content:space-between; padding:0 14px; font-size:12.5px; font-weight:700; color:var(--sub); background:repeating-linear-gradient(135deg, color-mix(in srgb, var(--accent) 10%, transparent) 0 8px, transparent 8px 16px); border:1px dashed color-mix(in srgb, var(--accent) 40%, var(--line)); pointer-events:none; opacity:0; transition:opacity .15s; }
+.hc-hint span + span{ display:none; } .hc-hint.left span:first-child{ display:none; } .hc-hint.left span + span{ display:inline; margin-left:auto; }
+#tab-home > .home-card.dragging, #homeHero.dragging, #safarStrip.dragging{ position:relative; z-index:1; }
+.dot-btn{ position:relative; overflow:hidden; }
+.mk-ripple{ position:absolute; width:8px; height:8px; margin:-4px 0 0 -4px; border-radius:50%; background:currentColor; opacity:.35; pointer-events:none; animation:mkRip .55s ease-out forwards; }
+.mk-ripple.green{ color:var(--green); } .mk-ripple.yellow{ color:var(--yellow); } .mk-ripple.red{ color:var(--red); }
+@keyframes mkRip{ to{ transform:scale(9); opacity:0; } }

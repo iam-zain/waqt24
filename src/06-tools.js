@@ -347,7 +347,7 @@ function renderQibla(){
   const needle = document.getElementById('qiblaNeedle');
   const statusEl = document.getElementById('qiblaStatus');
   const dial = document.getElementById('qiblaDial');
-  needle.style.transform = `rotate(${bearing}deg)`; qsUpright(bearing);
+  needle.style.transform = `rotate(${bearing}deg)`; qsUpright(bearing); if(typeof qsSweep === 'function') qsSweep(bearing);
 
   /* smoothed heading (circular low-pass), "off by N°" readout, green + vibration when aligned, calibration hint if readings are poor or missing */
   const offEl = document.getElementById('qiblaOff'), svg = document.getElementById('qiblaDial');
