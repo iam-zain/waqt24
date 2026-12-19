@@ -33,7 +33,7 @@ const qsLon = v=> Math.abs(v).toFixed(2) + '° ' + (v >= 0 ? 'E' : 'W');
 function qsDir(b){
   const ab = ['N','NE','E','SE','S','SW','W','NW'][Math.round(b / 45) % 8];
   const ur = { N:'Shumaal', NE:'Shumaal-Mashriq', E:'Mashriq', SE:'Junoob-Mashriq', S:'Junoob', SW:'Junoob-Maghrib', W:'Maghrib', NW:'Shumaal-Maghrib' }[ab];
-  return { ab, ur };
+  return { ab, ur: isEn() ? { N:'North', NE:'North-east', E:'East', SE:'South-east', S:'South', SW:'South-west', W:'West', NW:'North-west' }[ab] : ur };
 }
 
 /* ---- SVG pieces (dial viewBox 0 0 200 200, angles clockwise from north) ---- */
@@ -253,7 +253,7 @@ function qiblaLocPanel(){
       <button type="button" class="qz-btn full" id="qsFind">🧭 ${L({rur:'Qibla dekhein', en:'Find Qibla'})}</button></div>
     <div class="qs-loc-msg" id="qsLocMsg"></div></div>`;
 }
-function qsRerender(){ const on = !!qiblaOrientHandler; renderQibla(); if(on){ const b = document.getElementById('qiblaCompassBtn'); if(b && b.textContent.indexOf('chalu') < 0) b.click(); } }
+function qsRerender(){ const on = !!qiblaOrientHandler; renderQibla(); if(on){ const b = document.getElementById('qiblaCompassBtn'); if(b && !/chalu|is on/.test(b.textContent)) b.click(); } }
 function qsWire(){
   const pk = document.getElementById('qsPicker');
   if(pk){ pk.querySelectorAll('[data-qs]').forEach(b=> b.onclick = ()=>{ state.qiblaSkin = b.dataset.qs; saveState(); buzz('tap'); qsRerender(); });

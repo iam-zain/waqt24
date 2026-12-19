@@ -327,19 +327,19 @@ function stopQiblaCompass(){
 }
 function renderQibla(){
   stopQiblaCompass();
-  document.getElementById('detailTitle').textContent = 'Qibla ka Rukh';
+  document.getElementById('detailTitle').textContent = L({rur:'Qibla ka Rukh', en:'Qibla direction'});
   const loc = qiblaLocNow();
   const bearing = qiblaBearing(loc.lat, loc.lon);
   document.getElementById('detailBody').innerHTML = `
     <div style="text-align:center; padding:10px 0 4px;">
-      <div style="font-size:12.5px; color:var(--sub); margin-bottom:10px;">📍 ${loc.name} se Khana Kaaba ki taraf</div>
+      <div style="font-size:12.5px; color:var(--sub); margin-bottom:10px;">📍 ${L({rur:`${loc.name} se Khana Kaaba ki taraf`, en:`From ${loc.name} to the Kaaba`})}</div>
       ${qiblaStageHtml(bearing, loc)}
-      <div style="font-size:14px; color:var(--text); margin-top:16px; font-weight:700;">Qibla: ${Math.round(bearing)}° (Shumaal se) · Kaaba ${Math.round(qiblaDistanceKm(loc.lat, loc.lon)).toLocaleString('en-US')} km door</div>
+      <div style="font-size:14px; color:var(--text); margin-top:16px; font-weight:700;">${L({rur:`Qibla: ${Math.round(bearing)}° (Shumaal se) · Kaaba ${Math.round(qiblaDistanceKm(loc.lat, loc.lon)).toLocaleString('en-US')} km door`, en:`Qibla: ${Math.round(bearing)}° (from North) · Kaaba ${Math.round(qiblaDistanceKm(loc.lat, loc.lon)).toLocaleString('en-US')} km away`})}</div>
       <div id="qiblaOff" class="qibla-off" aria-live="polite"></div>
       <div id="qiblaStatus" style="font-size:11px; color:var(--sub); margin-top:6px; line-height:1.6;">
-        Compass on karne ke liye button dabayein, ya phone ko flat rakh kar upar diya hua angle khud North se naapein.
+        ${L({rur:'Compass on karne ke liye button dabayein, ya phone ko flat rakh kar upar diya hua angle khud North se naapein.', en:'Tap the button to turn on the compass, or lay the phone flat and measure the angle above from North yourself.'})}
       </div>
-      <button id="qiblaCompassBtn" style="margin-top:14px; padding:10px 20px; border-radius:10px; border:1px solid var(--line); background:var(--accent); color:var(--fardText); font-size:14px; font-weight:700; cursor:pointer;">🧭 Compass On Karein</button>
+      <button id="qiblaCompassBtn" style="margin-top:14px; padding:10px 20px; border-radius:10px; border:1px solid var(--line); background:var(--accent); color:var(--fardText); font-size:14px; font-weight:700; cursor:pointer;">🧭 ${L({rur:'Compass On Karein', en:'Turn on compass'})}</button>
       ${qiblaLocPanel()}
     </div>
   `;
@@ -364,13 +364,13 @@ function renderQibla(){
     svg.classList.toggle('aligned', ok);
     { const st = svg.closest('.qs-stage'); if(st){ st.classList.add('live'); if(ok && !wasAligned) qsAlignBurst(st); } }
     offEl.className = 'qibla-off' + (ok ? ' ok' : '');
-    offEl.textContent = ok ? '✅ Aap Qibla ki taraf hain' : (off > 0 ? 'Daayein ghoomein ' : 'Baayein ghoomein ') + Math.round(Math.abs(off)) + '°';
+    offEl.textContent = ok ? L({rur:'✅ Aap Qibla ki taraf hain', en:'✅ You are facing the Qibla'}) : (off > 0 ? L({rur:'Daayein ghoomein ', en:'Turn right '}) : L({rur:'Baayein ghoomein ', en:'Turn left '})) + Math.round(Math.abs(off)) + '°';
     if(ok && !wasAligned){ try{ navigator.vibrate && navigator.vibrate([30, 40, 30]); }catch(e){} }
     wasAligned = ok;
     const poor = (acc != null && acc > 25) || (jitter.length > 15 && jitter.reduce((x, y)=>x + y, 0) / jitter.length > 9);
     statusEl.innerHTML = poor
-      ? '⚠️ Compass theek se calibrate nahi lag raha. Phone ko hawa mein <b>8 (aath) ke shakal mein</b> kuch baar ghumayein, phir lohe/magnet/chhat ke paas se hat kar dekhein.'
-      : 'Phone ko seedha (flat) pakdein, 🕋 wahi Qibla ki taraf ishara karega.';
+      ? L({rur:'⚠️ Compass theek se calibrate nahi lag raha. Phone ko hawa mein <b>8 (aath) ke shakal mein</b> kuch baar ghumayein, phir lohe/magnet/chhat ke paas se hat kar dekhein.', en:'⚠️ The compass does not look calibrated. Move the phone in a <b>figure 8</b> a few times, then step away from iron, magnets or the roof.'})
+      : L({rur:'Phone ko seedha (flat) pakdein, 🕋 wahi Qibla ki taraf ishara karega.', en:'Hold the phone flat; 🕋 points to the Qibla.'});
   };
   document.getElementById('qiblaCompassBtn').onclick = async ()=>{
     const start = ()=>{
@@ -381,20 +381,20 @@ function renderQibla(){
       };
       const evt = ('ondeviceorientationabsolute' in window) ? 'deviceorientationabsolute' : 'deviceorientation';
       window.addEventListener(evt, qiblaOrientHandler);
-      document.getElementById('qiblaCompassBtn').textContent = '🧭 Compass chalu hai';
+      document.getElementById('qiblaCompassBtn').textContent = L({rur:'🧭 Compass chalu hai', en:'🧭 Compass is on'});
       clearTimeout(calTimer);
-      calTimer = setTimeout(()=>{ if(!lastEvt) statusEl.textContent = 'Compass se koi reading nahi mil rahi. Phone ki Settings mein Location/Motion sensors on karein, ya upar diya hua angle khud North se naapein.'; }, 3000);
+      calTimer = setTimeout(()=>{ if(!lastEvt) statusEl.textContent = L({rur:'Compass se koi reading nahi mil rahi. Phone ki Settings mein Location/Motion sensors on karein, ya upar diya hua angle khud North se naapein.', en:'No compass reading. Turn on location / motion sensors in the phone settings, or measure the angle above from North yourself.'}); }, 3000);
     };
     if(typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function'){
       try{
         const res = await DeviceOrientationEvent.requestPermission();
         if(res==='granted') start();
-        else statusEl.textContent = 'Compass ki ijaazat nahi mili. Manually angle ka istemal karein.';
-      }catch(e){ statusEl.textContent = 'Compass is device par uplabdh nahi hai.'; }
+        else statusEl.textContent = L({rur:'Compass ki ijaazat nahi mili. Manually angle ka istemal karein.', en:'Compass permission was not given. Use the angle above.'});
+      }catch(e){ statusEl.textContent = L({rur:'Compass is device par uplabdh nahi hai.', en:'No compass on this device.'}); }
     } else if('DeviceOrientationEvent' in window){
       start();
     } else {
-      statusEl.textContent = 'Is browser/device mein compass sensor uplabdh nahi hai.';
+      statusEl.textContent = L({rur:'Is browser/device mein compass sensor uplabdh nahi hai.', en:'This browser or device has no compass sensor.'});
     }
   };
   if('DeviceOrientationEvent' in window && typeof DeviceOrientationEvent.requestPermission !== 'function') document.getElementById('qiblaCompassBtn').click(); // Android: no permission prompt, so start at once
@@ -1177,7 +1177,7 @@ function renderRaabta(){
 /* ============================================================
    ISTEMAL KA TAREEQA (How to Use)
    ============================================================ */
-const HOWTO_ICO = {'🏡':'home','✅':'check','🌜':'ramzan','🎛️':'settings','📅':'calendar','🪔':'explore','🎯':'target','💚':'asma','🌙':'prophetNames','🤲':'dua','📖':'quran','📗':'quranWords','🎧':'azaan','🧠':'quiz','🧭':'qibla','📿':'tasbeeh','📚':'khaasShabd','🔤':'dailyWord','💡':'mythBusters','⭐':'bookmarks','📊':'stats','🕰️':'islamicMonths','☪️':'ramzan','🔁':'hijriConv','🔭':'islamicMonths','🎉':'islamicEvents','🧎':'qaza','📍':'location','⚙️':'settings','🎨':'palette','💾':'backup','📲':'install','📮':'raabta','📳':'feedback','🔠':'textsize','🃏':'homecard','🕒':'timefmt','🧮':'calc','🎧':'azaan','🌐':'lang','🛑':'stop','🔊':'azaan','🕌':'masjid','📝':'edit','🆘':'help','🐞':'bug','🤝':'support','🔔':'notif','🖼️':'about'};
+const HOWTO_ICO = {'📋':'check','🌅':'sun','📘':'aaj','✍️':'mydua','🌸':'khawateen','🤍':'sadqa','🧳':'safar','🔒':'pinlock','🗃️':'settings','🗂️':'settings','👴':'textsize','📒':'hifz','🔎':'search','✨':'sparkle','🏡':'home','✅':'check','🌜':'ramzan','🎛️':'settings','📅':'calendar','🪔':'explore','🎯':'target','💚':'asma','🌙':'prophetNames','🤲':'dua','📖':'quran','📗':'quranWords','🎧':'azaan','🧠':'quiz','🧭':'qibla','📿':'tasbeeh','📚':'khaasShabd','🔤':'dailyWord','💡':'mythBusters','⭐':'bookmarks','📊':'stats','🕰️':'islamicMonths','☪️':'ramzan','🔁':'hijriConv','🔭':'islamicMonths','🎉':'islamicEvents','🧎':'qaza','📍':'location','⚙️':'settings','🎨':'palette','💾':'backup','📲':'install','📮':'raabta','📳':'feedback','🔠':'textsize','🃏':'homecard','🕒':'timefmt','🧮':'calc','🎧':'azaan','🌐':'lang','🛑':'stop','🔊':'azaan','🕌':'masjid','📝':'edit','🆘':'help','🐞':'bug','🤝':'support','🔔':'notif','🖼️':'about'};
 const howIc = e => (HOWTO_ICO[e] && typeof uiIcon === 'function' && uiIcon(HOWTO_ICO[e])) || e;
 function renderHowTo(){
   document.getElementById('detailTitle').textContent = 'Istemal ka Tareeqa';

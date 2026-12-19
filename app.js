@@ -5850,19 +5850,19 @@ function stopQiblaCompass(){
 }
 function renderQibla(){
   stopQiblaCompass();
-  document.getElementById('detailTitle').textContent = 'Qibla ka Rukh';
+  document.getElementById('detailTitle').textContent = L({rur:'Qibla ka Rukh', en:'Qibla direction'});
   const loc = qiblaLocNow();
   const bearing = qiblaBearing(loc.lat, loc.lon);
   document.getElementById('detailBody').innerHTML = `
     <div style="text-align:center; padding:10px 0 4px;">
-      <div style="font-size:12.5px; color:var(--sub); margin-bottom:10px;">📍 ${loc.name} se Khana Kaaba ki taraf</div>
+      <div style="font-size:12.5px; color:var(--sub); margin-bottom:10px;">📍 ${L({rur:`${loc.name} se Khana Kaaba ki taraf`, en:`From ${loc.name} to the Kaaba`})}</div>
       ${qiblaStageHtml(bearing, loc)}
-      <div style="font-size:14px; color:var(--text); margin-top:16px; font-weight:700;">Qibla: ${Math.round(bearing)}° (Shumaal se) · Kaaba ${Math.round(qiblaDistanceKm(loc.lat, loc.lon)).toLocaleString('en-US')} km door</div>
+      <div style="font-size:14px; color:var(--text); margin-top:16px; font-weight:700;">${L({rur:`Qibla: ${Math.round(bearing)}° (Shumaal se) · Kaaba ${Math.round(qiblaDistanceKm(loc.lat, loc.lon)).toLocaleString('en-US')} km door`, en:`Qibla: ${Math.round(bearing)}° (from North) · Kaaba ${Math.round(qiblaDistanceKm(loc.lat, loc.lon)).toLocaleString('en-US')} km away`})}</div>
       <div id="qiblaOff" class="qibla-off" aria-live="polite"></div>
       <div id="qiblaStatus" style="font-size:11px; color:var(--sub); margin-top:6px; line-height:1.6;">
-        Compass on karne ke liye button dabayein, ya phone ko flat rakh kar upar diya hua angle khud North se naapein.
+        ${L({rur:'Compass on karne ke liye button dabayein, ya phone ko flat rakh kar upar diya hua angle khud North se naapein.', en:'Tap the button to turn on the compass, or lay the phone flat and measure the angle above from North yourself.'})}
       </div>
-      <button id="qiblaCompassBtn" style="margin-top:14px; padding:10px 20px; border-radius:10px; border:1px solid var(--line); background:var(--accent); color:var(--fardText); font-size:14px; font-weight:700; cursor:pointer;">🧭 Compass On Karein</button>
+      <button id="qiblaCompassBtn" style="margin-top:14px; padding:10px 20px; border-radius:10px; border:1px solid var(--line); background:var(--accent); color:var(--fardText); font-size:14px; font-weight:700; cursor:pointer;">🧭 ${L({rur:'Compass On Karein', en:'Turn on compass'})}</button>
       ${qiblaLocPanel()}
     </div>
   `;
@@ -5887,13 +5887,13 @@ function renderQibla(){
     svg.classList.toggle('aligned', ok);
     { const st = svg.closest('.qs-stage'); if(st){ st.classList.add('live'); if(ok && !wasAligned) qsAlignBurst(st); } }
     offEl.className = 'qibla-off' + (ok ? ' ok' : '');
-    offEl.textContent = ok ? '✅ Aap Qibla ki taraf hain' : (off > 0 ? 'Daayein ghoomein ' : 'Baayein ghoomein ') + Math.round(Math.abs(off)) + '°';
+    offEl.textContent = ok ? L({rur:'✅ Aap Qibla ki taraf hain', en:'✅ You are facing the Qibla'}) : (off > 0 ? L({rur:'Daayein ghoomein ', en:'Turn right '}) : L({rur:'Baayein ghoomein ', en:'Turn left '})) + Math.round(Math.abs(off)) + '°';
     if(ok && !wasAligned){ try{ navigator.vibrate && navigator.vibrate([30, 40, 30]); }catch(e){} }
     wasAligned = ok;
     const poor = (acc != null && acc > 25) || (jitter.length > 15 && jitter.reduce((x, y)=>x + y, 0) / jitter.length > 9);
     statusEl.innerHTML = poor
-      ? '⚠️ Compass theek se calibrate nahi lag raha. Phone ko hawa mein <b>8 (aath) ke shakal mein</b> kuch baar ghumayein, phir lohe/magnet/chhat ke paas se hat kar dekhein.'
-      : 'Phone ko seedha (flat) pakdein, 🕋 wahi Qibla ki taraf ishara karega.';
+      ? L({rur:'⚠️ Compass theek se calibrate nahi lag raha. Phone ko hawa mein <b>8 (aath) ke shakal mein</b> kuch baar ghumayein, phir lohe/magnet/chhat ke paas se hat kar dekhein.', en:'⚠️ The compass does not look calibrated. Move the phone in a <b>figure 8</b> a few times, then step away from iron, magnets or the roof.'})
+      : L({rur:'Phone ko seedha (flat) pakdein, 🕋 wahi Qibla ki taraf ishara karega.', en:'Hold the phone flat; 🕋 points to the Qibla.'});
   };
   document.getElementById('qiblaCompassBtn').onclick = async ()=>{
     const start = ()=>{
@@ -5904,20 +5904,20 @@ function renderQibla(){
       };
       const evt = ('ondeviceorientationabsolute' in window) ? 'deviceorientationabsolute' : 'deviceorientation';
       window.addEventListener(evt, qiblaOrientHandler);
-      document.getElementById('qiblaCompassBtn').textContent = '🧭 Compass chalu hai';
+      document.getElementById('qiblaCompassBtn').textContent = L({rur:'🧭 Compass chalu hai', en:'🧭 Compass is on'});
       clearTimeout(calTimer);
-      calTimer = setTimeout(()=>{ if(!lastEvt) statusEl.textContent = 'Compass se koi reading nahi mil rahi. Phone ki Settings mein Location/Motion sensors on karein, ya upar diya hua angle khud North se naapein.'; }, 3000);
+      calTimer = setTimeout(()=>{ if(!lastEvt) statusEl.textContent = L({rur:'Compass se koi reading nahi mil rahi. Phone ki Settings mein Location/Motion sensors on karein, ya upar diya hua angle khud North se naapein.', en:'No compass reading. Turn on location / motion sensors in the phone settings, or measure the angle above from North yourself.'}); }, 3000);
     };
     if(typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function'){
       try{
         const res = await DeviceOrientationEvent.requestPermission();
         if(res==='granted') start();
-        else statusEl.textContent = 'Compass ki ijaazat nahi mili. Manually angle ka istemal karein.';
-      }catch(e){ statusEl.textContent = 'Compass is device par uplabdh nahi hai.'; }
+        else statusEl.textContent = L({rur:'Compass ki ijaazat nahi mili. Manually angle ka istemal karein.', en:'Compass permission was not given. Use the angle above.'});
+      }catch(e){ statusEl.textContent = L({rur:'Compass is device par uplabdh nahi hai.', en:'No compass on this device.'}); }
     } else if('DeviceOrientationEvent' in window){
       start();
     } else {
-      statusEl.textContent = 'Is browser/device mein compass sensor uplabdh nahi hai.';
+      statusEl.textContent = L({rur:'Is browser/device mein compass sensor uplabdh nahi hai.', en:'This browser or device has no compass sensor.'});
     }
   };
   if('DeviceOrientationEvent' in window && typeof DeviceOrientationEvent.requestPermission !== 'function') document.getElementById('qiblaCompassBtn').click(); // Android: no permission prompt, so start at once
@@ -6700,7 +6700,7 @@ function renderRaabta(){
 /* ============================================================
    ISTEMAL KA TAREEQA (How to Use)
    ============================================================ */
-const HOWTO_ICO = {'🏡':'home','✅':'check','🌜':'ramzan','🎛️':'settings','📅':'calendar','🪔':'explore','🎯':'target','💚':'asma','🌙':'prophetNames','🤲':'dua','📖':'quran','📗':'quranWords','🎧':'azaan','🧠':'quiz','🧭':'qibla','📿':'tasbeeh','📚':'khaasShabd','🔤':'dailyWord','💡':'mythBusters','⭐':'bookmarks','📊':'stats','🕰️':'islamicMonths','☪️':'ramzan','🔁':'hijriConv','🔭':'islamicMonths','🎉':'islamicEvents','🧎':'qaza','📍':'location','⚙️':'settings','🎨':'palette','💾':'backup','📲':'install','📮':'raabta','📳':'feedback','🔠':'textsize','🃏':'homecard','🕒':'timefmt','🧮':'calc','🎧':'azaan','🌐':'lang','🛑':'stop','🔊':'azaan','🕌':'masjid','📝':'edit','🆘':'help','🐞':'bug','🤝':'support','🔔':'notif','🖼️':'about'};
+const HOWTO_ICO = {'📋':'check','🌅':'sun','📘':'aaj','✍️':'mydua','🌸':'khawateen','🤍':'sadqa','🧳':'safar','🔒':'pinlock','🗃️':'settings','🗂️':'settings','👴':'textsize','📒':'hifz','🔎':'search','✨':'sparkle','🏡':'home','✅':'check','🌜':'ramzan','🎛️':'settings','📅':'calendar','🪔':'explore','🎯':'target','💚':'asma','🌙':'prophetNames','🤲':'dua','📖':'quran','📗':'quranWords','🎧':'azaan','🧠':'quiz','🧭':'qibla','📿':'tasbeeh','📚':'khaasShabd','🔤':'dailyWord','💡':'mythBusters','⭐':'bookmarks','📊':'stats','🕰️':'islamicMonths','☪️':'ramzan','🔁':'hijriConv','🔭':'islamicMonths','🎉':'islamicEvents','🧎':'qaza','📍':'location','⚙️':'settings','🎨':'palette','💾':'backup','📲':'install','📮':'raabta','📳':'feedback','🔠':'textsize','🃏':'homecard','🕒':'timefmt','🧮':'calc','🎧':'azaan','🌐':'lang','🛑':'stop','🔊':'azaan','🕌':'masjid','📝':'edit','🆘':'help','🐞':'bug','🤝':'support','🔔':'notif','🖼️':'about'};
 const howIc = e => (HOWTO_ICO[e] && typeof uiIcon === 'function' && uiIcon(HOWTO_ICO[e])) || e;
 function renderHowTo(){
   document.getElementById('detailTitle').textContent = 'Istemal ka Tareeqa';
@@ -8873,6 +8873,8 @@ function reloadSmooth(backToSettings){
     aadaab:    'M12 21v-9M12 12c0-4 3-6 7-6 0 4-3 6-7 6zM12 14c0-3-2-5-6-5 0 3 2 5 6 5z',
     khaasShabd:'M5 4h10a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM17 8h2v12h-2M9 8h4',
     dailyWord: '<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8 3v4M16 3v4M8 14.5h8"/>',
+    search:    '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+    sparkle:   '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.7 1.8 1.8.7-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7z"/>',
     aaj:       '<path d="M5 19.5V5a2 2 0 0 1 2-2h12v14H7a2 2 0 0 0-2 2.5z"/><path d="M5 19.5A2 2 0 0 0 7 21h12v-4"/><path d="M9 7.5h6M9 11h4"/>',
     mythBusters:'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z',
     quiz:      '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/>',
@@ -13650,7 +13652,7 @@ function renderWeekGoal(){
     ${tot ? w.items.map((x, i)=>{ const l = wkLabel(x), m = WK_TYPES[x.t]; return `<div class="wk-item goal-item ${x.done ? 'done' : ''}" data-i="${i}">
       <button class="gi-check wk-chk" data-a="tick" aria-label="Mukammal">${x.done ? '✓' : ''}</button>
       <button class="wk-txt" data-a="open"><span class="wk-ty">${m[0]} ${m[1]}</span><span class="gi-txt wk-main">${wkEsc(l.main)}</span></button>
-      ${x.t !== 'own' ? `<button class="wk-sm" data-a="swap" aria-label="Badlein">${uiIcon('refresh')}</button>` : ''}<button class="wk-sm" data-a="del" aria-label="Hatayein">✕</button></div>`; }).join('') : `<div class="wk-empty">Is hafte ka koi hadaf nahi. Neeche se jodein.</div>`}
+      ${x.t !== 'own' ? `<button class="wk-sm" data-a="swap" aria-label="Badlein">${uiIcon('refresh')}</button>` : ''}<button class="wk-sm" data-a="del" aria-label="Hatayein">✕</button></div>`; }).join('') : `<div class="wk-empty">${L({rur:'Is hafte ka koi hadaf nahi. Neeche se jodein.', en:'No goals this week. Add one below.'})}</div>`}
     ${n === tot && tot ? `<div class="goal-win">Mashallah! Is hafte ka hadaf mukammal 🎉</div>` : ''}
     ${wkAdding ? `<div class="wk-add"><div class="wk-types">${Object.keys(WK_TYPES).map(t=> `<button data-ty="${t}" class="${wkAdding.t === t ? 'on' : ''}">${WK_TYPES[t][0]} ${WK_TYPES[t][1]}</button>`).join('')}</div>
       ${wkAdding.t === 'own' ? `<input class="wk-in" id="wkOwn" placeholder="Apna hadaf likhein" maxlength="200">`
@@ -17762,7 +17764,7 @@ const qsLon = v=> Math.abs(v).toFixed(2) + '° ' + (v >= 0 ? 'E' : 'W');
 function qsDir(b){
   const ab = ['N','NE','E','SE','S','SW','W','NW'][Math.round(b / 45) % 8];
   const ur = { N:'Shumaal', NE:'Shumaal-Mashriq', E:'Mashriq', SE:'Junoob-Mashriq', S:'Junoob', SW:'Junoob-Maghrib', W:'Maghrib', NW:'Shumaal-Maghrib' }[ab];
-  return { ab, ur };
+  return { ab, ur: isEn() ? { N:'North', NE:'North-east', E:'East', SE:'South-east', S:'South', SW:'South-west', W:'West', NW:'North-west' }[ab] : ur };
 }
 
 /* ---- SVG pieces (dial viewBox 0 0 200 200, angles clockwise from north) ---- */
@@ -17982,7 +17984,7 @@ function qiblaLocPanel(){
       <button type="button" class="qz-btn full" id="qsFind">🧭 ${L({rur:'Qibla dekhein', en:'Find Qibla'})}</button></div>
     <div class="qs-loc-msg" id="qsLocMsg"></div></div>`;
 }
-function qsRerender(){ const on = !!qiblaOrientHandler; renderQibla(); if(on){ const b = document.getElementById('qiblaCompassBtn'); if(b && b.textContent.indexOf('chalu') < 0) b.click(); } }
+function qsRerender(){ const on = !!qiblaOrientHandler; renderQibla(); if(on){ const b = document.getElementById('qiblaCompassBtn'); if(b && !/chalu|is on/.test(b.textContent)) b.click(); } }
 function qsWire(){
   const pk = document.getElementById('qsPicker');
   if(pk){ pk.querySelectorAll('[data-qs]').forEach(b=> b.onclick = ()=>{ state.qiblaSkin = b.dataset.qs; saveState(); buzz('tap'); qsRerender(); });
@@ -18028,13 +18030,13 @@ const AAJ_KINDS = [
   ['hadees', '📜', {rur:'Aaj ki Hadees', en:'Hadith of the day'}],
   ['dua',    '🤲', {rur:'Aaj ki Du\'a', en:'Du\'a of the day'}],
   ['lafz',   '🔤', {rur:'Aaj ka Lafz', en:'Word of the day'}],
-  ['asma',   '💚', {rur:'Allah ka Naam', en:'A Name of Allah'}],
-  ['nabi',   '🌹', {rur:'Nabi ﷺ ka Naam', en:'A name of the Prophet ﷺ'}],
   ['sunnat', '🌿', {rur:'Aaj ki Sunnat', en:'Sunnah of the day'}],
   ['sawal',  '🧠', {rur:'Aaj ka Sawal', en:'Question of the day'}],
   ['tareekh','📅', {rur:'Aaj ki Tareekh', en:'This day in Islam'}],
   ['myth',   '💡', {rur:'Ghalat Fehmi ka Izala', en:'Myth buster'}],
   ['aadaab', '🪴', {rur:'Aadaab-e-Zindagi', en:'Manners for life'}],
+  ['asma',   '💚', {rur:'Allah ka Naam', en:'A Name of Allah'}],
+  ['nabi',   '🌹', {rur:'Nabi ﷺ ka Naam', en:'A name of the Prophet ﷺ'}],
 ];
 let aajOpen = 'ayat', aajSawalPick = null, aajMythPick = null;
 function aajState(){
@@ -18044,15 +18046,16 @@ function aajState(){
 }
 const aajDay = ()=> Math.floor(new Date().setHours(12, 0, 0, 0) / 86400000);
 function aajIdx(kind, n, mul){ const s = (aajState().shift[kind] || 0); return ((aajDay() * mul + s) % n + n) % n; }
-let AAJ_SAWAL = null;
-function aajSawalList(){ if(AAJ_SAWAL) return AAJ_SAWAL; try{ ensureQuizBank(); }catch(e){} AAJ_SAWAL = QUIZ_BANK.filter(q=> Array.isArray(q[1]) && q[1].length >= 2 && quizWhy(q)); return AAJ_SAWAL; }
+let AAJ_SAWAL = {};
+function aajSawalList(){ const k = isEn() ? 'en' : 'rur'; if(AAJ_SAWAL[k]) return AAJ_SAWAL[k]; try{ ensureQuizBank(); }catch(e){} AAJ_SAWAL[k] = QUIZ_BANK.filter(q=> Array.isArray(q[1]) && q[1].length >= 2 && quizWhy(q) && (k === 'rur' || (q[4] && q[4].q))); return AAJ_SAWAL[k]; }
 
 /* each kind: { prev (one-line preview), body (html), open (full screen), share } */
 function aajItem(kind){
   const en = isEn();
   switch(kind){
     case 'ayat': { const s0 = dailyShift.ayat; dailyShift.ayat = aajState().shift.ayat || 0; const x = dailyPick('ayat'); dailyShift.ayat = s0;
-      return { prev:`Surah ${x.name} · ${x.s}:${x.a}`, body:`<div class="aj-m aj-ay" data-ay="${x.s}:${x.a}">…</div><div class="aj-ref">Surah ${x.name} · ${x.s}:${x.a}</div>`,
+      const AR = (typeof AYAT_AR !== 'undefined' && AYAT_AR[x.s + ':' + x.a]) || null;
+      return { prev:`Surah ${x.name} · ${x.s}:${x.a}`, body:`${AR ? `<div class="aj-ar ip" dir="rtl" lang="ar">${AR[0]} <span class="aj-no">﴿${x.a.toLocaleString('ar-EG')}﴾</span></div><div class="aj-tr">${AR[1]}</div>` : ''}<div class="aj-m aj-ay" data-ay="${x.s}:${x.a}">…</div><div class="aj-ref">Surah ${x.name} · ${x.s}:${x.a}</div>`,
         openLbl:L({rur:'Qur\'an mein', en:'In Qur\'an'}), open:()=>{ const id = ayatAbs(x.s, x.a); trp.focus = id; if(!state.quranTrPage){ state.quranTrPage = true; saveState(); } renderQuranReader(ayatPage(id)); },
         share:()=> openCardShareChooser({ kind:L({rur:'Aaj ki Ayat', en:'Ayah of the day'}), body:(document.querySelector('.aj-ay') || {}).textContent || '', foot:'Surah ' + x.name + ' ' + x.s + ':' + x.a + ' · Waqt24' }) }; }
     case 'hadees': { const x = HADEES[aajIdx('hadees', HADEES.length, 5)], t = en && x.en ? x.en : x.txt;
@@ -18117,6 +18120,12 @@ function renderAaj(){
     const k = c.dataset.k;
     c.querySelector('.aj-h').onclick = ()=>{ aajOpen = aajOpen === k ? '' : k; renderAajKeep(); };
     if(!c.classList.contains('open')) return;
+    /* tapping anywhere in the open card that is not a button (text, empty space) folds it */
+    c.querySelector('.aj-b').addEventListener('click', e=>{
+      if(e.target.closest('button, a, input, label')) return;
+      const sel = window.getSelection && String(window.getSelection()); if(sel && sel.length > 1) return;
+      aajOpen = ''; buzz('tap'); renderAajKeep();
+    });
     const it = aajItem(k);
     c.querySelectorAll('[data-a]').forEach(b=> b.onclick = ()=>{
       const a = b.dataset.a, S2 = aajState();
@@ -18128,7 +18137,7 @@ function renderAaj(){
     c.querySelectorAll('[data-ajo]').forEach(b=> b.onclick = ()=>{ aajSawalPick = +b.dataset.ajo; buzz(aajSawalPick === it.sawal[2] ? 'done' : 'tap'); aajMark(k, true); renderAajKeep(); });
     c.querySelectorAll('[data-ajm]').forEach(b=> b.onclick = ()=>{ aajMythPick = +b.dataset.ajm; buzz(aajMythPick === it.myth.correctIdx ? 'done' : 'tap'); aajMark(k, true); renderAajKeep(); });
     const ay = c.querySelector('.aj-ay');
-    if(ay){ const [s, a2] = ay.dataset.ay.split(':').map(Number), lang = trLang();
+    if(ay){ const [s, a2] = ay.dataset.ay.split(':').map(Number), lang = isEn() ? 'en' : 'rom';   /* meaning in Roman Urdu (English in English mode) */
       trLoad(s, lang).then(arr=>{ if(!ay.isConnected) return; ay.textContent = arr[a2 - 1] || ''; if(lang === 'ur'){ ay.dir = 'rtl'; ay.lang = 'ur'; } }).catch(()=>{ if(ay.isConnected) ay.textContent = L({rur:'Tarjuma load nahi ho saka.', en:'Could not load the translation.'}); }); }
   });
 }
@@ -18172,6 +18181,123 @@ function renderAajBar(){
 
 (()=>{ const sub = ()=>{ const s = document.getElementById('aajSub'); if(s){ const S = aajState(); s.textContent = `${S.read.length}/${AAJ_KINDS.length} ` + L({rur:'padh liya', en:'done'}) + ' · ' + L({rur:'Ayat, Hadees, Du\'a, Lafz aur 7 aur', en:'Ayah, Hadith, Du\'a, Word and 7 more'}); } };
   const orig = saveState; saveState = function(){ const r = orig.apply(this, arguments); try{ sub(); }catch(e){} return r; }; setTimeout(sub, 0); })();
+/* Aaj ki Ayat: Arabic in the Indo-Pak script + transliteration for the 28 AYAT_DAY ayaat.
+   Text: quran.com Indo-Pak edition (via the alfurqan dataset); letters cross-checked against the Uthmani text (Tanzil / QuranEnc via quran-json): all 28 match.
+   Transliteration: Tanzil's, rewritten in the app's Roman Urdu style (aa, ee, oo; zaal / zuad as z). */
+const AYAT_AR = {
+"2:152": [
+"فَاذۡكُرُوۡنِىۡٓ اَذۡكُرۡكُمۡ وَاشۡکُرُوۡا لِىۡ وَلَا تَكۡفُرُوۡنِ",
+"Faazkuroonee azkurkum wa ashkuroo lee wa laa takfurooni"
+],
+"2:153": [
+"يٰٓاَيُّهَا الَّذِيۡنَ اٰمَنُوا اسۡتَعِيۡنُوۡا بِالصَّبۡرِ وَالصَّلٰوةِ ؕ اِنَّ اللّٰهَ مَعَ الصّٰبِرِيۡنَ",
+"Yaa ayyuhaa al-lazeena aamanoo asta'eenoo bis-sabri wa as-salaati inna Allaha ma'a as-saabireena"
+],
+"2:186": [
+"وَاِذَا سَاَلَـكَ عِبَادِىۡ عَنِّىۡ فَاِنِّىۡ قَرِيۡبٌؕ اُجِيۡبُ دَعۡوَةَ الدَّاعِ اِذَا دَعَانِ فَلۡيَسۡتَجِيۡبُوۡا لِىۡ وَلۡيُؤۡمِنُوۡا بِىۡ لَعَلَّهُمۡ يَرۡشُدُوۡنَ",
+"Wa izaa sa'alaka ibaadee annee fa'innee qareebun ujeebu da'wata ad-daa'i izaa da'aani falyastajeeboo lee wa leeu'uminoo bee la'allahum yarshudoona"
+],
+"2:201": [
+"وَمِنۡهُمۡ مَّنۡ يَّقُوۡلُ رَبَّنَآ اٰتِنَا فِى الدُّنۡيَا حَسَنَةً وَّفِى الۡاٰخِرَةِ حَسَنَةً وَّ قِنَا عَذَابَ النَّارِ",
+"Wa minhum man yaqoolu rabbanaa aatinaa fee ad-dunyaa hasanatan wa fee al-aakhirati hasanatan wa qinaa azaaba an-naari"
+],
+"3:8": [
+"رَبَّنَا لَا تُزِغۡ قُلُوۡبَنَا بَعۡدَ اِذۡ هَدَيۡتَنَا وَهَبۡ لَنَا مِنۡ لَّدُنۡكَ رَحۡمَةً ​ ۚ اِنَّكَ اَنۡتَ الۡوَهَّابُ",
+"Rabbanaa laa tuzigh quloobanaa ba'da iz hadaytanaa wa hab lanaa min ladunka rahmatan innaka anta al-wahhaabu"
+],
+"3:139": [
+"وَلَا تَهِنُوۡا وَ لَا تَحۡزَنُوۡا وَاَنۡتُمُ الۡاَعۡلَوۡنَ اِنۡ كُنۡتُمۡ مُّؤۡمِنِيۡنَ",
+"Wa laa tahinoo wa laa tahzanoo wa antumu al-a'lawna in kuntum mu'umineena"
+],
+"3:200": [
+"يٰۤـاَيُّهَا الَّذِيۡنَ اٰمَنُوا اصۡبِرُوۡا وَصَابِرُوۡا وَرَابِطُوۡا وَاتَّقُوا اللّٰهَ لَعَلَّكُمۡ تُفۡلِحُوۡنَ",
+"Yaa ayyuhaa al-lazeena aamanoo asbiroo wa saabiroo wa raabitoo wa attaqoo Allaha la'allakum tuflihoona"
+],
+"7:23": [
+"قَالَا رَبَّنَا ظَلَمۡنَاۤ اَنۡفُسَنَا وَاِنۡ لَّمۡ تَغۡفِرۡ لَـنَا وَتَرۡحَمۡنَا لَـنَكُوۡنَنَّ مِنَ الۡخٰسِرِيۡنَ",
+"Qaalaa rabbanaa zalamnaa anfusanaa wa in lam taghfir lanaa wa tarhamnaa lanakoonanna mina al-khaasireena"
+],
+"7:56": [
+"وَلَا تُفۡسِدُوۡا فِى الۡاَرۡضِ بَعۡدَ اِصۡلَاحِهَا وَادۡعُوۡهُ خَوۡفًا وَّطَمَعًا​ ؕ اِنَّ رَحۡمَتَ اللّٰهِ قَرِيۡبٌ مِّنَ الۡمُحۡسِنِيۡنَ",
+"Wa laa tufsidoo fee al-arzi ba'da islaahihaa wa ad'oohu khawfan wa tama'an inna rahmata Allahi qareebun mina al-muhsineena"
+],
+"11:115": [
+"وَاصۡبِرۡ فَاِنَّ اللّٰهَ لَا يُضِيۡعُ اَجۡرَ الۡمُحۡسِنِيۡنَ",
+"Wa asbir fa'inna Allaha laa yuzee'u ajra al-muhsineena"
+],
+"13:28": [
+"اَلَّذِيۡنَ اٰمَنُوۡا وَتَطۡمَٮِٕنُّ قُلُوۡبُهُمۡ بِذِكۡرِ اللّٰهِ​ ؕ اَلَا بِذِكۡرِ اللّٰهِ تَطۡمَٮِٕنُّ الۡقُلُوۡبُ ؕ",
+"Al-lazeena aamanoo wa tatma'innu quloobuhum bizikri Allahi alaa bizikri Allahi tatma'innu al-quloobu"
+],
+"14:7": [
+"وَاِذۡ تَاَذَّنَ رَبُّكُمۡ لَٮِٕنۡ شَكَرۡتُمۡ لَاَزِيۡدَنَّـكُمۡ​ وَلَٮِٕنۡ كَفَرۡتُمۡ اِنَّ عَذَابِىۡ لَشَدِيۡدٌ",
+"Wa iz ta'azana rabbukum la'in shakartum la'azeedannakum wa la'in kafartum inna azaabee lashadeedun"
+],
+"14:40": [
+"رَبِّ اجۡعَلۡنِىۡ مُقِيۡمَ الصَّلٰوةِ وَمِنۡ ذُرِّيَّتِىۡ​​ ۖ  رَبَّنَا وَتَقَبَّلۡ دُعَآءِ",
+"Rabbi aj'alnee muqeema as-salaati wa min zurreeyatee rabbanaa wa taqabbal du'aa'i"
+],
+"16:128": [
+"اِنَّ اللّٰهَ مَعَ الَّذِيۡنَ اتَّقَوْا وَّالَّذِيۡنَ هُمۡ مُّحۡسِنُوۡنَ ﻿﻿",
+"Inna Allaha ma'a al-lazeena attaqaw wa al-lazeena hum muhsinoona"
+],
+"20:114": [
+"فَتَعٰلَى اللّٰهُ الۡمَلِكُ الۡحَـقُّ​ ۚ وَلَا تَعۡجَلۡ بِالۡقُرۡاٰنِ مِنۡ قَبۡلِ اَنۡ يُّقۡضٰٓى اِلَيۡكَ وَحۡيُهٗ​ وَقُلْ رَّبِّ زِدۡنِىۡ عِلۡمًا",
+"Fata'aalaa Allahu al-maliku al-haqqu wa laa ta'jal bil-qur'aani min qabli an yuqzaa ilayka wahyuhu wa qul rabbi zidnee ilman"
+],
+"23:118": [
+"وَقُلْ رَّبِّ اغۡفِرۡ وَارۡحَمۡ وَاَنۡتَ خَيۡرُ الرّٰحِمِيۡنَ",
+"Wa qul rabbi aghfir wa arham wa anta khayru ar-raahimeena"
+],
+"25:74": [
+"وَالَّذِيۡنَ يَقُوۡلُوۡنَ رَبَّنَا هَبۡ لَـنَا مِنۡ اَزۡوَاجِنَا وَذُرِّيّٰتِنَا قُرَّةَ اَعۡيُنٍ وَّاجۡعَلۡنَا لِلۡمُتَّقِيۡنَ اِمَامًا",
+"Wa al-lazeena yaqooloona rabbanaa hab lanaa min azwaajinaa wa zurreeyaatinaa qurrata a'yunin wa aj'alnaa lilmuttaqeena imaaman"
+],
+"29:69": [
+"وَالَّذِيۡنَ جَاهَدُوۡا فِيۡنَا لَنَهۡدِيَنَّهُمۡ سُبُلَنَا ​ؕ وَاِنَّ اللّٰهَ لَمَعَ الۡمُحۡسِنِيۡنَ",
+"Wa al-lazeena jaahadoo feenaa lanahdiyannahum subulanaa wa inna Allaha lama'a al-muhsineena"
+],
+"33:41": [
+"يٰۤـاَيُّهَا الَّذِيۡنَ اٰمَنُوا اذۡكُرُوۡا اللّٰهَ ذِكۡرًا كَثِيۡرًا ۙ",
+"Yaa ayyuhaa al-lazeena aamanoo azkuroo Allaha zikran kaseeran"
+],
+"39:53": [
+"قُلۡ يٰعِبَادِىَ الَّذِيۡنَ اَسۡرَفُوۡا عَلٰٓى اَنۡفُسِهِمۡ لَا تَقۡنَطُوۡا مِنۡ رَّحۡمَةِ اللّٰهِ​ ؕ اِنَّ اللّٰهَ يَغۡفِرُ الذُّنُوۡبَ جَمِيۡعًا​ ؕ اِنَّهٗ هُوَ الۡغَفُوۡرُ الرَّحِيۡمُ",
+"Qul yaa ibaadee al-lazeena asrafoo alaa anfusihim laa taqnatoo min rahmati Allahi inna Allaha yaghfiru az-zunooba jamee'an innahu huwa al-ghafooru ar-raheemu"
+],
+"40:60": [
+"وَقَالَ رَبُّكُمُ ادۡعُوۡنِىۡۤ اَسۡتَجِبۡ لَـكُمۡؕ اِنَّ الَّذِيۡنَ يَسۡتَكۡبِرُوۡنَ عَنۡ عِبَادَتِىۡ سَيَدۡخُلُوۡنَ جَهَنَّمَ دَاخِرِيۡنَ",
+"Wa qaala rabbukum ad'oonee astajib lakum inna al-lazeena yastakbiroona an ibaadatee sayadkhuloona jahannama daakhireena"
+],
+"49:13": [
+"يٰۤاَيُّهَا النَّاسُ اِنَّا خَلَقۡنٰكُمۡ مِّنۡ ذَكَرٍ وَّاُنۡثٰى وَجَعَلۡنٰكُمۡ شُعُوۡبًا وَّقَبَآٮِٕلَ لِتَعَارَفُوۡا​ ؕ اِنَّ اَكۡرَمَكُمۡ عِنۡدَ اللّٰهِ اَ تۡقٰٮكُمۡ​ ؕ اِنَّ اللّٰهَ عَلِيۡمٌ خَبِيۡرٌ",
+"Yaa ayyuhaa an-naasu innaa khalaqnaakum min zakarin wa unsaa wa ja'alnaakum shu'ooban wa qabaa'ila lita'aarafoo inna akramakum inda Allahi atqaakum inna Allaha aleemun khabeerun"
+],
+"50:16": [
+"وَلَقَدۡ خَلَقۡنَا الۡاِنۡسَانَ وَنَعۡلَمُ مَا تُوَسۡوِسُ بِهٖ نَفۡسُهٗ ۖۚ وَنَحۡنُ اَقۡرَبُ اِلَيۡهِ مِنۡ حَبۡلِ الۡوَرِيۡدِ",
+"Wa laqad khalaqnaa al-insaana wa na'lamu maa tuwaswisu bihi nafsuhu wa nahnu aqrabu ilayhi min habli al-wareedi"
+],
+"94:5": [
+"فَاِنَّ مَعَ الۡعُسۡرِ يُسۡرًا ۙ",
+"Fa'inna ma'a al-usri yusran"
+],
+"94:6": [
+"اِنَّ مَعَ الۡعُسۡرِ يُسۡرًا ؕ",
+"Inna ma'a al-usri yusran"
+],
+"2:45": [
+"وَاسۡتَعِيۡنُوۡا بِالصَّبۡرِ وَالصَّلٰوةِ ​ؕ وَاِنَّهَا لَكَبِيۡرَةٌ اِلَّا عَلَى الۡخٰشِعِيۡنَۙ",
+"Wa asta'eenoo bis-sabri wa as-salaati wa innahaa lakabeeratun illaa alaa al-khaashi'eena"
+],
+"6:162": [
+"قُلۡ اِنَّ صَلَاتِىۡ وَنُسُكِىۡ وَ مَحۡيَاىَ وَمَمَاتِىۡ لِلّٰهِ رَبِّ الۡعٰلَمِيۡنَۙ ﻿﻿",
+"Qul inna salaatee wa nusukee wa mahyaaya wa mamaatee lillaahi rabbi al-aalameena"
+],
+"10:62": [
+"اَلَاۤ اِنَّ اَوۡلِيَآءَ اللّٰهِ لَا خَوۡفٌ عَلَيۡهِمۡ وَلَا هُمۡ يَحۡزَنُوۡنَ ۖ ۚ",
+"Alaa inna awliyaa'a Allahi laa khawfun alayhim wa laa hum yahzanoona"
+]
+};
 /* ===== Salutation after the name of Allah: "Allah ﷻ" everywhere =====
    Every text on screen is covered: the names, the Qur'an translations (Hinglish / English, Hindi अल्लाह, Urdu اللہ), the quiz and
    all other screens. It is applied to the text of the page as it appears or changes, so nothing needs editing one by one.
@@ -18361,10 +18487,12 @@ document.addEventListener('pointerdown', e=>{
 
 /* first-run tour: three cards, once, never during automated tests */
 const TOUR = [
-  { ic:'✓', t:{rur:'Namaz mark karein', en:'Mark your prayers'}, b:{rur:'Har namaz ke saamne ✓ (padh li), ~ (qaza padhi) ya ⏳ (baaki) dabayein. Waqt nikal jaye aur mark na ho to Home par yaad dilane wali patti aati hai, jahan se seedha Qaza mein jod sakte hain.', en:'Tap ✓ (prayed), ~ (made up) or ⏳ (pending) beside each prayer. If a time passes unmarked, a reminder bar on Home lets you add it straight to your Qaza.'} },
+  { ic:'✓', t:{rur:'Namaz mark karein', en:'Mark your prayers'}, b:{rur:'Har namaz ke saamne ✓ (padh li), ~ (qaza padhi) ya ⏳ (baaki) dabayein. Paanchon farz mark hon to din mein ek baar "MashaAllah" noor dikhta hai. Waqt nikal jaye to Home par patti aati hai, jahan se seedha Qaza mein jod sakte hain.', en:'Tap ✓ (prayed), ~ (made up) or ⏳ (pending) beside each prayer. When all five farz are marked, a "MashaAllah" glow shows once a day. If a time passes unmarked, a bar on Home lets you add it to Qaza.'} },
+  { ic:'🃏', t:{rur:'Home ke cards', en:'Home cards'}, b:{rur:'Upar ek size ke cards aate hain: Aaj ka Sabaq, Safar, Juma ki Sunnat, chhooti namaz, aur sabse neeche agli namaz. Kisi card ko left/right swipe karein ya ✕ dabayein to aaj ke liye chhup jaata hai. "Show Cards" se sab ek saath band ya chalu.', en:'Same-size cards sit at the top: Today\'s lessons, Travel, Friday sunnahs, missed prayers, and the next prayer always last. Swipe a card or tap ✕ to hide it for today. "Show Cards" turns them all on or off.'} },
+  { ic:'📚', t:{rur:'Aaj ka Sabaq', en:'Today\'s lessons'}, b:{rur:"Ma'rifat mein sabse upar: roz Ayat (Arabi, talaffuz aur matlab ke saath), Hadees, Du'a, Lafz, Sunnat, Sawal, Tareekh, Ghalat Fehmi, Aadaab, Allah ka Naam aur Nabi ﷺ ka Naam. 'Padh liya' dabate jaayein; sab poora ho to qubool ki dua wala card aata hai.", en:"At the top of Knowledge: every day an Ayah (Arabic, transliteration and meaning), Hadith, Du'a, Word, Sunnah, Question, the date in Islam, a Myth, Manners, a Name of Allah and of the Prophet ﷺ. Tap 'Done' as you go."} },
   { ic:'📖', t:{rur:'Qur\'an aur Tarjuma', en:'Quran and Translation'}, b:{rur:'Qur\'an mein Tilawat sunein, Tarjuma (Hinglish, Urdu, Hindi, English) kholen, kisi bhi page par Note likhein, aur Khatm ka plan banayein. "Aur" button mein baaki auzaar hain.', en:'In the Quran, listen to recitation, open the Translation, write a Note on any page and set a Khatm plan. More tools are under the "More" button.'} },
-  { ic:'🌟', t:{rur:'Namaz guide, Bachche aur Mubarak cards', en:'Prayer guides, kids and greeting cards'}, b:{rur:"Ma'rifat mein 'Namaz aur Taharat' hai (wuzu, ghusl, namaz, janaza, qurbani wagairah) aur 'Bachchon Ka Hissa' bhi. Dua, Hadees aur Aadaab ke saath tasveerein hain. Deegar mein 'Mubarak Cards' se Juma aur Eid ki mubarakbad share karein.", en:"Under Marifat you will find Prayer and Purity guides (wudu, ghusl, prayer, janaza, qurbani) and a section for kids. Duas, hadith and manners come with pictures. Under More, Greeting Cards lets you share Jumu'ah and Eid wishes."} },
-  { ic:'🕌', t:{rur:'Aur kya hai', en:'What else'}, b:{rur:'Deegar mein Qaza, Tasbeeh, Ramzan, Qibla aur Azaan milenge. Band app mein bhi Azaan ke liye Android app install karein (Install wali screen mein link hai).', en:'Under More you will find Qaza, Tasbeeh, Ramzan, Qibla and Azan. For Azan while the app is closed, install the Android app (link on the Install screen).'} },
+  { ic:'🕌', t:{rur:'Deegar mein kya hai', en:'What is under More'}, b:{rur:'Qaza Namaz aur Roze, Khawateen, Sadqa, Zakat, Tasbeeh, Azaan, Hifz, Safar aur 11 rangon wala Qibla Numa (Qibla milte hi chamakta hai). PIN Lock se Qaza, Sadqa jaisi cheezein riyakari se bachane ke liye chhupa sakte hain.', en:'Missed prayers and fasts, Women\'s days, Charity, Zakat, Tasbeeh, Azan, Hifz, Travel and the Qibla compass with 11 looks (it lights up when you face the Qibla). PIN Lock can hide things like Qaza and Charity, to keep deeds from showing off.'} },
+  { ic:'🔎', t:{rur:'Dhoondhein aur badlein', en:'Search and settings'}, b:{rur:'Upar search mein dua, hadees, surah ke saath app ki screens aur settings bhi milti hain (jaise "qaza", "pin", "theme"). Settings 4 hisson mein hain; buzurgon ke liye "Aasaan Mode" bhi hai. Ye tour Settings > Madad mein dobara dekh sakte hain.', en:'The search at the top finds du\'as, hadith and surahs, and also app screens and settings (try "qaza", "pin", "theme"). Settings come in four groups, with an "Easy mode" for elders. See this tour again in Settings > Help.'} },
 ];
 function startTour(force){
   if(!force && (state.tourDone || navigator.webdriver || document.getElementById('setupOverlay'))) return;
