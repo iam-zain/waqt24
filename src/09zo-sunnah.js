@@ -5,7 +5,7 @@
    Order: pehle muashira, ghar aur khandan, khana-peena, phir zaati aur namaz se jude amal.
    Each item: [title, detail, ref, flag]. flag 'ik' = madhab/ulema ke darmiyan tareeqe mein farq, ulema se mashwara karein.
    ============================================================ */
-const SN_NOTE = 'Ye maloomat "Daily Sunnahs" kitab (Khaled Al Husaiban) se Roman Urdu mein li gayi hain. Namaz ke tareeqe mein madhab ke andar ikhtilaf hai (jaise "ik" nishan wali baatein), is liye ulema se mashwara karein.';
+const SN_NOTE_RUR = 'Ye maloomat "Daily Sunnahs" kitab (Khaled Al Husaiban) se Roman Urdu mein li gayi hain. Namaz ke tareeqe mein madhab ke andar ikhtilaf hai (jaise "ik" nishan wali baatein), is liye ulema se mashwara karein.';
 const SN_GROUPS = [
   { id:'muashira', ic:'🤝', color:'#2f9e6e', label:'Muashira aur Logon se Milna', topics:[
     { id:'salaam', ic:'👋', title:'Salaam, Muskurahat aur Musafaha', sub:'Mulaqat ki 3 pyari sunnatein',
@@ -265,6 +265,8 @@ const SN_GROUPS = [
   ] }
 ];
 const SN_TOPICS = SN_GROUPS.flatMap(g=> g.topics.map(t=> Object.assign({ g:g.id, color:g.color }, t)));
+const SN_NOTE_EN = 'This information is taken from the book "The Daily Sunnahs" (Khaled Al Husaiban). Within the madhabs there are differences on how to pray (such as the points marked ⚠️), so ask your scholars.';
+function snNote(){ return isEn() ? SN_NOTE_EN : SN_NOTE_RUR; }
 function snDone(id){ return (state.sunnahDone && state.sunnahDone[id]) || []; }
 function snToggle(id, i){
   state.sunnahDone = state.sunnahDone || {};
@@ -272,26 +274,26 @@ function snToggle(id, i){
   state.sunnahDone[id] = [...a]; saveState();
 }
 function renderSunnah(){
-  document.getElementById('detailTitle').textContent = 'Rozmarra Ki Sunnatein';
+  document.getElementById('detailTitle').textContent = L({rur:'Rozmarra Ki Sunnatein', en:'Daily Sunnahs'});
   const total = SN_TOPICS.reduce((n, t)=> n + t.items.length, 0), did = SN_TOPICS.reduce((n, t)=> n + snDone(t.id).length, 0);
   document.getElementById('detailBody').innerHTML = `
-    <div class="aad-intro">Nabi ﷺ ki rozmarra ki sunnatein, mauzu ke hisaab se. Pehle muashira aur ghar walon ke saath, phir khana-peena, zaati amal aur namaz se jude amal. Har sunnat par amal ka nishan laga sakte hain.<br><b>${did}/${total}</b> sunnatein amal mein.</div>
-    <div class="kh-disc kh-disc-s">ℹ️ ${SN_NOTE}</div>
-    ${SN_GROUPS.map(g=> `<div class="sn-grp" style="--sn-c:${g.color}"><div class="sn-grp-h">${g.ic} ${g.label}</div>${g.topics.map(t=>{ const n = snDone(t.id).length; return `<div class="aad-card status-none" data-sn="${t.id}" style="--aad-c:${g.color};"><div class="aad-ic">${t.ic}</div><div class="aad-info"><div class="aad-title">${t.title}</div><div class="aad-cat-lbl">${t.sub} • ${n}/${t.items.length}</div></div><div class="chev">›</div></div>`; }).join('')}</div>`).join('')}
-    <button class="kh-primary" id="snQuizBtn" style="width:100%;margin:12px 0">🧠 Sunnatein ka Quiz khelein</button>`;
+    <div class="aad-intro">${L({rur:'Nabi ﷺ ki rozmarra ki sunnatein, mauzu ke hisaab se. Pehle muashira aur ghar walon ke saath, phir khana-peena, zaati amal aur namaz se jude amal. Har sunnat par amal ka nishan laga sakte hain.', en:'The daily sunnahs of the Prophet ﷺ, by topic: first with people and family, then eating and drinking, personal acts and acts tied to prayer. You can tick each sunnah you practise.'})}<br><b>${did}/${total}</b> ${L({rur:'sunnatein amal mein.', en:'sunnahs in practice.'})}</div>
+    <div class="kh-disc kh-disc-s">ℹ️ ${snNote()}</div>
+    ${SN_GROUPS.map(g=> `<div class="sn-grp" style="--sn-c:${g.color}"><div class="sn-grp-h">${g.ic} ${snGroupLbl(g)}</div>${g.topics.map(t=>{ const n = snDone(t.id).length; return `<div class="aad-card status-none" data-sn="${t.id}" style="--aad-c:${g.color};"><div class="aad-ic">${t.ic}</div><div class="aad-info"><div class="aad-title">${snEn(t, 'title')}</div><div class="aad-cat-lbl">${snEn(t, 'sub')} • ${n}/${t.items.length}</div></div><div class="chev">›</div></div>`; }).join('')}</div>`).join('')}
+    <button class="kh-primary" id="snQuizBtn" style="width:100%;margin:12px 0">🧠 ${L({rur:'Sunnatein ka Quiz khelein', en:'Play the Sunnah quiz'})}</button>`;
   document.querySelectorAll('[data-sn]').forEach(el=> el.onclick = ()=> openSunnahDetail(el.dataset.sn));
   document.getElementById('snQuizBtn').onclick = ()=> renderQuizCountSelect('Rozmarra Ki Sunnatein');
 }
 function openSunnahDetail(id){
   const t = SN_TOPICS.find(x=> x.id === id); if(!t) return;
-  document.getElementById('detailTitle').textContent = t.title;
+  document.getElementById('detailTitle').textContent = snEn(t, 'title');
   const done = snDone(id);
   document.getElementById('detailBody').innerHTML = `
-    <div class="aad-head" style="--aad-c:${t.color};"><div class="aad-head-ic">${t.ic}</div><div class="aad-head-title">${t.title}</div></div>
-    <div class="aad-intro">${t.intro}</div>
-    <div class="aad-guide-sec g1"><ul class="aad-guide-list sn-list">${t.items.map((it, i)=> `<li class="sn-item ${done.includes(i) ? 'on' : ''}" data-i="${i}"><label class="sn-chk"><input type="checkbox" ${done.includes(i) ? 'checked' : ''}> <b>${it[0]}</b></label><div class="sn-d">${String(it[1]).replace(/\n/g, '<br>')}</div><div class="sn-ref">📖 ${String(it[2]).replace(/ ?\(ik\)/, '')}${/\(ik\)/.test(it[2]) ? ' <span class="sn-ik">⚠️ ulema se mashwara</span>' : ''}</div></li>`).join('')}</ul></div>
-    ${t.fazl ? `<div class="aad-guide-closing">✨ ${t.fazl}</div>` : ''}
-    <div class="kh-disc kh-disc-s">ℹ️ ${SN_NOTE}</div>`;
+    <div class="aad-head" style="--aad-c:${t.color};"><div class="aad-head-ic">${t.ic}</div><div class="aad-head-title">${snEn(t, 'title')}</div></div>
+    <div class="aad-intro">${snEn(t, 'intro')}</div>
+    <div class="aad-guide-sec g1"><ul class="aad-guide-list sn-list">${t.items.map((it0, i)=>{ const it = snItem(t, i), ik = /\(ik\)|ulema se mashwara/.test(it0[2]); return `<li class="sn-item ${done.includes(i) ? 'on' : ''}" data-i="${i}"><label class="sn-chk"><input type="checkbox" ${done.includes(i) ? 'checked' : ''}> <b>${it[0]}</b></label><div class="sn-d">${String(it[1]).replace(/\n/g, '<br>')}</div><div class="sn-ref">📖 ${String(it[2]).replace(/ ?\((ik|differs by madhab|ask a scholar|ulema se mashwara)\)/, '')}${ik ? ` <span class="sn-ik">⚠️ ${L({rur:'ulema se mashwara', en:'ask a scholar'})}</span>` : ''}</div></li>`; }).join('')}</ul></div>
+    ${t.fazl ? `<div class="aad-guide-closing">✨ ${snEn(t, 'fazl')}</div>` : ''}
+    <div class="kh-disc kh-disc-s">ℹ️ ${snNote()}</div>`;
   document.querySelectorAll('.sn-item input').forEach(cb=> cb.onchange = ()=>{ const li = cb.closest('.sn-item'); snToggle(id, +li.dataset.i); li.classList.toggle('on', cb.checked); });
 }
 
@@ -351,5 +353,8 @@ queueQuizGen(function snQuiz(){
   ];
   if(QUIZ_CATEGORIES.indexOf(CAT) < 0) QUIZ_CATEGORIES.push(CAT);
   QUIZ_CAT_ICON[CAT] = '🌿';
-  Q.forEach(q=>{ const opts = shuffleArr([q[1], q[2], q[3], q[4]]); QUIZ_BANK.push([q[0], opts, opts.indexOf(q[1]), CAT, undefined, { u:q[5], e:q[5] }]); });
+  Q.forEach((q, n)=>{
+    const ord = shuffleArr([1, 2, 3, 4]), opts = ord.map(k=> q[k]), E = (typeof SN_QZ_EN !== 'undefined' && SN_QZ_EN.length === Q.length) ? SN_QZ_EN[n] : null;
+    QUIZ_BANK.push([q[0], opts, opts.indexOf(q[1]), CAT, E ? { q:E[0], o:ord.map(k=> E[k]) } : undefined, { u:q[5], e:E ? E[5] : q[5] }]);
+  });
 });

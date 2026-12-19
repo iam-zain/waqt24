@@ -49,7 +49,7 @@ function aajItem(kind){
     case 'asma': case 'nabi': { const ds = kind === 'asma' ? ASMA_UL_HUSNA : PROPHET_NAMES, i = aajIdx(kind, ds.length, kind === 'asma' ? 1 : 3), w = ds[i];
       return { prev:`${w.tr} · ${en && w.en ? w.en : w.m}`, body:`<div class="aj-ar big" dir="rtl">${w.ar}</div><div class="aj-t c">${w.tr}</div><div class="aj-m c">${en && w.en ? w.en : w.m}</div>`,
         open:()=> renderNameDetail(kind === 'asma' ? 'asma' : 'prophet', i) }; }
-    case 'sunnat': { const all = SN_TOPICS.flatMap(t=> t.items.map(it=> ({ t, it }))), p = all[aajIdx('sunnat', all.length, 11)];
+    case 'sunnat': { const all = SN_TOPICS.flatMap(t=> t.items.map((x, i)=> ({ t, i }))), p0 = all[aajIdx('sunnat', all.length, 11)], p = { t:{ id:p0.t.id, ic:p0.t.ic }, it:snItem(p0.t, p0.i) };
       return { prev:p.it[0], body:`<div class="aj-t">${p.t.ic} ${p.it[0]}</div><div class="aj-m">${p.it[1]}</div>${p.it[2] ? `<div class="aj-ref">${p.it[2]}</div>` : ''}<div class="aj-note">${L({rur:'Kuch baaton mein madhab ka farq hai; ulema se mashwara karein.', en:'Some details differ by madhab; ask a scholar.'})}</div>`,
         open:()=> openSunnahDetail(p.t.id) }; }
     case 'sawal': { const list = aajSawalList(); if(!list.length) return null; const q = list[aajIdx('sawal', list.length, 13)];

@@ -15328,7 +15328,7 @@ function khChitraEnd(){
    Order: pehle muashira, ghar aur khandan, khana-peena, phir zaati aur namaz se jude amal.
    Each item: [title, detail, ref, flag]. flag 'ik' = madhab/ulema ke darmiyan tareeqe mein farq, ulema se mashwara karein.
    ============================================================ */
-const SN_NOTE = 'Ye maloomat "Daily Sunnahs" kitab (Khaled Al Husaiban) se Roman Urdu mein li gayi hain. Namaz ke tareeqe mein madhab ke andar ikhtilaf hai (jaise "ik" nishan wali baatein), is liye ulema se mashwara karein.';
+const SN_NOTE_RUR = 'Ye maloomat "Daily Sunnahs" kitab (Khaled Al Husaiban) se Roman Urdu mein li gayi hain. Namaz ke tareeqe mein madhab ke andar ikhtilaf hai (jaise "ik" nishan wali baatein), is liye ulema se mashwara karein.';
 const SN_GROUPS = [
   { id:'muashira', ic:'🤝', color:'#2f9e6e', label:'Muashira aur Logon se Milna', topics:[
     { id:'salaam', ic:'👋', title:'Salaam, Muskurahat aur Musafaha', sub:'Mulaqat ki 3 pyari sunnatein',
@@ -15588,6 +15588,8 @@ const SN_GROUPS = [
   ] }
 ];
 const SN_TOPICS = SN_GROUPS.flatMap(g=> g.topics.map(t=> Object.assign({ g:g.id, color:g.color }, t)));
+const SN_NOTE_EN = 'This information is taken from the book "The Daily Sunnahs" (Khaled Al Husaiban). Within the madhabs there are differences on how to pray (such as the points marked ⚠️), so ask your scholars.';
+function snNote(){ return isEn() ? SN_NOTE_EN : SN_NOTE_RUR; }
 function snDone(id){ return (state.sunnahDone && state.sunnahDone[id]) || []; }
 function snToggle(id, i){
   state.sunnahDone = state.sunnahDone || {};
@@ -15595,26 +15597,26 @@ function snToggle(id, i){
   state.sunnahDone[id] = [...a]; saveState();
 }
 function renderSunnah(){
-  document.getElementById('detailTitle').textContent = 'Rozmarra Ki Sunnatein';
+  document.getElementById('detailTitle').textContent = L({rur:'Rozmarra Ki Sunnatein', en:'Daily Sunnahs'});
   const total = SN_TOPICS.reduce((n, t)=> n + t.items.length, 0), did = SN_TOPICS.reduce((n, t)=> n + snDone(t.id).length, 0);
   document.getElementById('detailBody').innerHTML = `
-    <div class="aad-intro">Nabi ﷺ ki rozmarra ki sunnatein, mauzu ke hisaab se. Pehle muashira aur ghar walon ke saath, phir khana-peena, zaati amal aur namaz se jude amal. Har sunnat par amal ka nishan laga sakte hain.<br><b>${did}/${total}</b> sunnatein amal mein.</div>
-    <div class="kh-disc kh-disc-s">ℹ️ ${SN_NOTE}</div>
-    ${SN_GROUPS.map(g=> `<div class="sn-grp" style="--sn-c:${g.color}"><div class="sn-grp-h">${g.ic} ${g.label}</div>${g.topics.map(t=>{ const n = snDone(t.id).length; return `<div class="aad-card status-none" data-sn="${t.id}" style="--aad-c:${g.color};"><div class="aad-ic">${t.ic}</div><div class="aad-info"><div class="aad-title">${t.title}</div><div class="aad-cat-lbl">${t.sub} • ${n}/${t.items.length}</div></div><div class="chev">›</div></div>`; }).join('')}</div>`).join('')}
-    <button class="kh-primary" id="snQuizBtn" style="width:100%;margin:12px 0">🧠 Sunnatein ka Quiz khelein</button>`;
+    <div class="aad-intro">${L({rur:'Nabi ﷺ ki rozmarra ki sunnatein, mauzu ke hisaab se. Pehle muashira aur ghar walon ke saath, phir khana-peena, zaati amal aur namaz se jude amal. Har sunnat par amal ka nishan laga sakte hain.', en:'The daily sunnahs of the Prophet ﷺ, by topic: first with people and family, then eating and drinking, personal acts and acts tied to prayer. You can tick each sunnah you practise.'})}<br><b>${did}/${total}</b> ${L({rur:'sunnatein amal mein.', en:'sunnahs in practice.'})}</div>
+    <div class="kh-disc kh-disc-s">ℹ️ ${snNote()}</div>
+    ${SN_GROUPS.map(g=> `<div class="sn-grp" style="--sn-c:${g.color}"><div class="sn-grp-h">${g.ic} ${snGroupLbl(g)}</div>${g.topics.map(t=>{ const n = snDone(t.id).length; return `<div class="aad-card status-none" data-sn="${t.id}" style="--aad-c:${g.color};"><div class="aad-ic">${t.ic}</div><div class="aad-info"><div class="aad-title">${snEn(t, 'title')}</div><div class="aad-cat-lbl">${snEn(t, 'sub')} • ${n}/${t.items.length}</div></div><div class="chev">›</div></div>`; }).join('')}</div>`).join('')}
+    <button class="kh-primary" id="snQuizBtn" style="width:100%;margin:12px 0">🧠 ${L({rur:'Sunnatein ka Quiz khelein', en:'Play the Sunnah quiz'})}</button>`;
   document.querySelectorAll('[data-sn]').forEach(el=> el.onclick = ()=> openSunnahDetail(el.dataset.sn));
   document.getElementById('snQuizBtn').onclick = ()=> renderQuizCountSelect('Rozmarra Ki Sunnatein');
 }
 function openSunnahDetail(id){
   const t = SN_TOPICS.find(x=> x.id === id); if(!t) return;
-  document.getElementById('detailTitle').textContent = t.title;
+  document.getElementById('detailTitle').textContent = snEn(t, 'title');
   const done = snDone(id);
   document.getElementById('detailBody').innerHTML = `
-    <div class="aad-head" style="--aad-c:${t.color};"><div class="aad-head-ic">${t.ic}</div><div class="aad-head-title">${t.title}</div></div>
-    <div class="aad-intro">${t.intro}</div>
-    <div class="aad-guide-sec g1"><ul class="aad-guide-list sn-list">${t.items.map((it, i)=> `<li class="sn-item ${done.includes(i) ? 'on' : ''}" data-i="${i}"><label class="sn-chk"><input type="checkbox" ${done.includes(i) ? 'checked' : ''}> <b>${it[0]}</b></label><div class="sn-d">${String(it[1]).replace(/\n/g, '<br>')}</div><div class="sn-ref">📖 ${String(it[2]).replace(/ ?\(ik\)/, '')}${/\(ik\)/.test(it[2]) ? ' <span class="sn-ik">⚠️ ulema se mashwara</span>' : ''}</div></li>`).join('')}</ul></div>
-    ${t.fazl ? `<div class="aad-guide-closing">✨ ${t.fazl}</div>` : ''}
-    <div class="kh-disc kh-disc-s">ℹ️ ${SN_NOTE}</div>`;
+    <div class="aad-head" style="--aad-c:${t.color};"><div class="aad-head-ic">${t.ic}</div><div class="aad-head-title">${snEn(t, 'title')}</div></div>
+    <div class="aad-intro">${snEn(t, 'intro')}</div>
+    <div class="aad-guide-sec g1"><ul class="aad-guide-list sn-list">${t.items.map((it0, i)=>{ const it = snItem(t, i), ik = /\(ik\)|ulema se mashwara/.test(it0[2]); return `<li class="sn-item ${done.includes(i) ? 'on' : ''}" data-i="${i}"><label class="sn-chk"><input type="checkbox" ${done.includes(i) ? 'checked' : ''}> <b>${it[0]}</b></label><div class="sn-d">${String(it[1]).replace(/\n/g, '<br>')}</div><div class="sn-ref">📖 ${String(it[2]).replace(/ ?\((ik|differs by madhab|ask a scholar|ulema se mashwara)\)/, '')}${ik ? ` <span class="sn-ik">⚠️ ${L({rur:'ulema se mashwara', en:'ask a scholar'})}</span>` : ''}</div></li>`; }).join('')}</ul></div>
+    ${t.fazl ? `<div class="aad-guide-closing">✨ ${snEn(t, 'fazl')}</div>` : ''}
+    <div class="kh-disc kh-disc-s">ℹ️ ${snNote()}</div>`;
   document.querySelectorAll('.sn-item input').forEach(cb=> cb.onchange = ()=>{ const li = cb.closest('.sn-item'); snToggle(id, +li.dataset.i); li.classList.toggle('on', cb.checked); });
 }
 
@@ -15674,8 +15676,235 @@ queueQuizGen(function snQuiz(){
   ];
   if(QUIZ_CATEGORIES.indexOf(CAT) < 0) QUIZ_CATEGORIES.push(CAT);
   QUIZ_CAT_ICON[CAT] = '🌿';
-  Q.forEach(q=>{ const opts = shuffleArr([q[1], q[2], q[3], q[4]]); QUIZ_BANK.push([q[0], opts, opts.indexOf(q[1]), CAT, undefined, { u:q[5], e:q[5] }]); });
+  Q.forEach((q, n)=>{
+    const ord = shuffleArr([1, 2, 3, 4]), opts = ord.map(k=> q[k]), E = (typeof SN_QZ_EN !== 'undefined' && SN_QZ_EN.length === Q.length) ? SN_QZ_EN[n] : null;
+    QUIZ_BANK.push([q[0], opts, opts.indexOf(q[1]), CAT, E ? { q:E[0], o:ord.map(k=> E[k]) } : undefined, { u:q[5], e:E ? E[5] : q[5] }]);
+  });
 });
+/* English for "Rozmarra Ki Sunnatein" (09zo-sunnah.js). Same content, translated; book names stay as references.
+   snEn(t, field) / snItem(t, i) give the English text in English mode and the Roman Urdu text otherwise. */
+const SN_GROUP_EN = { muashira:'Meeting people', ghar:'Home and family', khana:'Eating and drinking', zaati:'Personal and daily acts', namaz:'Acts tied to prayer', zikr:'Remembrance, thanks and the Qur’an' };
+const SN_REF_EN = { 'Kitab ki wazahat':'Explained in the book', 'Kitab ki wazahat (ik)':'Explained in the book (differs by madhab)', 'Kitab ki wazahat (ulema se mashwara)':'Explained in the book (ask a scholar)', 'Sunan ki kitabein':'Books of Sunan', 'Sunan ki kitabein (Nasai ke siwa)':'Books of Sunan (except Nasa’i)', 'Fath al-Bari (kitab se)':'Fath al-Bari (from the book)', 'Abu Dawood; kitab ka mashwara':'Abu Dawood; advice of the book', 'Chaar Sunan (ik)':'The four Sunan (differs by madhab)' };
+const SN_EN = {
+  salaam:{ title:'Salam, a smile and a handshake', sub:'Three lovely sunnahs of meeting', intro:'Giving salam, smiling and shaking hands together when you meet gathers several sunnahs in one moment.', fazl:'Three sunnahs at once: salam + smile + handshake.', items:[
+    ['Giving salam to those you know and those you don’t', 'The Prophet ﷺ was asked which Islam is best. He said: feeding people and giving salam to those you know and those you do not know.'],
+    ['Saying the full salam', 'A man said "Assalamu alaikum" and the Prophet ﷺ said "ten (good deeds)". Another added "wa rahmatullah": "twenty". A third added "wa barakatuh": "thirty". So say it in full: Assalamu alaikum wa rahmatullahi wa barakatuh.'],
+    ['Meeting with a smile', 'The Prophet ﷺ said: do not belittle any good deed, even meeting your brother with a cheerful face.'],
+    ['Shaking hands', 'When two Muslims meet and shake hands, they are forgiven before they part. Imam Nawawi said a handshake is recommended at every meeting.']] },
+  baat:{ title:'Kind words', sub:'For spouse, children, neighbours and friends', intro:'A good word is charity. Shaytan sows discord between people, so keep your tongue gentle and good.', items:[
+    ['Guidance of the Qur’an', 'Allah ﷻ said: tell My servants to say what is best, for Shaytan sows discord among them.'],
+    ['A good word is charity', 'The Prophet ﷺ said: a good word is charity.'],
+    ['What counts as a good word', 'Remembering Allah, du’a, salam, fair praise, good manners and kind speech.'],
+    ['Whom to speak kindly to', 'Spouse, children, neighbours, friends, workers and everyone you deal with. Kind words win hearts.']] },
+  majlis:{ title:'Du’a when leaving a gathering', sub:'Expiation of the gathering', intro:'We sit in many gatherings each day: at meals, with a friend or neighbour, at work or school, with family, on a journey, in a talk or lecture. Say this du’a when you get up.', fazl:'It is hoped that whatever shortfall or mistake happened in the gathering is forgiven by this du’a.', items:[
+    ['Du’a (Kaffarat al-Majlis)', 'Subhanaka Allahumma wa bihamdika, ash-hadu an la ilaha illa anta, astaghfiruka wa atubu ilaik.\nMeaning: Glory be to You, O Allah, and praise is Yours. I bear witness that there is no god but You. I seek Your forgiveness and turn to You in repentance.']] },
+  gharaana:{ title:'Leaving and entering the home', sub:'Bismillah, du’a, salam, miswak', intro:'We leave and come home many times a day. Repeating these sunnahs each time brings protection and blessing.', fazl:'This du’a protects the servant and keeps Shaytan away. Those who go to the masjid get these sunnahs many times a day.', items:[
+    ['Saying Allah’s name on entering', 'When a person mentions Allah on entering the house and at the meal, Shaytan tells his companions: there is no place to stay and no dinner for you tonight.'],
+    ['Du’a on entering', 'Allahumma inni as’aluka khairal-mawlaji wa khairal-makhraj, bismillahi walajna wa bismillahi kharajna, wa ‘alallahi rabbina tawakkalna. Then give salam to the family.'],
+    ['Salam to the family', 'The Qur’an says: when you enter houses, greet one another with a greeting from Allah, blessed and good.'],
+    ['Miswak on coming home', 'Aishah RA said that the first thing the Prophet ﷺ did on entering the house was to use the miswak.'],
+    ['Du’a on leaving home', 'Bismillahi tawakkaltu ‘alallahi, la hawla wa la quwwata illa billah.\nMeaning: In the name of Allah, I rely on Allah; there is no power and no strength except with Allah.']] },
+  gharnafl:{ title:'Voluntary prayers at home', sub:'Away from showing off, and a blessing for the home', intro:'Apart from the obligatory prayers, it is better to pray the sunnah and voluntary prayers at home.', items:[
+    ['Prayer at home', 'The Prophet ﷺ said: the best prayer of a person is the one he prays at home, except the obligatory prayer.'],
+    ['Benefits of praying nafl at home', 'Staying away from showing off and gaining sincerity, mercy coming down on the home and Shaytan leaving it. Pray especially the stressed sunnahs, Duha and Witr at home.']] },
+  khaana:{ title:'Sunnahs of eating', sub:'At least 15 sunnahs a day', intro:'Eating three times a day can bring many sunnahs. The same manners apply to snacks.', fazl:'A hadith says that past sins are forgiven through this du’a.', items:[
+    ['Saying Bismillah', 'Mention Allah’s name before eating.'],
+    ['Eating with the right hand', 'The Prophet ﷺ told a boy: say Bismillah, eat with your right hand and eat from what is in front of you.'],
+    ['Eating from what is in front of you', 'Do not take from the middle of the plate or from in front of others.'],
+    ['If a morsel falls', 'If it can be cleaned and eaten, wipe off the dirt and eat it.'],
+    ['Eating with three fingers', 'The Prophet ﷺ usually ate with three fingers. Using more when needed is fine.'],
+    ['How to sit', 'Sitting on the knees and the backs of the feet, or with the right foot up and sitting on the left.'],
+    ['Licking the fingers and the dish', 'The Prophet ﷺ told us to lick the fingers and the dish and said: you do not know in which part the blessing lies.'],
+    ['Praising Allah after eating', 'The Prophet ﷺ said: Allah is pleased with the servant who eats a meal and then praises Him for it.'],
+    ['Du’a after eating', 'Alhamdulillahil-ladhi at’amani hadha wa razaqanihi min ghayri hawlin minni wa la quwwah.\nMeaning: Praise be to Allah who fed me this and provided it for me without any power or strength of mine.']] },
+  peena:{ title:'Sunnahs of drinking', sub:'Water, tea, juice, all of it', intro:'The sunnahs of drinking apply to every drink: cold, hot, juice or water.', items:[
+    ['Bismillah', 'Mention Allah’s name before drinking.'],
+    ['Drinking with the right hand', 'The Prophet ﷺ told a boy: say Bismillah and eat with your right hand.'],
+    ['Drinking in three breaths', 'Take a sip, move the cup away and breathe, then drink again, three times. Do not breathe into the cup.'],
+    ['Drinking while seated', 'The Prophet ﷺ said: none of you should drink while standing.'],
+    ['Thanks after drinking', 'Allah ﷻ is pleased with the servant who praises Him after eating or drinking.']] },
+  jagna:{ title:'Sunnahs on waking up', sub:'Du’a, wiping sleep from the face, miswak', intro:'Begin the day with the sunnah.', items:[
+    ['Wiping sleep from the face', 'The Prophet ﷺ would wake, sit up and wipe his face with his hand to remove the effect of sleep.'],
+    ['Du’a on waking', 'Alhamdulillahil-ladhi ahyana ba’da ma amatana wa ilaihin-nushur.\nMeaning: Praise be to Allah who gave us life after He made us die (sleep), and to Him is the return.'],
+    ['Using the miswak', 'Whenever the Prophet ﷺ woke up, even at night, he used the miswak.']] },
+  bathroom:{ title:'Sunnahs of the bathroom', sub:'Three sunnahs, many times a day', intro:'We go to the bathroom many times a day, so these three sunnahs bring a lot of benefit.', items:[
+    ['Left foot in, right foot out', 'Enter the bathroom with the left foot and leave with the right.'],
+    ['Du’a on entering', 'Allahumma inni a’udhu bika minal-khubuthi wal-khaba’ith.\nMeaning: O Allah, I seek refuge in You from the male and female evil ones.'],
+    ['Du’a on leaving', 'Ghufranak.\nMeaning: O Allah, (I seek) Your forgiveness.']] },
+  wuzu:{ title:'Sunnahs of wudu', sub:'From Bismillah to the du’a', intro:'We make wudu many times a day; keep these sunnahs each time. The obligatory parts and the full method are in the Prayer Guide.', fazl:'The Prophet ﷺ said: whoever makes wudu well, his sins leave his body, even from under his nails.', items:[
+    ['Bismillah', 'Begin wudu with Bismillah.'],
+    ['Washing both hands three times first', 'Wash the hands before the face.'],
+    ['Rinsing the mouth and nose', 'Put water in the mouth and nose and clean the nose with the left hand. If not fasting, draw water well into the nose.'],
+    ['Miswak', 'Miswak before rinsing the mouth. The Prophet ﷺ said: had it not been hard on my ummah, I would have ordered them to use the miswak before every prayer.'],
+    ['Between the fingers', 'Pass wet fingers between the fingers and toes, and through the beard.'],
+    ['Starting with the right', 'The Prophet ﷺ liked to start with the right in putting on shoes, combing, purifying himself and in all his affairs.'],
+    ['Washing three times', 'The face, hands and feet three times each.'],
+    ['Using little water', 'The Prophet ﷺ used little water in wudu.'],
+    ['The shahadah after wudu', 'The Prophet ﷺ said: whoever makes wudu well and says this, the eight gates of Jannah are opened for him.'],
+    ['Making wudu at home and walking to the masjid', 'Every step of such a person wipes away a sin and raises him a degree.'],
+    ['Two rak’ahs after wudu', 'Whoever makes wudu like mine and prays two rak’ahs without letting his mind wander, his past sins are forgiven.']] },
+  miswak:{ title:'The sunnah of miswak', sub:'More than 20 times a day', intro:'The miswak (a twig of the Arak tree) cleans the teeth and pleases Allah. The Prophet ﷺ said: the miswak purifies the mouth and pleases the Lord.', fazl:'Benefits: the pleasure of Allah and a clean mouth.', items:[
+    ['At every prayer and wudu', 'The five farz, the sunnahs, Duha, Witr and at wudu.'],
+    ['On entering the home', 'The first thing the Prophet ﷺ did on coming home was the miswak.'],
+    ['Before reciting the Qur’an', 'To remove the smell of the mouth.'],
+    ['On waking from sleep', 'By day or night, whenever you wake.']] },
+  joota:{ title:'The sunnah of shoes', sub:'Right foot first on, left foot first off', intro:'We put on and take off shoes many times a day.', items:[
+    ['How to put them on and take them off', 'The Prophet ﷺ said: when you put on shoes, start with the right, and when you take them off, start with the left. Wear both or take off both.']] },
+  libaas:{ title:'Sunnahs of clothing', sub:'Bismillah, du’a, start with the right', intro:'We put on and take off clothes many times a day.', items:[
+    ['Saying Bismillah', 'Say Bismillah when putting on and taking off clothes. Imam Nawawi: Bismillah is recommended for every act.'],
+    ['Du’a for new clothes', 'O Allah, I ask You for its good and the good of what it was made for, and I seek refuge in You from its evil and the evil of what it was made for.'],
+    ['Starting with the right', 'The Prophet ﷺ said: when you dress, start with the right.'],
+    ['Taking off from the left', 'Take off the left side first, then the right.']] },
+  sona:{ title:'Sunnahs before sleep', sub:'Also for a daytime nap', intro:'They apply to the afternoon nap too. Imam Nawawi: do as many as you can, and do not leave the most important ones.', fazl:'According to the book, these tasbihat are written as 100 charities and they protect the servant. The day ends with the remembrance of Allah.', items:[
+    ['Making wudu', 'When you go to bed, make wudu.'],
+    ['Dusting the bed', 'The Prophet ﷺ said: when you go to bed, dust it off, for you do not know what came onto it after you.'],
+    ['Lying on the right side', 'Put the right hand under the cheek.'],
+    ['Surah Ikhlas, Falaq, Nas', 'Join the palms, blow into them, recite the three surahs, then wipe the head, face and front of the body. Three times.'],
+    ['Ayat al-Kursi', 'Whoever recites it has a guardian from Allah all night, and Shaytan does not come near him.'],
+    ['The last two ayaat of Surah al-Baqarah', 'Whoever recites them at night, they are enough for him.'],
+    ['Surah al-Kafirun', 'A declaration of freedom from shirk.'],
+    ['Bismika Allahumma amutu wa ahya', 'O Allah, in Your name I die and I live.'],
+    ['SubhanAllah 33, Alhamdulillah 33, Allahu Akbar 34', 'Before sleeping.'],
+    ['Other du’as for sleep', 'The book has several more, such as "Allahumma qini adhabaka yawma tab’athu ibadak" (three times, right hand under the cheek) and "Alhamdulillahil-ladhi at’amana wa saqana wa kafana wa awana".']] },
+  niyyat:{ title:'Intention turns ordinary acts into worship', sub:'Eating, sleeping, work', intro:'Even permissible acts become worship with a good intention.', items:[
+    ['Hadith', 'The Prophet ﷺ said: actions are judged by intentions, and everyone gets what he intended.'],
+    ['Example', 'Sleeping early with the intention of waking for Tahajjud or Fajr makes that sleep an act of worship.'],
+    ['Several acts of worship at once', 'Make dhikr or listen to the Qur’an while walking to the masjid. At a permissible wedding gathering, make dhikr or say something beneficial about the deen.']] },
+  masjid:{ title:'Sunnahs of going to the masjid', sub:'50 sunnahs across the five prayers', intro:'Whoever prays all five prayers in the masjid gains these sunnahs again and again.', items:[
+    ['Arriving early', 'The Prophet ﷺ said: if people knew the reward of the adhan and the first row, they would draw lots for it, and if they knew the reward of coming early, they would race to it.'],
+    ['Walking with calm and dignity', 'When you hear the adhan, walk to the prayer with calm.'],
+    ['Going on foot', 'Each step is rewarded. The Prophet ﷺ said: shall I not tell you of what wipes out sins and raises ranks? Among them he named walking to the masjid.'],
+    ['Du’a while going to the masjid', 'Allahumma-j’al fi qalbi nuran, wa fi lisani nuran, wa fi sam’i nuran, wa fi basari nuran ... (O Allah, put light in my heart, tongue, hearing, sight, before, behind, above and below me).'],
+    ['Entering with the right foot, salawat and du’a', 'Enter with the right foot, send salawat on the Prophet ﷺ and say: Allahumma iftah li abwaba rahmatik.'],
+    ['Trying for the front row', 'The reward of the first row is very great.'],
+    ['Tahiyyat al-Masjid', 'The Prophet ﷺ said: when you enter the masjid, do not sit until you have prayed two rak’ahs.'],
+    ['Leaving with the left foot and du’a', 'Allahumma inni as’aluka min fadlik (O Allah, I ask You of Your bounty). Adding salawat is also good.']] },
+  azaan:{ title:'Sunnahs of the adhan and iqamah', sub:'Five acts for the listener', intro:'There are five sunnahs when hearing the adhan (Zad al-Ma’ad). The first four also apply to the iqamah.', fazl:'The reward of answering the adhan includes the promise of Jannah and the forgiveness of sins (Muslim). Up to 25 sunnahs for one adhan and 20 for the iqamah.', items:[
+    ['Repeating the words of the muadhdhin', 'Except for "Hayya alas-salah" and "Hayya alal-falah", to which you say: La hawla wa la quwwata illa billah. The same at "Qad qamatis-salah".'],
+    ['After the shahadah', 'Wa ana ash-hadu an la ilaha illallahu wa anna Muhammadan rasuluh, radheetu billahi rabba, wa bil-islami deena, wa bi Muhammadin rasula.'],
+    ['Salawat after the adhan', 'Send salawat on the Prophet ﷺ (Salat Ibrahimiyyah): whoever sends one salawat, Allah sends ten mercies on him.'],
+    ['Du’a of al-Wasilah', 'Allahumma rabba hadhihid-da’watit-tammah was-salatil-qa’imah, ati Muhammadanil-wasilata wal-fadilah, wab’athhu maqamam-mahmudanil-ladhi wa’adtah.'],
+    ['Du’a for yourself', 'After repeating the adhan, ask Allah for whatever you wish; it will be accepted.'],
+    ['Manners of the adhan and iqamah', 'Facing the qiblah, standing, with wudu, fingers in the ears for the adhan, a raised voice for the adhan and a lower one for the iqamah.']] },
+  sutra:{ title:'Praying behind a sutrah', sub:'A barrier in front of the one praying', intro:'A sutrah is something placed in front of the one praying (a wall, a stick, a pillar).', items:[
+    ['The ruling', 'The Prophet ﷺ said: when you pray, pray towards a sutrah, stand close to it and let no one pass between you and it.'],
+    ['When', 'At home or in the masjid, for men and women. In congregation the imam’s sutrah is enough for all.'],
+    ['About', 'About a hand-span high, and as far as the place of prostration.']] },
+  nafl:{ title:'Sunnah and voluntary prayers', sub:'12 rak’ahs, Duha, before Asr', intro:'Beyond the farz, these prayers are a means to a house in Jannah and the forgiveness of sins.', items:[
+    ['The daily 12 rak’ahs', 'The Prophet ﷺ said: whoever prays 12 rak’ahs a day besides the farz, Allah builds a house for him in Jannah. 4 before Zuhr and 2 after; 2 after Maghrib; 2 after Isha; 2 before Fajr.'],
+    ['Duha prayer', 'Charity is due every day on each of a person’s 360 joints. Two rak’ahs in the forenoon suffice for all of it. Its time is from a little after sunrise until before zawal. At least 2 rak’ahs.'],
+    ['4 rak’ahs before Asr', 'The Prophet ﷺ said: may Allah have mercy on one who prays 4 rak’ahs before Asr.'],
+    ['Before Maghrib', 'The Prophet ﷺ said: pray before Maghrib. The third time he said: for whoever wishes.'],
+    ['Prayer between every adhan and iqamah', 'The Prophet ﷺ said three times: between every two calls there is a prayer, and the third time: for whoever wishes.']] },
+  raat:{ title:'Night prayer and Witr', sub:'Tahajjud, Witr and adhkar', intro:'The Prophet ﷺ said: the best fast after Ramadan is in Muharram, and the best prayer after the farz is the night prayer.', items:[
+    ['The night prayer', 'The Prophet’s ﷺ habit was 11 or 13 rak’ahs (including Witr).'],
+    ['Miswak and the last ayaat of Aal Imran', 'Using the miswak on rising at night and reciting the last ayaat of Surah Aal Imran (Inna fi khalqis-samawati wal-ard ...).'],
+    ['Surahs in Witr', 'Reciting al-A’la, al-Kafirun and al-Ikhlas in the three rak’ahs of Witr.'],
+    ['After Witr', 'Subhanal-malikil-quddus three times, raising the voice the third time and adding "Rabbil-mala’ikati war-ruh".']] },
+  fajr:{ title:'Sunnahs of Fajr', sub:'The Fajr sunnah and the time after it', intro:'The sunnah of Fajr is among the most stressed sunnahs.', items:[
+    ['Two short rak’ahs', 'Aishah RA: the Prophet ﷺ prayed two light rak’ahs between the adhan and the Fajr congregation.'],
+    ['Recitation', 'In the first rak’ah he recited 2:136 and in the second 3:52 (in one narration 3:64).'],
+    ['Lying on the right side', 'Lying on the right side at home for a while after the Fajr sunnah.'],
+    ['Sitting in your place after Fajr', 'After Fajr the Prophet ﷺ stayed sitting in his place of prayer until the sun had risen.']] },
+  andar:{ title:'Sunnahs within the prayer', sub:'Keep the differences of madhab in mind', intro:'The book lists these sunnahs. On raising the hands, moving the finger in tashahhud and ways of sitting, the Hanafi and other madhabs differ, so confirm whatever you follow with your scholars.', items:[
+    ['Thana', 'After the takbir: Subhanakallahumma wa bihamdika wa tabarakasmuka wa ta’ala jadduka wa la ilaha ghairuk.'],
+    ['Ta’awwudh and Bismillah', 'Before reciting: A’udhu billahi minash-shaitanir-rajeem, and Bismillah.'],
+    ['Ameen', 'Saying Ameen after Surah al-Fatihah.'],
+    ['A surah after al-Fatihah', 'In the first two rak’ahs of the farz and in voluntary prayers.'],
+    ['Looking at the place of prostration', 'Keeping the gaze on the place of sajdah in prayer.'],
+    ['Repeating the tasbih in ruku', 'Saying the tasbih more than once in ruku and sajdah.'],
+    ['Between the two prostrations', 'Rabbighfir li (My Lord, forgive me) more than once.'],
+    ['Du’a in sajdah', 'The Prophet ﷺ said: a servant is closest to his Lord while prostrating, so make much du’a.'],
+    ['Du’a after the last tashahhud', 'Allahumma inni a’udhu bika min adhabi jahannam, wa min adhabil-qabr, wa min fitnatil-mahya wal-mamat, wa min fitnatil-masihid-dajjal.'],
+    ['Folding the hands', 'Placing the right hand over the left in qiyam (the position differs by madhab).'],
+    ['Khushu’', 'Paying attention to the meaning of the words of the prayer.']] },
+  baad:{ title:'Adhkar after the prayer', sub:'After every farz prayer', intro:'Doing these adhkar after every farz prayer can bring up to 55 sunnahs, and more after Fajr and Maghrib.', fazl:'According to the hadith, these tasbihat wipe out sins even if they are like the foam of the sea (Muslim).', items:[
+    ['Astaghfirullah three times', 'Then: Allahumma antas-salam wa minkas-salam, tabarakta ya dhal-jalali wal-ikram.'],
+    ['La ilaha illallahu wahdahu la sharika lah ...', 'Lahul-mulku wa lahul-hamdu wa huwa ‘ala kulli shay’in qadir. Allahumma la mani’a lima a’tayta wa la mu’tiya lima mana’ta, wa la yanfa’u dhal-jaddi minkal-jadd.'],
+    ['Tasbihat', 'SubhanAllah 33, Alhamdulillah 33, Allahu Akbar 33, then La ilaha illallahu wahdahu la sharika lah ...'],
+    ['Allahumma a’inni ‘ala dhikrika wa shukrika wa husni ‘ibadatik', 'O Allah, help me to remember You, thank You and worship You well.'],
+    ['Ayat al-Kursi', 'After every farz. According to the book, only death stands between its reciter and Jannah.'],
+    ['Surah Ikhlas, Falaq, Nas', 'After every prayer, and three times each after Fajr and Maghrib.'],
+    ['Sitting in the same place', 'Make the dhikr in the place where you prayed.']] },
+  azkaar:{ title:'Morning and evening adhkar', sub:'Protection for the day', intro:'The book gives these morning and evening adhkar in order. Recite them with understanding and conviction.', items:[
+    ['Ayat al-Kursi', 'Whoever recites it in the morning is protected from the jinn until evening, and whoever recites it in the evening until morning.'],
+    ['Ikhlas, Falaq, Nas', 'Three times each, morning and evening. Protection from the evil of everything.'],
+    ['Allahumma anta rabbi la ilaha illa anta ... (Sayyid al-Istighfar)', 'Whoever says it with conviction in the evening and dies that night enters Jannah; likewise if said in the morning and dies that day.'],
+    ['Subhanallahi wa bihamdihi 100 times', 'Morning and evening. No one will bring anything better on the Day of Judgement except one who said as much or more.'],
+    ['La ilaha illallahu wahdahu la sharika lah ... 100 times', 'The reward of freeing ten slaves, 10 good deeds, 10 sins wiped out and protection from Shaytan all day.'],
+    ['Astaghfirullah wa atubu ilaih 100 times', '100 times every day.'],
+    ['Allahumma inni as’aluka ilman nafi’an wa rizqan tayyiban wa amalan mutaqabbala', 'In the morning. A du’a for beneficial knowledge, pure provision and accepted deeds.'],
+    ['Bismillahil-ladhi la yadurru ma’asmihi shay’un fil-ardi wa la fis-sama’i wa huwas-sami’ul-alim', 'Three times each morning and evening; nothing will harm you.'],
+    ['Radheetu billahi rabba, wa bil-islami deena, wa bi Muhammadin nabiyya', 'Three times each morning and evening. Allah has truly promised to please such a person on the Day of Judgement.'],
+    ['Hasbiyallahu la ilaha illa huwa, ‘alayhi tawakkaltu wa huwa rabbul-‘arshil-‘azim', '7 times morning and evening. Protection from the worries of this world and the next.'],
+    ['A’udhu bikalimatillahit-tammati min sharri ma khalaq', 'Three times in the evening.']] },
+  nematein:{ title:'Reflecting on Allah’s blessings', sub:'A habit of gratitude', intro:'The Prophet ﷺ said: reflect on the blessings of Allah, not on His essence.', items:[
+    ['Hadith', 'Reflect on the blessings of Allah, but do not reflect on the essence of Allah.'],
+    ['Moments to remember thanks', 'Walking to the masjid while others sleep, seeing an accident in the market, hearing news of hunger, floods and war. Give thanks for blessings like faith, health and safety.'],
+    ['Du’a on seeing someone afflicted', 'Alhamdulillahil-ladhi ‘afani mimmabtalaka bihi wa faddalani ‘ala kathirin mimman khalaqa tafdila. Whoever says it will not be afflicted with that illness.']] },
+  zikrhar:{ title:'Remembering Allah at all times', sub:'Rest for the heart', intro:'Aishah RA: the Prophet ﷺ remembered Allah at all times (Muslim).', items:[
+    ['The importance of dhikr', 'The remembrance of Allah gives the heart peace: "Verily, in the remembrance of Allah do hearts find rest."'],
+    ['Allah remembers those who remember Him', 'Remember Me; I will remember you.'],
+    ['Dhikr without wudu or in janabah', 'Imam Nawawi: scholars agree that tasbih, praise, takbir, salawat and du’a are allowed without wudu, in janabah and for a woman in haiz or nifas (reciting the Qur’an has a separate ruling).'],
+    ['The heart with the tongue', 'Dhikr is not only with the tongue; it is with the heart and with reflection on the meaning.']] },
+  quranmahina:{ title:'Finishing the Qur’an every month', sub:'About one juz a day', intro:'The Prophet ﷺ said: recite the Qur’an every month.', items:[
+    ['An easy way', 'Reach the masjid 10 minutes before each prayer and read a little before and after. About one juz (nearly 20 pages) a day finishes it in a month.']] },
+};
+function snEn(t, f){ const e = isEn() && SN_EN[t.id]; return e && e[f] !== undefined ? e[f] : t[f]; }
+function snItem(t, i){ const e = isEn() && SN_EN[t.id] && SN_EN[t.id].items[i], it = t.items[i]; return e ? [e[0], e[1], SN_REF_EN[it[2]] || it[2]] : it; }
+function snGroupLbl(g){ return isEn() && SN_GROUP_EN[g.id] ? SN_GROUP_EN[g.id] : g.label; }
+/* English for the Sunnah quiz, same order as Q in 09zo-sunnah.js: [question, right, wrong1, wrong2, wrong3, explanation] */
+const SN_QZ_EN = [
+  ['According to the Prophet ﷺ, which Islam is best?', 'Feeding people and giving salam to those you know and those you don’t', 'Giving salam only to relatives', 'Meeting only important people', 'Keeping apart', 'In the hadith of Bukhari and Muslim: feeding people and giving salam to everyone.'],
+  ['How many good deeds does the full salam bring (according to the hadith)?', '30', '10', '20', '50', 'Assalamu alaikum 10, wa rahmatullah 20, wa barakatuh 30 (Abu Dawood, Tirmizi).'],
+  ['Do not belittle any good deed, even...', 'Meeting your brother with a smile', 'Only giving charity', 'Doing Hajj', 'Finishing the Qur’an', 'Hadith in Muslim: a smile is also a good deed.'],
+  ['When two Muslims shake hands?', 'They are forgiven before they part', 'Nothing happens', 'The fast breaks', 'The wudu breaks', 'Hadith in Abu Dawood, Tirmizi, Ibn Majah.'],
+  ['What is a "good word"?', 'Charity', 'Only good manners', 'A sin', 'Disliked (makruh)', 'Bukhari, Muslim: a good word is charity.'],
+  ['Which du’a is said when getting up from a gathering?', 'Kaffarat al-Majlis (Subhanaka Allahumma wa bihamdika ...)', 'Du’a al-Qunut', 'Du’a al-Ma’thurah', 'Sayyid al-Istighfar', 'An expiation for the mistakes of the gathering.'],
+  ['What did the Prophet ﷺ do first on entering the house?', 'Miswak', 'Drank tea', 'Ate food', 'Slept', 'Narrated by Aishah RA in Muslim.'],
+  ['When Allah’s name is said on entering the house, what does Shaytan say?', 'There is no place to stay and no dinner for you', 'He burns the house', 'He says nothing', 'Let’s go inside', 'Hadith in Muslim.'],
+  ['What should you do to your family on entering?', 'Give salam', 'Stay silent', 'Scold them', 'Nothing', 'Qur’an 24:61 and a hadith in Abu Dawood.'],
+  ['What are the words of the du’a on leaving home?', 'Bismillahi tawakkaltu ‘alallahi, la hawla wa la quwwata illa billah', 'Subhanakallahumma', 'Rabbi zidni ilma', 'Allahu Akbar kabira', 'Tirmizi, Abu Dawood.'],
+  ['Apart from the farz, where is prayer best?', 'At home', 'In the market', 'Only in the masjid', 'Only while travelling', 'Bukhari, Muslim.'],
+  ['What is sunnah to say before eating?', 'Bismillah', 'Alhamdulillah', 'Allahu Akbar', 'La hawla', 'Muslim.'],
+  ['With which hand should you eat?', 'The right hand', 'The left hand', 'Either', 'Both', 'Muslim.'],
+  ['From where on the plate is it sunnah to eat?', 'From what is in front of you', 'From the middle', 'From in front of others', 'From anywhere', 'Muslim.'],
+  ['With how many fingers did the Prophet ﷺ usually eat?', 'Three', 'One', 'Two', 'Five', 'Muslim.'],
+  ['What is the reward of the du’a after eating?', 'Past sins are forgiven', 'Only hunger ends', 'Provision stops', 'Nothing', 'Abu Dawood, Tirmizi, Ibn Majah.'],
+  ['Where should you breathe while drinking?', 'Outside the cup, in three sips', 'Into the cup', 'Do not breathe in between', 'Finish in one breath', 'Muslim.'],
+  ['What did the Prophet ﷺ say about drinking?', 'None of you should drink standing', 'Always drink standing', 'Drink only at night', 'Drink only hot drinks', 'Muslim.'],
+  ['Which foot goes first into the bathroom?', 'The left', 'The right', 'Both together', 'It makes no difference', 'According to the book: left foot in, right foot out.'],
+  ['What is the du’a on leaving the bathroom?', 'Ghufranak', 'Bismillah', 'Alhamdulillah', 'Subhanallah', 'Books of Sunan (except Nasa’i).'],
+  ['Which foot first when putting on shoes?', 'The right', 'The left', 'It makes no difference', 'Not both together', 'Muslim.'],
+  ['Which foot first when taking off shoes?', 'The left', 'The right', 'Neither', 'It makes no difference', 'Muslim.'],
+  ['Which side first when putting on clothes?', 'The right', 'The left', 'The back', 'It makes no difference', 'Tirmizi, Abu Dawood, Ibn Majah.'],
+  ['Saying the shahadah after wudu brings?', 'The eight gates of Jannah are opened', 'The wudu breaks', 'Nothing happens', 'Only the prayer is enough', 'Muslim.'],
+  ['What did the Prophet ﷺ say about the miswak?', 'Had it not been hard on the ummah, he would have ordered it before every prayer', 'Use it only in Ramadan', 'Use it only on Friday', 'The miswak is forbidden', 'Ahmad, Nasa’i; Bukhari, Muslim.'],
+  ['After reciting Ikhlas, Falaq and Nas before sleep, what did he do?', 'Blew into his hands and wiped over his body (three times)', 'Went straight to sleep', 'Only recited them', 'Wrote them', 'Bukhari.'],
+  ['Which ayah before sleep is a protection all night?', 'Ayat al-Kursi', 'Surah al-Fatihah', 'Surah Yasin', 'Surah al-Mulk', 'Bukhari.'],
+  ['On which side should you lie before sleeping?', 'The right side', 'The left side', 'On the back', 'On the stomach', 'Bukhari, Muslim.'],
+  ['What is sunnah to do with the bed before sleeping?', 'Dust it off', 'Wash it', 'Change it', 'Nothing', 'Bukhari, Muslim.'],
+  ['What is needed to make an ordinary act worship?', 'A good intention', 'More time', 'More money', 'Showing people', 'Bukhari, Muslim: actions are judged by intentions.'],
+  ['Which foot first when entering the masjid?', 'The right', 'The left', 'It makes no difference', 'Neither', 'A saying of Anas RA.'],
+  ['What is the du’a on entering the masjid?', 'Allahumma iftah li abwaba rahmatik', 'Allahumma inni as’aluka min fadlik', 'Ghufranak', 'Bismillah', 'Nasa’i, Ibn Majah.'],
+  ['What is the du’a on leaving the masjid?', 'Allahumma inni as’aluka min fadlik', 'Allahumma iftah li abwaba rahmatik', 'Ghufranak', 'Subhanallah', 'Muslim.'],
+  ['What is sunnah to pray before sitting in the masjid?', 'Two rak’ahs of Tahiyyat al-Masjid', 'Four rak’ahs', 'Nothing', 'Only a du’a', 'Bukhari, Muslim.'],
+  ['In answering the adhan, what do you say at "Hayya alas-salah"?', 'La hawla wa la quwwata illa billah', 'Hayya alas-salah', 'Subhanallah', 'Allahu Akbar', 'Bukhari, Muslim.'],
+  ['What does Allah do when you send salawat on the Prophet ﷺ after the adhan?', 'Sends ten mercies', 'One mercy', 'Nothing', 'A hundred mercies', 'Muslim.'],
+  ['What does praying 12 (sunnah) rak’ahs daily bring?', 'A house in Jannah', 'Only the hope of reward', 'Nothing', 'The reward of a fast', 'Muslim.'],
+  ['The Duha prayer equals the charity of how many joints?', '360', '100', '200', '99', 'Charity is due daily on a person’s 360 joints (Muslim).'],
+  ['How is the Fajr sunnah prayed?', 'Two light rak’ahs', 'Four long rak’ahs', 'Only one', 'None', 'Bukhari, Muslim.'],
+  ['What did the Prophet ﷺ do after Fajr?', 'Sat in his place until the sun rose', 'Slept', 'Went to work', 'Nothing', 'Muslim.'],
+  ['Which surahs are in the 3 rak’ahs of Witr (according to the book)?', 'A’la, Kafirun, Ikhlas', 'Fatihah, Baqarah, Nas', 'Yasin, Rahman, Mulk', 'Falaq, Nas, Kawthar', 'Abu Dawood, Tirmizi, Ibn Majah.'],
+  ['After every farz prayer, how many times Astaghfirullah first?', 'Three', 'One', 'Five', 'Ten', 'Muslim.'],
+  ['After prayer, how many times each SubhanAllah, Alhamdulillah, Allahu Akbar?', '33', '10', '50', '100', 'Muslim.'],
+  ['What do hearts find through dhikr?', 'Rest (itminan)', 'Restlessness', 'Anger', 'Tiredness', 'Qur’an 13:28.'],
+  ['Allah ﷻ says: remember Me and...', 'I will remember you', 'I will forget you', 'Nothing', 'I will remember others', 'Qur’an 2:152.'],
+  ['According to the hadith, what should one reflect on?', 'The blessings of Allah', 'The essence of Allah', 'Only wealth', 'Only the world', 'Narrated by Tabarani and Bayhaqi.'],
+  ['In what period did the Prophet ﷺ say to recite the Qur’an?', 'Every month', 'Every year', 'Every week', 'Every day', 'Abu Dawood.'],
+  ['Which du’a, said on seeing an afflicted person, keeps that illness away?', 'Alhamdulillahil-ladhi ‘afani mimmabtalaka bihi...', 'Ghufranak', 'Bismillah', 'La hawla', 'Tirmizi.'],
+  ['A sutrah is placed in front of the one praying so that...', 'No one passes in front', 'Noise stops', 'Light comes', 'No wind comes', 'Abu Dawood, Ibn Majah, Ibn Khuzaimah.'],
+];
 /* ===== "4 Tasveer, 1 Surah" =====
    114 surahs, 4 small original SVG pictures each (no faces; no pictures of prophets, angels or other sacred figures: a symbol such as a staff, an ark or a lamp stands in).
    The pictures are memory aids only, taken from the user's list of themes; they are not tafseer. */
@@ -18070,7 +18299,7 @@ function aajItem(kind){
     case 'asma': case 'nabi': { const ds = kind === 'asma' ? ASMA_UL_HUSNA : PROPHET_NAMES, i = aajIdx(kind, ds.length, kind === 'asma' ? 1 : 3), w = ds[i];
       return { prev:`${w.tr} · ${en && w.en ? w.en : w.m}`, body:`<div class="aj-ar big" dir="rtl">${w.ar}</div><div class="aj-t c">${w.tr}</div><div class="aj-m c">${en && w.en ? w.en : w.m}</div>`,
         open:()=> renderNameDetail(kind === 'asma' ? 'asma' : 'prophet', i) }; }
-    case 'sunnat': { const all = SN_TOPICS.flatMap(t=> t.items.map(it=> ({ t, it }))), p = all[aajIdx('sunnat', all.length, 11)];
+    case 'sunnat': { const all = SN_TOPICS.flatMap(t=> t.items.map((x, i)=> ({ t, i }))), p0 = all[aajIdx('sunnat', all.length, 11)], p = { t:{ id:p0.t.id, ic:p0.t.ic }, it:snItem(p0.t, p0.i) };
       return { prev:p.it[0], body:`<div class="aj-t">${p.t.ic} ${p.it[0]}</div><div class="aj-m">${p.it[1]}</div>${p.it[2] ? `<div class="aj-ref">${p.it[2]}</div>` : ''}<div class="aj-note">${L({rur:'Kuch baaton mein madhab ka farq hai; ulema se mashwara karein.', en:'Some details differ by madhab; ask a scholar.'})}</div>`,
         open:()=> openSunnahDetail(p.t.id) }; }
     case 'sawal': { const list = aajSawalList(); if(!list.length) return null; const q = list[aajIdx('sawal', list.length, 13)];
