@@ -6700,7 +6700,7 @@ function renderRaabta(){
 /* ============================================================
    ISTEMAL KA TAREEQA (How to Use)
    ============================================================ */
-const HOWTO_ICO = {'📋':'check','🌅':'sun','📘':'aaj','✍️':'mydua','🌸':'khawateen','🤍':'sadqa','🧳':'safar','🔒':'pinlock','🗃️':'settings','🗂️':'settings','👴':'textsize','📒':'hifz','🔎':'search','✨':'sparkle','🏡':'home','✅':'check','🌜':'ramzan','🎛️':'settings','📅':'calendar','🪔':'explore','🎯':'target','💚':'asma','🌙':'prophetNames','🤲':'dua','📖':'quran','📗':'quranWords','🎧':'azaan','🧠':'quiz','🧭':'qibla','📿':'tasbeeh','📚':'khaasShabd','🔤':'dailyWord','💡':'mythBusters','⭐':'bookmarks','📊':'stats','🕰️':'islamicMonths','☪️':'ramzan','🔁':'hijriConv','🔭':'islamicMonths','🎉':'islamicEvents','🧎':'qaza','📍':'location','⚙️':'settings','🎨':'palette','💾':'backup','📲':'install','📮':'raabta','📳':'feedback','🔠':'textsize','🃏':'homecard','🕒':'timefmt','🧮':'calc','🎧':'azaan','🌐':'lang','🛑':'stop','🔊':'azaan','🕌':'masjid','📝':'edit','🆘':'help','🐞':'bug','🤝':'support','🔔':'notif','🖼️':'about'};
+const HOWTO_ICO = {'🗓️':'calendar','📋':'check','🌅':'sun','📘':'aaj','✍️':'mydua','🌸':'khawateen','🤍':'sadqa','🧳':'safar','🔒':'pinlock','🗃️':'settings','🗂️':'settings','👴':'textsize','📒':'hifz','🔎':'search','✨':'sparkle','🏡':'home','✅':'check','🌜':'ramzan','🎛️':'settings','📅':'calendar','🪔':'explore','🎯':'target','💚':'asma','🌙':'prophetNames','🤲':'dua','📖':'quran','📗':'quranWords','🎧':'azaan','🧠':'quiz','🧭':'qibla','📿':'tasbeeh','📚':'khaasShabd','🔤':'dailyWord','💡':'mythBusters','⭐':'bookmarks','📊':'stats','🕰️':'islamicMonths','☪️':'ramzan','🔁':'hijriConv','🔭':'islamicMonths','🎉':'islamicEvents','🧎':'qaza','📍':'location','⚙️':'settings','🎨':'palette','💾':'backup','📲':'install','📮':'raabta','📳':'feedback','🔠':'textsize','🃏':'homecard','🕒':'timefmt','🧮':'calc','🎧':'azaan','🌐':'lang','🛑':'stop','🔊':'azaan','🕌':'masjid','📝':'edit','🆘':'help','🐞':'bug','🤝':'support','🔔':'notif','🖼️':'about'};
 const howIc = e => (HOWTO_ICO[e] && typeof uiIcon === 'function' && uiIcon(HOWTO_ICO[e])) || e;
 function renderHowTo(){
   document.getElementById('detailTitle').textContent = 'Istemal ka Tareeqa';
@@ -18284,7 +18284,8 @@ function aajItem(kind){
   switch(kind){
     case 'ayat': { const s0 = dailyShift.ayat; dailyShift.ayat = aajState().shift.ayat || 0; const x = dailyPick('ayat'); dailyShift.ayat = s0;
       const AR = (typeof AYAT_AR !== 'undefined' && AYAT_AR[x.s + ':' + x.a]) || null;
-      return { prev:`Surah ${x.name} · ${x.s}:${x.a}`, body:`${AR ? `<div class="aj-ar ip" dir="rtl" lang="ar">${AR[0]} <span class="aj-no">﴿${x.a.toLocaleString('ar-EG')}﴾</span></div><div class="aj-tr">${AR[1]}</div>` : ''}<div class="aj-m aj-ay" data-ay="${x.s}:${x.a}">…</div><div class="aj-ref">Surah ${x.name} · ${x.s}:${x.a}</div>`,
+      return { prev:`Surah ${x.name} · ${x.s}:${x.a}`, body:`${AR ? `<div class="aj-ar ip" dir="rtl" lang="ar">${AR[0]} <span class="aj-no">﴿${x.a.toLocaleString('ar-EG')}﴾</span></div><div class="aj-tr">${AR[1]}</div>` : ''}<div class="aj-m aj-ay" data-ay="${x.s}:${x.a}">…</div><div class="aj-ref">Surah ${x.name} · ${x.s}:${x.a}</div>
+        <div class="aj-mini"><button type="button" data-ajlisten="${x.s}:${x.a}">🎧 ${L({rur:'Tilawat sunein', en:'Listen'})}</button><button type="button" data-ajhifz="${x.s}:${x.a}">➕ ${L({rur:'Hifz mein jodein', en:'Add to Hifz'})}</button></div>`,
         openLbl:L({rur:'Qur\'an mein', en:'In Qur\'an'}), open:()=>{ const id = ayatAbs(x.s, x.a); trp.focus = id; if(!state.quranTrPage){ state.quranTrPage = true; saveState(); } renderQuranReader(ayatPage(id)); },
         share:()=> openCardShareChooser({ kind:L({rur:'Aaj ki Ayat', en:'Ayah of the day'}), body:(document.querySelector('.aj-ay') || {}).textContent || '', foot:'Surah ' + x.name + ' ' + x.s + ':' + x.a + ' · Waqt24' }) }; }
     case 'hadees': { const x = HADEES[aajIdx('hadees', HADEES.length, 5)], t = en && x.en ? x.en : x.txt;
@@ -18365,6 +18366,8 @@ function renderAaj(){
     });
     c.querySelectorAll('[data-ajo]').forEach(b=> b.onclick = ()=>{ aajSawalPick = +b.dataset.ajo; buzz(aajSawalPick === it.sawal[2] ? 'done' : 'tap'); aajMark(k, true); renderAajKeep(); });
     c.querySelectorAll('[data-ajm]').forEach(b=> b.onclick = ()=>{ aajMythPick = +b.dataset.ajm; buzz(aajMythPick === it.myth.correctIdx ? 'done' : 'tap'); aajMark(k, true); renderAajKeep(); });
+    c.querySelectorAll('[data-ajlisten]').forEach(b=> b.onclick = e=>{ e.stopPropagation(); try{ qa.rep = 0; qaListenRef('Qur’an ' + b.dataset.ajlisten); }catch(x){ showToast(L({rur:'Audio shuru nahi ho saka', en:'Could not start audio'})); } });
+    c.querySelectorAll('[data-ajhifz]').forEach(b=> b.onclick = e=>{ e.stopPropagation(); const [s2, a3] = b.dataset.ajhifz.split(':').map(Number), ab = qaAbs(s2, a3); hzAdd(ab, ab, L({rur:'Aaj ki Ayat', en:'Ayah of the day'}) + ' · ' + QURAN_SURAHS[s2 - 1].name + ' ' + s2 + ':' + a3); });
     const ay = c.querySelector('.aj-ay');
     if(ay){ const [s, a2] = ay.dataset.ay.split(':').map(Number), lang = isEn() ? 'en' : 'rom';   /* meaning in Roman Urdu (English in English mode) */
       trLoad(s, lang).then(arr=>{ if(!ay.isConnected) return; ay.textContent = arr[a2 - 1] || ''; if(lang === 'ur'){ ay.dir = 'rtl'; ay.lang = 'ur'; } }).catch(()=>{ if(ay.isConnected) ay.textContent = L({rur:'Tarjuma load nahi ho saka.', en:'Could not load the translation.'}); }); }
@@ -18628,6 +18631,270 @@ function qsSweep(bearing){
   };
   needle.style.transform = 'rotate(0deg)'; qsUpright(0); requestAnimationFrame(step);
 }
+/* ------------------------------------------------------------
+   Hifz Tracker: a second tab "Ayaat" next to "Surah".
+   - Qur'ani Duain: every du'a in the app whose reference is a Qur'an ayah (Rabbana and others), ready to track
+   - Meri Ayaat: the person's own ranges, added by Surah, Para, Manzil, Page or search
+   Each item: status ○ / ◐ / ● (like the surahs), 🎧 each ayah 3 times, 📖 open the page.
+   state.hifzAyat = { [key]: { from, to, t, s, r } }   (from/to = absolute ayah numbers 1..6236)
+   ------------------------------------------------------------ */
+let hifzTab = 'surah', hzAddOpen = false, hzMode = 'surah', hzSearch = '';
+const MANZIL_START = [[1, 1], [5, 1], [10, 1], [17, 1], [26, 1], [37, 1], [50, 1]];
+const HZ_FAMOUS = [
+  [{rur:'Ayat-ul-Kursi', en:'Ayat al-Kursi'}, 2, 255, 255], [{rur:'Surah Baqarah ki aakhri 2 ayaat', en:'Last 2 ayahs of al-Baqarah'}, 2, 285, 286],
+  [{rur:'Surah Kahf ki pehli 10 ayaat', en:'First 10 ayahs of al-Kahf'}, 18, 1, 10], [{rur:'Surah Hashr ki aakhri 3 ayaat', en:'Last 3 ayahs of al-Hashr'}, 59, 22, 24],
+  [{rur:'Surah Taubah ki aakhri 2 ayaat', en:'Last 2 ayahs of at-Tawbah'}, 9, 128, 129],
+];
+function hzState(){ if(!state.hifzAyat || typeof state.hifzAyat !== 'object') state.hifzAyat = {}; return state.hifzAyat; }
+function hzRefTxt(from, to){
+  const a = qaSurahAyah(from), b = qaSurahAyah(to), nm = s=> QURAN_SURAHS[s - 1].name;
+  if(from === to) return `${nm(a.s)} ${a.s}:${a.a}`;
+  return a.s === b.s ? `${nm(a.s)} ${a.s}:${a.a}–${b.a}` : `${nm(a.s)} ${a.s}:${a.a} – ${nm(b.s)} ${b.s}:${b.a}`;
+}
+function hzDuas(){
+  return DUAS.map(d=>{ const r = qaRefRange(d.ref); return r ? { key:'d:' + r.from + '-' + r.to, from:r.from, to:r.to, t:isEn() && d.ent ? d.ent : d.title, dua:d } : null; }).filter(Boolean)
+    .filter((x, i, arr)=> arr.findIndex(y=> y.key === x.key) === i);
+}
+function hzListen(from, to){
+  try{ qaEls(); qa.rep = 3; qa.repCount = 0; qa.on = true; qa.syncPage = state.quranPage || qa.syncPage; qa.part = 'a'; qa.abs = from; qa.exact = true; qa.end = to;
+    const x = qaSurahAyah(from); qa.bism = x.a === 1 && qaHasBism(x.s); qa.cur.pause(); qaPlayCurrent();
+    showToast(L({rur:'Har ayat 3 baar sunai jayegi', en:'Each ayah will play 3 times'}), '🎧'); }
+  catch(e){ showToast(L({rur:'Audio shuru nahi ho saka', en:'Could not start audio'})); }
+}
+function hzAdd(from, to, t){
+  const H = hzState(), key = 'u:' + from + '-' + to;
+  if(H[key]){ showToast(L({rur:'Ye ayaat pehle se list mein hain', en:'Already in your list'}), 'ℹ️'); return false; }
+  H[key] = { from, to, t:t || hzRefTxt(from, to), s:1, at:Date.now() }; saveState(); buzz('done');
+  showToast(L({rur:'Hifz list mein jud gayi', en:'Added to your Hifz list'}), '✅'); return true;
+}
+function hzRow(key, from, to, title, mine){
+  const it = hzState()[key] || {}, st = it.s || 0, n = to - from + 1;
+  const stLbl = st === 2 ? L({rur:'Yaad hai', en:'Memorised'}) : st === 1 ? L({rur:'Yaad ho rahi', en:'Learning'}) : L({rur:'Baaki', en:'Not yet'});
+  return `<div class="hifz-row st${st}" data-key="${key}" data-from="${from}" data-to="${to}">
+    <button type="button" class="hifz-st" data-hzs="${key}" aria-label="${stLbl}">${st === 2 ? '●' : st === 1 ? '◐' : '○'}</button>
+    <span class="hifz-name"><b>${title}</b><small>${hzRefTxt(from, to)} · ${n} ${L({rur:'ayat', en:n === 1 ? 'ayah' : 'ayahs'})} · ${stLbl}</small></span>
+    <span class="hifz-acts"><button type="button" data-hzl title="${L({rur:'Sunein (har ayat 3 baar)', en:'Listen (each ayah 3 times)'})}">🎧</button><button type="button" data-hzo title="${L({rur:'Padhein', en:'Read'})}">📖</button>${mine ? `<button type="button" data-hzx title="${L({rur:'Hatayein', en:'Remove'})}">✕</button>` : ''}</span></div>`;
+}
+function hzAddForm(){
+  const opt = (arr, sel)=> arr.map(([v, l])=> `<option value="${v}"${v === sel ? ' selected' : ''}>${l}</option>`).join('');
+  const modes = [['surah', 'Surah'], ['para', 'Para'], ['manzil', 'Manzil'], ['page', L({rur:'Safha', en:'Page'})], ['search', '🔎']];
+  let f = '';
+  if(hzMode === 'surah') f = `<label>Surah<select id="hzS">${opt(QURAN_SURAHS.map(s=> [s.n, s.n + '. ' + s.name]), 1)}</select></label>
+    <div class="hz-two"><label>${L({rur:'Ayat se', en:'From ayah'})}<input id="hzA1" type="number" min="1" value="1" inputmode="numeric"></label><label>${L({rur:'Ayat tak', en:'To ayah'})}<input id="hzA2" type="number" min="1" value="7" inputmode="numeric"></label></div>`;
+  else if(hzMode === 'para' || hzMode === 'manzil') f = `<label>${hzMode === 'para' ? 'Para' : 'Manzil'}<select id="hzP">${opt(hzMode === 'para' ? QURAN_PARAS.map(p=> [p.n, p.n + '. ' + p.name]) : MANZIL_START.map((x, i)=> [i + 1, 'Manzil ' + (i + 1) + ' · ' + QURAN_SURAHS[x[0] - 1].name]), 1)}</select></label>
+    <label>${L({rur:'Shuru se kitni ayaat?', en:'How many ayahs from the start?'})}<input id="hzN" type="number" min="1" max="300" value="10" inputmode="numeric"></label>`;
+  else if(hzMode === 'page') f = `<label>${L({rur:'Safha number', en:'Page number'})} (1–${QA_PAGE_FIRST.length})<input id="hzPg" type="number" min="1" max="${QA_PAGE_FIRST.length}" value="${state.quranPage || 1}" inputmode="numeric"></label>
+    <div class="qzp-hint">${L({rur:'Us safhe ki saari ayaat jud jayengi.', en:'All the ayahs on that page are added.'})}</div>`;
+  else f = `<input id="hzQ" type="search" autocomplete="off" placeholder="${L({rur:'Jaise: 2:255, Kursi, Kahf, Rabbana…', en:'e.g. 2:255, Kursi, Kahf, Rabbana…'})}" value="${hzSearch.replace(/"/g, '&quot;')}"><div id="hzRes" class="hz-res"></div>`;
+  return `<div class="hz-add">
+    <div class="cal-toggle hz-modes">${modes.map(([k, l])=> `<button type="button" data-hzm="${k}" class="${hzMode === k ? 'active' : ''}">${l}</button>`).join('')}</div>
+    <div class="hz-form">${f}${hzMode !== 'search' ? `<label>${L({rur:'Naam (chahein to)', en:'Name (optional)'})}<input id="hzT" maxlength="60" placeholder="${L({rur:'Jaise: Fajr ke liye', en:'e.g. For Fajr'})}"></label><button type="button" class="qz-btn full" id="hzGo">＋ ${L({rur:'Hifz list mein jodein', en:'Add to Hifz list'})}</button>` : ''}</div></div>`;
+}
+function hzSearchResults(q){
+  const out = [], n = String(q || '').trim().toLowerCase(); if(n.length < 1) return out;
+  const m = /^(\d{1,3})\s*[:.]\s*(\d{1,3})(?:\s*-\s*(\d{1,3}))?$/.exec(n);
+  if(m){ const s = +m[1], a1 = +m[2], a2 = +(m[3] || m[2]); if(s >= 1 && s <= 114 && a1 >= 1 && a2 >= a1 && a2 <= QA_COUNTS[s - 1]) out.push({ t:`${QURAN_SURAHS[s - 1].name} ${s}:${a1}${a2 > a1 ? '–' + a2 : ''}`, from:qaAbs(s, a1), to:qaAbs(s, a2) }); }
+  const norm = x=> String(x).toLowerCase().replace(/[^a-z0-9]/g, ''), k = norm(n);
+  if(k.length >= 2){
+    HZ_FAMOUS.forEach(([t, s, a1, a2])=>{ if(norm(L(t)).includes(k)) out.push({ t:L(t), from:qaAbs(s, a1), to:qaAbs(s, a2) }); });
+    hzDuas().forEach(d=>{ if(norm(d.t).includes(k) || norm(d.dua.translit || '').includes(k)) out.push({ t:d.t, from:d.from, to:d.to }); });
+    QURAN_SURAHS.forEach(s=>{ if(norm(s.name).includes(k)) out.push({ t:`${s.n}. ${s.name} (${L({rur:'poori', en:'whole'})})`, from:qaAbs(s.n, 1), to:qaAbs(s.n, QA_COUNTS[s.n - 1]) }); });
+  }
+  return out.filter((x, i)=> out.findIndex(y=> y.from === x.from && y.to === x.to) === i).slice(0, 12);
+}
+function renderHifzAyaat(){
+  const body = document.getElementById('detailBody'), H = hzState();
+  const duas = hzDuas(), mine = Object.keys(H).filter(k=> k.startsWith('u:')).map(k=> Object.assign({ key:k }, H[k])).sort((a, b)=> (b.at || 0) - (a.at || 0));
+  const all = duas.map(d=> Object.assign({}, d, H[d.key] || {})).concat(mine);
+  const known = all.filter(x=> x.s === 2), learning = all.filter(x=> x.s === 1);
+  const ay = known.reduce((n, x)=> n + (x.to - x.from + 1), 0);
+  body.querySelector('#hzPane').innerHTML = `
+    <div class="ramzan-card hifz-sum" style="margin:0 0 12px;">
+      <div><b>${known.length}</b><span>${L({rur:'Yaad hain', en:'Memorised'})}</span></div>
+      <div><b>${learning.length}</b><span>${L({rur:'Yaad ho rahi', en:'Learning'})}</span></div>
+      <div><b>${ay}</b><span>${L({rur:'Ayat yaad', en:'Ayahs memorised'})}</span></div>
+    </div>
+    <button type="button" class="hz-addbtn" id="hzAddT" aria-expanded="${hzAddOpen}">＋ ${L({rur:'Apni ayaat jodein (Surah, Para, Manzil, Safha ya search se)', en:'Add your own ayahs (by Surah, Para, Manzil, Page or search)'})}<span class="aj-chev">›</span></button>
+    ${hzAddOpen ? hzAddForm() : ''}
+    ${mine.length ? `<div class="mf-sec">📝 ${L({rur:'Meri Ayaat', en:'My ayahs'})} <span class="gs-count">${mine.length}</span></div><div class="hifz-list">${mine.map(x=> hzRow(x.key, x.from, x.to, x.t, true)).join('')}</div>` : ''}
+    <div class="mf-sec">🤲 ${L({rur:'Qur\'ani Duain', en:'Du\'as from the Qur\'an'})} <span class="gs-count">${duas.length}</span></div>
+    <div class="hifz-list">${duas.map(d=> hzRow(d.key, d.from, d.to, d.t, false)).join('')}</div>
+    <div class="backup-note">${L({rur:'○ Baaki → ◐ Yaad ho rahi → ● Yaad hai: gol nishaan par tap karein. 🎧 har ayat 3 baar sunata hai, 📖 Qur\'an ka safha kholta hai.', en:'○ Not yet → ◐ Learning → ● Memorised: tap the circle. 🎧 plays each ayah 3 times, 📖 opens the Qur\'an page.'})}</div>`;
+  const P = body.querySelector('#hzPane'), redo = ()=>{ const y = body.scrollTop; renderHifzAyaat(); body.scrollTop = y; };
+  P.querySelector('#hzAddT').onclick = ()=>{ hzAddOpen = !hzAddOpen; redo(); };
+  P.querySelectorAll('[data-hzs]').forEach(b=> b.onclick = ()=>{
+    const row = b.closest('.hifz-row'), k = b.dataset.hzs, cur = H[k] || { from:+row.dataset.from, to:+row.dataset.to, t:row.querySelector('b').textContent };
+    cur.s = ((cur.s || 0) + 1) % 3; cur.at = cur.at || Date.now(); if(cur.s === 2) cur.r = dayKey(new Date());
+    if(!cur.s && k.startsWith('d:')) delete H[k]; else H[k] = cur;
+    saveState(); buzz(10); if(cur.s === 2) markLearnDay && markLearnDay(); redo();
+  });
+  P.querySelectorAll('[data-hzl]').forEach(b=>{ const row = b.closest('.hifz-row'); b.onclick = ()=> hzListen(+row.dataset.from, +row.dataset.to); });
+  P.querySelectorAll('[data-hzo]').forEach(b=>{ const row = b.closest('.hifz-row'); b.onclick = ()=>{ try{ trp.focus = +row.dataset.from; renderQuranReader(ayatPage(+row.dataset.from)); }catch(e){} }; });
+  P.querySelectorAll('[data-hzx]').forEach(b=>{ const row = b.closest('.hifz-row'), k = row.dataset.key; b.onclick = ()=>{ const old = H[k]; delete H[k]; saveState(); redo(); undoToast(L({rur:'Ayaat hata di', en:'Removed'}), ()=>{ H[k] = old; saveState(); redo(); }); }; });
+  if(!hzAddOpen) return;
+  P.querySelectorAll('[data-hzm]').forEach(b=> b.onclick = ()=>{ hzMode = b.dataset.hzm; redo(); });
+  const go = P.querySelector('#hzGo'), msg = t=> showToast(t, 'ℹ️');
+  if(hzMode === 'surah'){
+    const sS = P.querySelector('#hzS'), a1 = P.querySelector('#hzA1'), a2 = P.querySelector('#hzA2');
+    const fit = ()=>{ const c = QA_COUNTS[+sS.value - 1]; a1.max = a2.max = c; a2.value = Math.min(c, Math.max(+a1.value || 1, Math.min(+a2.value || 1, c))); };
+    sS.onchange = ()=>{ a1.value = 1; a2.value = Math.min(QA_COUNTS[+sS.value - 1], 7); fit(); }; fit();
+    go.onclick = ()=>{ const s = +sS.value, c = QA_COUNTS[s - 1], x = +a1.value, y = +a2.value;
+      if(!(x >= 1 && y >= x && y <= c)) return msg(L({rur:`Ayat 1 se ${c} ke beech likhein`, en:`Enter ayahs between 1 and ${c}`}));
+      if(hzAdd(qaAbs(s, x), qaAbs(s, y), P.querySelector('#hzT').value.trim())){ hzAddOpen = false; redo(); } };
+  } else if(hzMode === 'para' || hzMode === 'manzil'){
+    go.onclick = ()=>{ const i = +P.querySelector('#hzP').value, n = Math.max(1, Math.min(300, +P.querySelector('#hzN').value || 1));
+      const from = hzMode === 'para' ? QA_JUZ[i - 1] : qaAbs(MANZIL_START[i - 1][0], MANZIL_START[i - 1][1]);
+      const end = hzMode === 'para' ? (i < 30 ? QA_JUZ[i] - 1 : QA_TOTAL) : (i < 7 ? qaAbs(MANZIL_START[i][0], 1) - 1 : QA_TOTAL);
+      if(hzAdd(from, Math.min(end, from + n - 1), P.querySelector('#hzT').value.trim())){ hzAddOpen = false; redo(); } };
+  } else if(hzMode === 'page'){
+    go.onclick = ()=>{ const p = +P.querySelector('#hzPg').value, N = QA_PAGE_FIRST.length;
+      if(!(p >= 1 && p <= N)) return msg(L({rur:`Safha 1 se ${N} ke beech`, en:`Page between 1 and ${N}`}));
+      const from = QA_PAGE_FIRST[p - 1], to = p < N ? Math.max(from, QA_PAGE_FIRST[p] - 1) : QA_TOTAL;
+      if(hzAdd(from, to, P.querySelector('#hzT').value.trim() || L({rur:'Safha ', en:'Page '}) + p)){ hzAddOpen = false; redo(); } };
+  } else {
+    const qi = P.querySelector('#hzQ'), res = P.querySelector('#hzRes');
+    const draw = ()=>{ const r = hzSearchResults(qi.value); res.innerHTML = r.length ? r.map((x, i)=> `<button type="button" data-hzr="${i}"><b>${x.t}</b><small>${hzRefTxt(x.from, x.to)}</small><span>＋</span></button>`).join('') : (qi.value.trim() ? `<div class="empty-state">${L({rur:'Kuch nahi mila. "2:255" jaisa likh kar dekhein.', en:'Nothing found. Try something like "2:255".'})}</div>` : '');
+      res.querySelectorAll('[data-hzr]').forEach(b=> b.onclick = ()=>{ const x = r[+b.dataset.hzr]; if(hzAdd(x.from, x.to, x.t)){ hzAddOpen = false; hzSearch = ''; redo(); } }); };
+    qi.oninput = ()=>{ hzSearch = qi.value; draw(); }; draw(); setTimeout(()=> qi.focus(), 50);
+  }
+}
+(()=>{
+  const wrap = orig=> function(){
+    const r = orig.apply(this, arguments);
+    try{
+      const body = document.getElementById('detailBody');
+      const tabs = `<div class="cal-toggle hz-tabs" id="hzTabs"><button type="button" data-ht="surah" class="${hifzTab === 'surah' ? 'active' : ''}">📖 Surah</button><button type="button" data-ht="ayat" class="${hifzTab === 'ayat' ? 'active' : ''}">🤲 ${L({rur:'Ayaat aur Duain', en:'Ayahs and du\'as'})}</button></div>`;
+      if(hifzTab === 'ayat'){ body.innerHTML = tabs + '<div id="hzPane"></div>'; renderHifzAyaat(); }
+      else body.insertAdjacentHTML('afterbegin', tabs);
+      body.querySelectorAll('[data-ht]').forEach(b=> b.onclick = ()=>{ if(hifzTab === b.dataset.ht) return; hifzTab = b.dataset.ht; renderHifz(); });
+    }catch(e){}
+    return r;
+  };
+  if(typeof navOrig !== 'undefined' && navOrig.renderHifz) navOrig.renderHifz = wrap(navOrig.renderHifz); else renderHifz = wrap(renderHifz);
+})();
+/* ------------------------------------------------------------
+   1) Hafte ka Khulasa: on Sundays a Home card (same size as the others) sums up the last 7 days:
+      farz namaz, full days, roze, Aaj ka Sabaq, Qur'an pages, tasbeeh, qaza ada, sadqa. Tap: details + share.
+   2) Aaj ka Sabaq share: one picture card with today's Ayat, Hadees, Allah ka Naam and Sunnat.
+   3) Tasbeeh ka roz ka hadaf (state.tasbeehGoal): becomes a 4th task in Rozana Hadaf, counted from the tasbeeh log.
+   ------------------------------------------------------------ */
+
+/* Aaj ka Sabaq: keep a small per-day log (how many items were ticked) for the weekly sum */
+(()=>{
+  const om = aajMark;
+  aajMark = function(){ const r = om.apply(this, arguments); try{ const S = aajState(); state.aajLog = state.aajLog || {}; state.aajLog[S.d] = S.read.length;
+    Object.keys(state.aajLog).forEach(k=>{ const [y, m, d] = k.split('-').map(Number); if(Date.now() - new Date(y, m - 1, d).getTime() > 60 * 86400000) delete state.aajLog[k]; }); saveState(); }catch(e){} return r; };
+})();
+
+/* ---- 1. weekly summary ---- */
+function weekStats(){
+  const days = []; for(let i = 7; i >= 1; i--){ const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - i); days.push(d); }
+  let farz = 0, farzMax = 0, full = 0, roza = 0, aaj = 0, aajDays = 0, pages = 0, tasb = 0, qaza = 0, sadqa = 0;
+  const tl = (typeof tasbeehLog === 'function' && state.tasbeeh) ? tasbeehLog() : {};
+  days.forEach(d=>{
+    const k = dayKey(d), maaf = typeof isMaafDay === 'function' && isMaafDay(d);
+    if(!maaf){ const ok = FIVE.filter(p=>{ const s = getStatus(d, p); return s === 'green' || s === 'yellow'; }).length; farz += ok; farzMax += 5; if(ok === 5) full++; }
+    if(state.roza && state.roza[k]) roza++;
+    const a = (state.aajLog || {})[k] || 0; aaj += a; if(a) aajDays++;
+    try{ pages += tilawatCount(d); }catch(e){}
+    tasb += tl[k] || 0;
+    try{ qaza += qazaDoneOn(d); }catch(e){}
+    if(Array.isArray(state.sadqa)) sadqa += state.sadqa.filter(x=> x.d === ymd(d)).length;
+  });
+  return { days, farz, farzMax, full, roza, aaj, aajDays, pages, tasb, qaza, sadqa };
+}
+function weekRange(W){ const a = W.days[0], b = W.days[6]; return `${a.getDate()} ${MON[a.getMonth()]} – ${b.getDate()} ${MON[b.getMonth()]}`; }
+function weekLines(W){
+  const L2 = [];
+  L2.push(['🕌', L({rur:'Farz namaz', en:'Farz prayers'}), W.farzMax ? `${W.farz}/${W.farzMax}` : '–']);
+  L2.push(['🌟', L({rur:'Paanchon wale din', en:'Days with all five'}), `${W.full}/7`]);
+  if(W.roza) L2.push(['🌙', L({rur:'Roze', en:'Fasts'}), W.roza]);
+  L2.push(['📚', L({rur:'Aaj ka Sabaq', en:'Today\'s lessons'}), W.aaj ? L({rur:`${W.aaj} cheezein · ${W.aajDays} din`, en:`${W.aaj} items · ${W.aajDays} days`}) : '0']);
+  if(W.pages) L2.push(['📖', L({rur:'Qur\'an ke safhe', en:'Qur\'an pages'}), W.pages]);
+  if(W.tasb) L2.push(['📿', L({rur:'Tasbeeh', en:'Tasbeeh'}), W.tasb.toLocaleString('en-IN')]);
+  if(W.qaza) L2.push(['🧎', L({rur:'Qaza ada', en:'Qaza made up'}), W.qaza]);
+  if(W.sadqa && !(typeof pinLocked === 'function' && pinLocked('sadqa'))) L2.push(['🤍', L({rur:'Sadqa', en:'Charity'}), W.sadqa]);
+  return L2;
+}
+function weekSheet(){
+  if(document.querySelector('.wk-sheet')) return;
+  const W = weekStats(), lines = weekLines(W), pct = W.farzMax ? Math.round(W.farz / W.farzMax * 100) : 0;
+  const w = document.createElement('div'); w.className = 'app-confirm mfe-wrap wk-sheet';
+  w.innerHTML = `<div class="info-card mfe-card">
+    <div class="mfe-ic">🗓️</div><div class="mfe-h">${L({rur:'Hafte ka Khulasa', en:'Your week'})}</div><div class="mfe-sub">${weekRange(W)}</div>
+    <div class="wk-ring" style="--p:${pct}"><b>${pct}%</b><span>${L({rur:'namaz', en:'prayers'})}</span></div>
+    <div class="wk-lines">${lines.map(([ic, t, v])=> `<div><span>${ic} ${t}</span><b>${v}</b></div>`).join('')}</div>
+    <div class="qb-dua">🤲 ${L({rur:'Allah qubool kare, aur agla hafta aur behtar ho', en:'May Allah accept it, and may next week be better'})}</div>
+    <div class="ac-btns"><button class="ac-no">${L({rur:'Theek hai', en:'OK'})}</button><button class="ac-yes">📤 ${L({rur:'Share', en:'Share'})}</button></div></div>`;
+  document.body.appendChild(w);
+  const close = ()=> w.remove();
+  w.querySelector('.ac-no').onclick = close; w.onclick = e=>{ if(e.target === w) close(); };
+  w.querySelector('.ac-yes').onclick = ()=>{ close(); openCardShareChooser({ kind:L({rur:'Mera Hafta', en:'My week'}), title:weekRange(W), body:lines.map(([ic, t, v])=> `${ic} ${t}: ${v}`).join('\n'), foot:'Waqt24' }); };
+}
+function renderWeekBar(){
+  const old = document.getElementById('weekBar'); if(old) old.remove();
+  const now = new Date(), k = dayKey(now);
+  if(now.getDay() !== 0 || state.weekSumOff || state.weekSumHide === k || !uiGateOpen(AAJ_BAR_DELAY)) return;
+  try{ const v = homeViewDate; if(!(isSameDay(v, now) || isSameDay(v, operatingDate(now)))) return; }catch(e){}
+  const W = weekStats();
+  const bar = document.createElement('div'); bar.id = 'weekBar'; bar.className = 'x-bar aaj-bar home-card';
+  bar.innerHTML = `<div class="xb-head"><span class="hs-ic">🗓️</span><b>${L({rur:'Hafte ka Khulasa', en:'Your week'})}</b><span class="aajb-sub">${L({rur:'Namaz', en:'Prayers'})} ${W.farz}/${W.farzMax || 35} · ${L({rur:'Sabaq', en:'Lessons'})} ${W.aajDays}/7</span><span><button type="button" class="xb-x hero-x" aria-label="${L({rur:'Aaj ke liye chhupayein', en:'Hide for today'})}">✕</button></span></div>`;
+  homeCardSwipe(bar, ()=>{ state.weekSumHide = k; saveState(); });
+  bar.onclick = e=>{ if(bar.__swiped && performance.now() - bar.__swiped < 350) return; if(e.target.closest('.xb-x')){ e.stopPropagation(); bar.__hcHide(1); return; } weekSheet(); };
+  placeHomeCard(bar);
+}
+if(typeof HOME_CARD_ORDER !== 'undefined' && !HOME_CARD_ORDER.includes('weekBar')) HOME_CARD_ORDER.splice(HOME_CARD_ORDER.indexOf('aajBar') + 1, 0, 'weekBar');
+(()=>{ const orig = renderHome; renderHome = function(){ const r = orig.apply(this, arguments); try{ renderWeekBar(); }catch(e){} return r; }; })();
+
+/* ---- 2. share Aaj ka Sabaq as one picture ---- */
+async function aajShare(){
+  const lines = [];
+  try{ const x = (()=>{ const s0 = dailyShift.ayat; dailyShift.ayat = aajState().shift.ayat || 0; const r = dailyPick('ayat'); dailyShift.ayat = s0; return r; })();
+    const arr = await trLoad(x.s, isEn() ? 'en' : 'rom'); const t = arr[x.a - 1]; if(t) lines.push(`📖 ${t} (${x.name} ${x.s}:${x.a})`); }catch(e){}
+  try{ const h = aajItem('hadees'); lines.push('📜 ' + String(h.prev).replace(/<[^>]+>/g, '')); }catch(e){}
+  try{ const a = aajItem('asma'); lines.push('💚 ' + a.prev); }catch(e){}
+  try{ const s = aajItem('sunnat'); lines.push('🌿 ' + s.prev); }catch(e){}
+  const t = new Date();
+  openCardShareChooser({ kind:L({rur:'Aaj ka Sabaq', en:'Today\'s lessons'}), title:`${DOW[t.getDay()]}, ${t.getDate()} ${MON[t.getMonth()]}`, body:lines.join('\n\n'), foot:'Waqt24' });
+}
+(()=>{
+  const wrap = orig=> function(){
+    const r = orig.apply(this, arguments);
+    try{ const h = document.querySelector('#detailBody .aj-head'); if(h && !h.querySelector('.aj-share')){ const b = document.createElement('button'); b.type = 'button'; b.className = 'aj-share'; b.setAttribute('aria-label', L({rur:'Share karein', en:'Share'})); b.textContent = '📤'; b.onclick = aajShare; h.querySelector('.aj-ring').before(b); } }catch(e){}
+    return r;
+  };
+  if(typeof navOrig !== 'undefined' && navOrig.renderAaj) navOrig.renderAaj = wrap(navOrig.renderAaj); else renderAaj = wrap(renderAaj);
+})();
+
+/* ---- 3. tasbeeh goal inside Rozana Hadaf ---- */
+const TASBEEH_GOALS = [0, 33, 100, 300, 500, 1000];
+function tasbeehTodayCount(d){ try{ return (tasbeehLog()[dayKey(d || new Date())]) || 0; }catch(e){ return 0; } }
+(()=>{
+  const og = goalTasksFor;
+  goalTasksFor = function(d){
+    const r = og.apply(this, arguments), g = +state.tasbeehGoal || 0;
+    if(g > 0){ const c = Math.min(tasbeehTodayCount(d), g); r.push({ id:'tasbeeh', ic:'📿', label:{rur:`Tasbeeh ka hadaf: ${c}/${g}`, en:`Tasbeeh goal: ${c}/${g}`}, go:{tab:'more', open:'tasbeeh'}, done:tasbeehTodayCount(d) >= g }); }
+    return r;
+  };
+  const oc = renderGoalCard;
+  renderGoalCard = function(){
+    const r = oc.apply(this, arguments);
+    try{
+      const el = document.getElementById('goalCard'); if(!el) return r;
+      /* the tasbeeh task has no "change" button; the daily button now opens Aaj ka Sabaq */
+      el.querySelectorAll('[data-sw]').forEach(b=>{ if(+b.dataset.sw >= 3) b.remove(); });
+      const gd = document.getElementById('goalDailyBtn');
+      if(gd){ gd.querySelector('.gi-txt').textContent = L({rur:'Aaj ka Sabaq', en:'Today\'s lessons'}); gd.onclick = ()=> openOverlay(renderAaj); }
+      const body = el.querySelector('.wk-body'); if(body && !el.querySelector('#tgRow')){
+        const g = +state.tasbeehGoal || 0, row = document.createElement('div'); row.className = 'tg-row'; row.id = 'tgRow';
+        row.innerHTML = `<span>📿 ${L({rur:'Tasbeeh ka roz ka hadaf', en:'Daily tasbeeh goal'})}</span><div class="tg-opts">${TASBEEH_GOALS.map(n=> `<button type="button" data-tg="${n}" class="${n === g ? 'on' : ''}">${n ? n : L({rur:'Band', en:'Off'})}</button>`).join('')}</div>`;
+        const wk = body.querySelector('.goal-week'); wk ? wk.before(row) : body.appendChild(row);
+        row.querySelectorAll('[data-tg]').forEach(b=> b.onclick = e=>{ e.stopPropagation(); state.tasbeehGoal = +b.dataset.tg; saveState(); buzz('tap'); renderGoalCard(); });
+      }
+    }catch(e){}
+    return r;
+  };
+})();
 /* ===== Salutation after the name of Allah: "Allah ﷻ" everywhere =====
    Every text on screen is covered: the names, the Qur'an translations (Hinglish / English, Hindi अल्लाह, Urdu اللہ), the quiz and
    all other screens. It is applied to the text of the page as it appears or changes, so nothing needs editing one by one.

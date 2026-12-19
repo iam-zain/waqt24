@@ -34,7 +34,8 @@ function aajItem(kind){
   switch(kind){
     case 'ayat': { const s0 = dailyShift.ayat; dailyShift.ayat = aajState().shift.ayat || 0; const x = dailyPick('ayat'); dailyShift.ayat = s0;
       const AR = (typeof AYAT_AR !== 'undefined' && AYAT_AR[x.s + ':' + x.a]) || null;
-      return { prev:`Surah ${x.name} · ${x.s}:${x.a}`, body:`${AR ? `<div class="aj-ar ip" dir="rtl" lang="ar">${AR[0]} <span class="aj-no">﴿${x.a.toLocaleString('ar-EG')}﴾</span></div><div class="aj-tr">${AR[1]}</div>` : ''}<div class="aj-m aj-ay" data-ay="${x.s}:${x.a}">…</div><div class="aj-ref">Surah ${x.name} · ${x.s}:${x.a}</div>`,
+      return { prev:`Surah ${x.name} · ${x.s}:${x.a}`, body:`${AR ? `<div class="aj-ar ip" dir="rtl" lang="ar">${AR[0]} <span class="aj-no">﴿${x.a.toLocaleString('ar-EG')}﴾</span></div><div class="aj-tr">${AR[1]}</div>` : ''}<div class="aj-m aj-ay" data-ay="${x.s}:${x.a}">…</div><div class="aj-ref">Surah ${x.name} · ${x.s}:${x.a}</div>
+        <div class="aj-mini"><button type="button" data-ajlisten="${x.s}:${x.a}">🎧 ${L({rur:'Tilawat sunein', en:'Listen'})}</button><button type="button" data-ajhifz="${x.s}:${x.a}">➕ ${L({rur:'Hifz mein jodein', en:'Add to Hifz'})}</button></div>`,
         openLbl:L({rur:'Qur\'an mein', en:'In Qur\'an'}), open:()=>{ const id = ayatAbs(x.s, x.a); trp.focus = id; if(!state.quranTrPage){ state.quranTrPage = true; saveState(); } renderQuranReader(ayatPage(id)); },
         share:()=> openCardShareChooser({ kind:L({rur:'Aaj ki Ayat', en:'Ayah of the day'}), body:(document.querySelector('.aj-ay') || {}).textContent || '', foot:'Surah ' + x.name + ' ' + x.s + ':' + x.a + ' · Waqt24' }) }; }
     case 'hadees': { const x = HADEES[aajIdx('hadees', HADEES.length, 5)], t = en && x.en ? x.en : x.txt;
@@ -115,6 +116,8 @@ function renderAaj(){
     });
     c.querySelectorAll('[data-ajo]').forEach(b=> b.onclick = ()=>{ aajSawalPick = +b.dataset.ajo; buzz(aajSawalPick === it.sawal[2] ? 'done' : 'tap'); aajMark(k, true); renderAajKeep(); });
     c.querySelectorAll('[data-ajm]').forEach(b=> b.onclick = ()=>{ aajMythPick = +b.dataset.ajm; buzz(aajMythPick === it.myth.correctIdx ? 'done' : 'tap'); aajMark(k, true); renderAajKeep(); });
+    c.querySelectorAll('[data-ajlisten]').forEach(b=> b.onclick = e=>{ e.stopPropagation(); try{ qa.rep = 0; qaListenRef('Qur’an ' + b.dataset.ajlisten); }catch(x){ showToast(L({rur:'Audio shuru nahi ho saka', en:'Could not start audio'})); } });
+    c.querySelectorAll('[data-ajhifz]').forEach(b=> b.onclick = e=>{ e.stopPropagation(); const [s2, a3] = b.dataset.ajhifz.split(':').map(Number), ab = qaAbs(s2, a3); hzAdd(ab, ab, L({rur:'Aaj ki Ayat', en:'Ayah of the day'}) + ' · ' + QURAN_SURAHS[s2 - 1].name + ' ' + s2 + ':' + a3); });
     const ay = c.querySelector('.aj-ay');
     if(ay){ const [s, a2] = ay.dataset.ay.split(':').map(Number), lang = isEn() ? 'en' : 'rom';   /* meaning in Roman Urdu (English in English mode) */
       trLoad(s, lang).then(arr=>{ if(!ay.isConnected) return; ay.textContent = arr[a2 - 1] || ''; if(lang === 'ur'){ ay.dir = 'rtl'; ay.lang = 'ur'; } }).catch(()=>{ if(ay.isConnected) ay.textContent = L({rur:'Tarjuma load nahi ho saka.', en:'Could not load the translation.'}); }); }
