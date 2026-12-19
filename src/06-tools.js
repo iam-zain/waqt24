@@ -328,37 +328,26 @@ function stopQiblaCompass(){
 function renderQibla(){
   stopQiblaCompass();
   document.getElementById('detailTitle').textContent = 'Qibla ka Rukh';
-  const loc = state.location;
+  const loc = qiblaLocNow();
   const bearing = qiblaBearing(loc.lat, loc.lon);
   document.getElementById('detailBody').innerHTML = `
     <div style="text-align:center; padding:10px 0 4px;">
-      <div style="font-size:12.5px; color:var(--sub); margin-bottom:16px;">📍 ${loc.name} se Khana Kaaba ki taraf</div>
-      <div style="position:relative; width:240px; height:240px; margin:0 auto;">
-        <svg id="qiblaDial" viewBox="0 0 200 200" style="width:100%; height:100%; transition:transform .15s ease-out;">
-          <circle cx="100" cy="100" r="96" fill="var(--card2)" stroke="var(--line)" stroke-width="2"/>
-          <text x="100" y="20" text-anchor="middle" font-size="14" font-weight="700" fill="var(--sub)">N</text>
-          <text x="100" y="190" text-anchor="middle" font-size="12" fill="var(--sub)">S</text>
-          <text x="14" y="105" text-anchor="middle" font-size="12" fill="var(--sub)">W</text>
-          <text x="186" y="105" text-anchor="middle" font-size="12" fill="var(--sub)">E</text>
-          <g id="qiblaNeedle" style="transform-origin:100px 100px;">
-            <polygon points="100,26 90,108 100,96 110,108" fill="var(--accent)"/>
-            <text x="100" y="46" text-anchor="middle" font-size="20">🕋</text>
-          </g>
-          <circle cx="100" cy="100" r="5" fill="var(--accent)"/>
-        </svg>
-      </div>
+      <div style="font-size:12.5px; color:var(--sub); margin-bottom:10px;">📍 ${loc.name} se Khana Kaaba ki taraf</div>
+      ${qiblaStageHtml(bearing, loc)}
       <div style="font-size:14px; color:var(--text); margin-top:16px; font-weight:700;">Qibla: ${Math.round(bearing)}° (Shumaal se) · Kaaba ${Math.round(qiblaDistanceKm(loc.lat, loc.lon)).toLocaleString('en-US')} km door</div>
       <div id="qiblaOff" class="qibla-off" aria-live="polite"></div>
       <div id="qiblaStatus" style="font-size:11px; color:var(--sub); margin-top:6px; line-height:1.6;">
         Compass on karne ke liye button dabayein, ya phone ko flat rakh kar upar diya hua angle khud North se naapein.
       </div>
       <button id="qiblaCompassBtn" style="margin-top:14px; padding:10px 20px; border-radius:10px; border:1px solid var(--line); background:var(--accent); color:var(--fardText); font-size:14px; font-weight:700; cursor:pointer;">🧭 Compass On Karein</button>
+      ${qiblaLocPanel()}
     </div>
   `;
+  qsWire();
   const needle = document.getElementById('qiblaNeedle');
   const statusEl = document.getElementById('qiblaStatus');
   const dial = document.getElementById('qiblaDial');
-  needle.style.transform = `rotate(${bearing}deg)`;
+  needle.style.transform = `rotate(${bearing}deg)`; qsUpright(bearing);
 
   /* smoothed heading (circular low-pass), "off by N°" readout, green + vibration when aligned, calibration hint if readings are poor or missing */
   const offEl = document.getElementById('qiblaOff'), svg = document.getElementById('qiblaDial');
@@ -369,7 +358,7 @@ function renderQibla(){
     smooth = smooth === null ? raw : (smooth + angDiff(raw, smooth) * 0.25 + 360) % 360;
     jitter.push(Math.abs(angDiff(raw, smooth))); if(jitter.length > 25) jitter.shift();
     dial.style.transition = 'none'; dial.style.transform = `rotate(${-smooth}deg)`;
-    needle.style.transform = `rotate(${bearing}deg)`;
+    needle.style.transform = `rotate(${bearing}deg)`; qsUpright(bearing - smooth);
     const off = angDiff(bearing, smooth);               // how far to turn: + is clockwise (right)
     const ok = Math.abs(off) <= 4;
     svg.classList.toggle('aligned', ok);
