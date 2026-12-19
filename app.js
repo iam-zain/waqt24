@@ -5879,6 +5879,7 @@ function renderQibla(){
     const off = angDiff(bearing, smooth);               // how far to turn: + is clockwise (right)
     const ok = Math.abs(off) <= 4;
     svg.classList.toggle('aligned', ok);
+    { const st = svg.closest('.qs-stage'); if(st){ st.classList.add('live'); if(ok && !wasAligned) qsAlignBurst(st); } }
     offEl.className = 'qibla-off' + (ok ? ' ok' : '');
     offEl.textContent = ok ? '✅ Aap Qibla ki taraf hain' : (off > 0 ? 'Daayein ghoomein ' : 'Baayein ghoomein ') + Math.round(Math.abs(off)) + '°';
     if(ok && !wasAligned){ try{ navigator.vibrate && navigator.vibrate([30, 40, 30]); }catch(e){} }
@@ -17996,6 +17997,16 @@ function qsWire(){
 
 /* keep the Kaaba upright whatever the needle and dial angles: total = bearing - heading */
 function qsUpright(total){ document.querySelectorAll('#qiblaNeedle .qs-kaaba').forEach(g=> g.setAttribute('transform', `rotate(${-total} 100 33)`)); }
+
+/* aligned: a short burst (two rings + "Qibla" tag); skipped in calm mode / reduced motion */
+function qsAlignBurst(st){
+  if(typeof motionOff === 'function' && motionOff()) return;
+  const w = st.querySelector('.qs-dialwrap'); if(!w) return;
+  const old = w.querySelector('.qs-burst'); if(old) old.remove();
+  const b = document.createElement('div'); b.className = 'qs-burst';
+  b.innerHTML = `<i></i><i></i><span>🕋 ${L({rur:'Qibla mil gaya', en:'Qibla found'})}</span>`;
+  w.appendChild(b); setTimeout(()=> b.remove(), 1700);
+}
 /* ===== Salutation after the name of Allah: "Allah ﷻ" everywhere =====
    Every text on screen is covered: the names, the Qur'an translations (Hinglish / English, Hindi अल्लाह, Urdu اللہ), the quiz and
    all other screens. It is applied to the text of the page as it appears or changes, so nothing needs editing one by one.

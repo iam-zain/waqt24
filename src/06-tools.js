@@ -362,6 +362,7 @@ function renderQibla(){
     const off = angDiff(bearing, smooth);               // how far to turn: + is clockwise (right)
     const ok = Math.abs(off) <= 4;
     svg.classList.toggle('aligned', ok);
+    { const st = svg.closest('.qs-stage'); if(st){ st.classList.add('live'); if(ok && !wasAligned) qsAlignBurst(st); } }
     offEl.className = 'qibla-off' + (ok ? ' ok' : '');
     offEl.textContent = ok ? '✅ Aap Qibla ki taraf hain' : (off > 0 ? 'Daayein ghoomein ' : 'Baayein ghoomein ') + Math.round(Math.abs(off)) + '°';
     if(ok && !wasAligned){ try{ navigator.vibrate && navigator.vibrate([30, 40, 30]); }catch(e){} }

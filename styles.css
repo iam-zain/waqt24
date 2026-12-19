@@ -4108,3 +4108,15 @@ body.calm .qs-arc, body.calm .qs-ping{ animation:none; }
 .qs-loc-msg{ font-size:12.5px; color:var(--sub); margin-top:6px; min-height:0; }
 
 .qs-naqsha .qs-read, .qs-khaka .qs-read{ background:rgba(246,238,222,.88); border-radius:999px; padding:2px 14px; }
+/* while turning: needle faded; on Qibla: lit up + burst */
+.qs-stage #qiblaNeedle{ transition:opacity .35s, filter .35s; }
+.qs-stage.live #qiblaNeedle{ opacity:.42; filter:saturate(.35); }
+.qs-stage.live:has(#qiblaDial.aligned) #qiblaNeedle{ opacity:1; filter:saturate(1.25) brightness(1.12) drop-shadow(0 0 5px var(--qs-glow,#2ee08a)); }
+.qs-stage.live .qs-notch{ transition:transform .3s; }
+.qs-stage.live:has(#qiblaDial.aligned) .qs-notch{ transform:translateX(-50%) scale(1.35); }
+.qs-burst{ position:absolute; inset:0; pointer-events:none; z-index:3; }
+.qs-burst i{ position:absolute; inset:8%; border-radius:50%; border:3px solid var(--qs-glow,#2ee08a); animation:qsRing 1.2s cubic-bezier(.2,.8,.2,1) forwards; }
+.qs-burst i + i{ animation-delay:.22s; }
+.qs-burst span{ position:absolute; left:50%; top:-34px; transform:translateX(-50%); white-space:nowrap; font-size:13px; font-weight:800; padding:4px 12px; border-radius:999px; background:var(--qs-glow,#2ee08a); color:#10140f; box-shadow:0 4px 14px rgba(0,0,0,.3); animation:qsTag 1.6s ease forwards; }
+@keyframes qsRing{ from{ transform:scale(.7); opacity:.9; } to{ transform:scale(1.35); opacity:0; } }
+@keyframes qsTag{ 0%{ opacity:0; transform:translate(-50%,8px) scale(.9); } 15%,75%{ opacity:1; transform:translate(-50%,0) scale(1); } 100%{ opacity:0; transform:translate(-50%,-6px); } }

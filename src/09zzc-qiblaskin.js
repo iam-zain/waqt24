@@ -278,3 +278,13 @@ function qsWire(){
 
 /* keep the Kaaba upright whatever the needle and dial angles: total = bearing - heading */
 function qsUpright(total){ document.querySelectorAll('#qiblaNeedle .qs-kaaba').forEach(g=> g.setAttribute('transform', `rotate(${-total} 100 33)`)); }
+
+/* aligned: a short burst (two rings + "Qibla" tag); skipped in calm mode / reduced motion */
+function qsAlignBurst(st){
+  if(typeof motionOff === 'function' && motionOff()) return;
+  const w = st.querySelector('.qs-dialwrap'); if(!w) return;
+  const old = w.querySelector('.qs-burst'); if(old) old.remove();
+  const b = document.createElement('div'); b.className = 'qs-burst';
+  b.innerHTML = `<i></i><i></i><span>🕋 ${L({rur:'Qibla mil gaya', en:'Qibla found'})}</span>`;
+  w.appendChild(b); setTimeout(()=> b.remove(), 1700);
+}
