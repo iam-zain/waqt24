@@ -3,7 +3,7 @@
    khawateen, theme. Screens come from the Deegar / Ma'rifat menus as they are; settings from a small list.
    ------------------------------------------------------------ */
 const GS_SCREEN_KW = {
-  qaza:'qaza namaz roze roza fast missed', maaf:'khawateen aurat women maaf haiz nifaas periods mahwari', sadqa:'sadqa sadaqah charity khairat chanda',
+  aaj:'aaj sabaq daily roz ayat hadees dua lafz sawal sunnat naam', qaza:'qaza namaz roze roza fast missed', maaf:'khawateen aurat women maaf haiz nifaas periods mahwari', sadqa:'sadqa sadaqah charity khairat chanda',
   stats:'safar-e-taraqqi report mahina progress hisaab', safar:'safar musafir travel qasr', tasbeeh:'tasbeeh tasbih zikr counter mala',
   azaan:'azaan azan adhan', hifz:'hifz yaad surah memorise', zakat:'zakat fitrah fitra qurbani nisab', ramzan:'ramzan ramadan roza sehri iftar',
   islamicEvents:'khaas din eid shab events', islamicMonths:'islami mahine hijri months', monthTable:'timetable mahina auqaat', hijriConv:'tareekh hijri convert',

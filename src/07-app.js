@@ -144,6 +144,7 @@ document.querySelectorAll('.more-item').forEach(item=>{
     else if(which==='prophetNames') renderNamesList('prophet');
     else if(which==='khaasShabd') renderKhaasShabd();
     else if(which==='dailyWord') renderDailyWord();
+    else if(which==='aaj') renderAaj();
     else if(which==='bookmarks') renderBookmarks();
     else if(which==='qaza') renderQaza();
     else if(which==='howto') renderHowTo();
@@ -175,6 +176,8 @@ document.getElementById('detailHome').onclick = ()=>{
 ['renderIbadat','renderZariye','renderShakhsiyat','renderFitrQurbani','renderZakat','renderKids','renderMubarak','renderMoreDua','renderMoreHadees','renderQuranWords','renderAadaab','renderSunnah','renderNamesList','renderKhaasShabd','renderDailyWord','renderMythBusters','renderMoreQuiz','renderKhel','renderKhelMore','renderBookmarks','renderIslamicMonths','renderSettingsMenu'].forEach(n=>navWrap(n,0));
 ['renderLafz','khJodiStart','khTarteebStart','khScrStart','khSurahStart','khSahiStart','khClueHome','khChitraHome','khSpStart'].forEach(n=>navWrap(n,1));
 ['openIbadatDetail','renderZariyeList','renderShakhsiyatList','openDuaDetail','openHadeesDetail','openQuranWordDetail','openAadaabDetail','openSunnahDetail','renderNameDetail','renderShabdCategory','renderMythCountSelect','renderMythReadList','renderQuizCountSelect','renderMonthDetail','renderMoreSettings','renderBackup','renderMoreAbout','renderHowTo','renderQibla',].forEach(n=>navWrap(n,1));
+navWrap('renderAaj',-1);
+if(!navOrig.renderIslamicEvents) navWrap('renderIslamicEvents',0);   /* below the level-0 hubs, so every screen opened from it comes back to it */
 navWrap('renderQuranHome',0);
 navWrap('renderTajweedMenu',1);
 navWrap('renderQuranSigns',3);
@@ -1005,6 +1008,7 @@ function reloadSmooth(backToSettings){
     aadaab:    'M12 21v-9M12 12c0-4 3-6 7-6 0 4-3 6-7 6zM12 14c0-3-2-5-6-5 0 3 2 5 6 5z',
     khaasShabd:'M5 4h10a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM17 8h2v12h-2M9 8h4',
     dailyWord: '<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8 3v4M16 3v4M8 14.5h8"/>',
+    aaj:       '<path d="M5 19.5V5a2 2 0 0 1 2-2h12v14H7a2 2 0 0 0-2 2.5z"/><path d="M5 19.5A2 2 0 0 0 7 21h12v-4"/><path d="M9 7.5h6M9 11h4"/>',
     mythBusters:'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z',
     quiz:      '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/>',
     stats:     'M5 20v-9M12 20V5M19 20v-7',

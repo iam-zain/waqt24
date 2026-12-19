@@ -27,7 +27,7 @@
 <meta name="twitter:description" content="Roz ki namaz, sehri, iftar aur nawafil ke auqaat ek nazar mein.">
 <meta name="twitter:image" content="https://iam-zain.github.io/waqt24/icons/icon-512.png">
 <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=de279082">
+<link rel="stylesheet" href="styles.css?v=7049eb42">
 <style>
 /* Loading screen: two raised hands in dua; the outline traces and light fills the palms as the app loads */
 #bootSplash{ position:fixed; inset:0; z-index:99999; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; background:var(--bg,#0d1420); color:var(--text,#e9edf3); --p:0; transition:opacity .45s ease, transform .45s ease; }
@@ -153,6 +153,7 @@ requestAnimationFrame(frame);
   <!-- ILM TAB (Du'a / Hadees / Quiz) -->
   <div class="screen scrollable" id="tab-explore">
     <div id="continueCard"></div>
+    <div class="more-item mf-wide aj-tile" data-open="aaj"><div class="ic">📚</div><div class="lbl">Aaj ka Sabaq<span class="lblSub" id="aajSub">Ayat, Hadees, Du'a, Lafz aur 7 aur</span></div><div class="chev">›</div></div>
     <!-- Qur'an: one wide card; everything else as two-column tiles under headings -->
     <div class="mf-sec">Qur'an</div>
     <div class="more-item mf-wide" data-open="quran"><div class="ic">📖</div><div class="lbl">Qur'an Majeed<span class="lblSub" id="quranSub"></span></div><div class="chev">›</div></div>
@@ -174,7 +175,7 @@ requestAnimationFrame(frame);
       <div class="more-item mf-tile" data-open="sunnah"><div class="ic">🌿</div><div class="lbl">Rozmarra Ki Sunnatein</div></div>
       <div class="more-item mf-tile" data-open="aadaab"><div class="ic">🪴</div><div class="lbl">Aadaab-e-Zindagi</div></div>
       <div class="more-item mf-tile" data-open="khaasShabd"><div class="ic">📚</div><div class="lbl">Khaas Shabd</div></div>
-      <div class="more-item mf-tile" data-open="dailyWord"><div class="ic">🔤</div><div class="lbl">Aaj Ka Lafz<span class="lblSub" id="dailyWordSub"></span></div></div>
+      <div class="more-item mf-tile" data-open="dailyWord" hidden><div class="ic">🔤</div><div class="lbl">Aaj Ka Lafz<span class="lblSub" id="dailyWordSub"></span></div></div>
       <div class="more-item mf-tile" data-open="mythBusters"><div class="ic">💡</div><div class="lbl">Ghalat Fehmi Ka Izala</div></div>
       <div class="more-item mf-tile" data-open="quiz"><div class="ic">🧠</div><div class="lbl">Games aur Quiz</div></div>
     </div>
@@ -278,6 +279,6 @@ requestAnimationFrame(frame);
 
 <script defer src="data.js?v=c5775ec8"></script>
 <script defer src="i18n.js?v=3a9e2c79"></script>
-<script defer src="app.js?v=89de375d"></script>
+<script defer src="app.js?v=2a8057f3"></script>
 </body>
 </html>

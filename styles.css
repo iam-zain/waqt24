@@ -4120,3 +4120,49 @@ body.calm .qs-arc, body.calm .qs-ping{ animation:none; }
 .qs-burst span{ position:absolute; left:50%; top:-34px; transform:translateX(-50%); white-space:nowrap; font-size:13px; font-weight:800; padding:4px 12px; border-radius:999px; background:var(--qs-glow,#2ee08a); color:#10140f; box-shadow:0 4px 14px rgba(0,0,0,.3); animation:qsTag 1.6s ease forwards; }
 @keyframes qsRing{ from{ transform:scale(.7); opacity:.9; } to{ transform:scale(1.35); opacity:0; } }
 @keyframes qsTag{ 0%{ opacity:0; transform:translate(-50%,8px) scale(.9); } 15%,75%{ opacity:1; transform:translate(-50%,0) scale(1); } 100%{ opacity:0; transform:translate(-50%,-6px); } }
+/* ===== Aaj ka Sabaq ===== */
+.aj-tile .ic{ font-size:22px; }
+.aj-head{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 14px; border:1px solid var(--line); border-radius:14px; background:var(--card); margin-bottom:12px; }
+.aj-date{ font-weight:800; font-size:16px; } .aj-hij{ font-size:12.5px; color:var(--sub); margin-top:2px; }
+.aj-ring{ --p:0; width:54px; height:54px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:conic-gradient(var(--accent) calc(var(--p) * 1%), var(--card2) 0); position:relative; flex:none; }
+.aj-ring::before{ content:''; position:absolute; inset:5px; border-radius:50%; background:var(--card); }
+.aj-ring b, .aj-ring span{ position:relative; } .aj-ring b{ font-size:16px; } .aj-ring span{ font-size:11px; color:var(--sub); }
+.aj-list{ display:flex; flex-direction:column; gap:8px; }
+.aj-card{ border:1px solid var(--line); border-radius:14px; background:var(--card); overflow:hidden; }
+.aj-card.read{ border-color:color-mix(in srgb, var(--green) 45%, var(--line)); }
+.aj-h{ width:100%; display:flex; align-items:center; gap:10px; padding:11px 12px; border:0; background:none; color:var(--text); font:inherit; text-align:left; cursor:pointer; }
+.aj-ic{ font-size:20px; width:28px; text-align:center; flex:none; }
+.aj-hl{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; } .aj-hl b{ font-size:14px; }
+.aj-pv{ font-size:12.5px; color:var(--sub); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.aj-tick{ color:var(--green); font-weight:800; min-width:12px; }
+.aj-chev{ color:var(--sub); font-size:18px; transition:transform .25s; } .aj-card.open .aj-chev{ transform:rotate(90deg); }
+.aj-b{ padding:0 14px 12px; display:flex; flex-direction:column; gap:8px; animation:ajIn .3s ease; }
+@keyframes ajIn{ from{ opacity:0; transform:translateY(-4px); } }
+.aj-t{ font-weight:700; font-size:16px; line-height:1.45; } .c{ text-align:center; }
+.aj-m{ font-size:14px; line-height:1.6; } .aj-ref{ font-size:12.5px; color:var(--sub); }
+.aj-ar{ font-family:'Scheherazade New','Noto Naskh Arabic',serif; font-size:24px; line-height:1.8; text-align:center; } .aj-ar.big{ font-size:38px; }
+.aj-tr{ font-size:14px; font-style:italic; color:var(--sub); text-align:center; }
+.aj-note{ font-size:12.5px; color:var(--sub); border-left:3px solid var(--line); padding-left:8px; }
+.aj-scene{ font-style:italic; color:var(--sub); }
+.aj-ev{ font-size:14px; padding:8px 10px; border-radius:10px; background:var(--card2); }
+.aj-next{ font-size:14px; }
+.aj-opts{ display:flex; flex-direction:column; gap:6px; } .aj-opts.two{ flex-direction:row; } .aj-opts.two button{ flex:1; }
+.aj-opts button{ font:inherit; font-size:14px; text-align:left; padding:10px 12px; border-radius:10px; border:1px solid var(--line); background:var(--card2); color:var(--text); cursor:pointer; }
+.aj-opts button.ok{ border-color:var(--green); background:color-mix(in srgb, var(--green) 18%, var(--card2)); }
+.aj-opts button.no{ border-color:var(--red,#d9534f); background:color-mix(in srgb, var(--red,#d9534f) 15%, var(--card2)); }
+.aj-opts button:disabled{ cursor:default; opacity:1; }
+.aj-why{ font-size:14px; line-height:1.55; padding:10px 12px; border-radius:10px; background:var(--card2); }
+.aj-btns{ display:flex; flex-wrap:wrap; gap:6px; margin-top:4px; }
+.aj-btns button{ font:inherit; font-size:12.5px; padding:7px 11px; border-radius:999px; border:1px solid var(--line); background:var(--card2); color:var(--text); cursor:pointer; }
+.aj-btns .aj-rd{ margin-left:auto; border-color:var(--accent); color:var(--accent); font-weight:700; }
+.aj-btns .aj-rd.on{ background:var(--green); border-color:var(--green); color:#fff; }
+.aj-foot{ font-size:12.5px; color:var(--sub); text-align:center; padding:14px 8px 4px; }
+/* Home teaser */
+#dailyCard.aj-teaser{ display:flex; align-items:center; gap:6px; padding:0 8px 0 0; }
+.ajt-main{ flex:1; min-width:0; display:flex; align-items:center; gap:10px; padding:10px 12px; border:0; background:none; color:var(--text); font:inherit; text-align:left; cursor:pointer; }
+.ajt-ic{ font-size:20px; flex:none; }
+.ajt-l{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; } .ajt-l b{ font-size:14px; }
+.ajt-l span{ font-size:12.5px; color:var(--sub); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ajt-n{ font-size:12.5px; font-weight:800; padding:3px 8px; border-radius:999px; background:var(--card2); color:var(--sub); flex:none; } .ajt-n.all{ background:var(--green); color:#fff; }
+.ajt-x{ flex:none; width:30px; height:30px; border-radius:50%; border:1px solid var(--line); background:var(--card2); color:var(--sub); font-size:13px; cursor:pointer; display:flex; align-items:center; justify-content:center; padding:0; position:static; }
+#dailyCard.aj-teaser{ min-height:0; }
