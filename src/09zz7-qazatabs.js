@@ -30,7 +30,7 @@ function qazaTabs(){
     const s = document.getElementById('qazaSub'); if(!s) return r;
     const nq = qazaTotal(), nr = typeof qrLeft === 'function' ? qrLeft() : 0, parts = [];
     if(nq) parts.push(L({rur:`Namaz ${nq}`, en:`Prayers ${nq}`})); if(nr) parts.push(L({rur:`Roze ${nr}`, en:`Fasts ${nr}`}));
-    s.textContent = parts.length ? parts.join(' · ') + ' ' + L({rur:'baaki', en:'left'}) : '';
+    s.textContent = parts.length ? parts.join(' · ') + ' ' + L({rur:'baaki', en:'left'}) : L({rur:'Chhooti namaz aur roze ka hisaab', en:'Track missed prayers and fasts'});
     return r;
   };
   try{ updateQazaBadge(); }catch(e){}

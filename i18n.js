@@ -785,7 +785,7 @@ Object.assign(I18N_EN, {
   "Nisab, Sadaqa-e-Fitr, Qurbani ka hisaab":"Nisab, Sadaqa-e-Fitr and Qurbani calculations",
   "Rang · Colour":"Colour",
   "Rang":"Colour",
-  "Shehar, namaz ka hisaab, yaad-dahani, zabaan aur madad":"City, prayer calculation, reminders, language and help",
+  "Shehar, hisaab, yaad-dahani, zabaan aur madad":"City, calculation, reminders, language, help",
   "Haftawar Hadaf":"Weekly Goal",
   "Zikr ginti, target aur history":"Zikr count, target and history",
   "Samundar":"Ocean",
