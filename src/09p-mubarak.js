@@ -142,8 +142,21 @@ function mbWrap(c, txt, maxW){ const out = []; String(txt).split('\n').forEach(p
 function mbDraw(cv, W, H, thumb){
   const { S, o, d, des } = mbCur(), c = cv.getContext('2d'); cv.width = W; cv.height = H;
   c.save(); des.draw(c, W, H, o); c.restore();
+  /* optional theme colour: recolour the design (keeps its light and shade), and the accent text follows */
+  const tint = S.tint && typeof PALETTES !== 'undefined' && PALETTES.find(p=> p.k === S.tint);
+  let P = des.pal;
+  if(tint){
+    const h = des.pal.text.replace('#', ''), tl = (.2126 * parseInt(h.slice(0, 2), 16) + .7152 * parseInt(h.slice(2, 4), 16) + .0722 * parseInt(h.slice(4, 6), 16)) / 255;
+    const lum = tl > .5 ? 0 : 1;   /* light text on the design: use the deep shade under it; dark text: the bright shade */
+    c.save(); c.globalCompositeOperation = 'color'; c.fillStyle = lum < .5 ? tint.sw[1] : tint.sw[0]; c.fillRect(0, 0, W, H); c.restore();
+    if(!lum){ /* light text: keep the background dark enough to read on */
+      try{ const px = c.getImageData(0, 0, W, H).data; let t = 0, n = 0; for(let i = 0; i < px.length; i += 4 * 211){ t += .2126 * px[i] + .7152 * px[i + 1] + .0722 * px[i + 2]; n++; } const m = t / n / 255;
+        if(m > .3){ c.save(); c.globalCompositeOperation = 'multiply'; const k = Math.round(255 * .3 / m), g = k.toString(16).padStart(2, '0'); c.fillStyle = '#' + g + g + g; c.fillRect(0, 0, W, H); c.restore(); } }catch(e){}
+    }
+    P = Object.assign({}, P, { accent: lum < .5 ? tint.sw[0] : tint.sw[1] });
+  }
   if(thumb) return;
-  const [bx, by, bw, bh] = des.box, X = W * bx, Y = H * by, BW = W * bw, BH = H * bh, P = des.pal, u = W / 1080;
+  const [bx, by, bw, bh] = des.box, X = W * bx, Y = H * by, BW = W * bw, BH = H * bh, u = W / 1080;
   const en = isEn(), lines = [];
   if(S.ar !== false) lines.push({ t:o.ar, f:'700 {s}px "Scheherazade New", serif', s:66, col:P.accent, ar:true, gap:22 });
   if(d.title) lines.push({ t:d.title, f:'800 {s}px Inter, sans-serif', s:72, col:P.text, gap:30 });
@@ -191,6 +204,8 @@ function renderMubarak(){
     <div class="mbk-chips">${MB_OCC.map(x=> `<button type="button" data-o="${x.id}" class="${x.id === o.id ? 'on' : ''}">${x.ic} ${L(x.t).replace(/ Mubarak$/, '')}</button>`).join('')}</div>
     <div class="mbk-sec">${L({rur:'Design', en:'Design'})}</div>
     <div class="mbk-des">${MB_DESIGNS.map(x=> `<button type="button" data-d="${x.id}" class="${x.id === des.id ? 'on' : ''}"><canvas data-d="${x.id}" width="120" height="150"></canvas><span>${x.n}</span></button>`).join('')}</div>
+    <div class="mbk-sec">${L({rur:'Rang', en:'Colour'})}</div>
+    <div class="mbk-col"><button type="button" data-t="" class="asli${!S.tint ? ' on' : ''}">${L({rur:'Asli', en:'Original'})}</button>${(typeof PALETTES !== 'undefined' ? PALETTES : []).map(p=> `<button type="button" data-t="${p.k}" class="${S.tint === p.k ? 'on' : ''}" style="--sw:${p.sw[0]};--sw2:${p.sw[1]}" aria-label="${p.n}" title="${p.n}"></button>`).join('')}</div>
     <div class="mbk-sec">${L({rur:'Size', en:'Size'})}</div>
     <div class="mbk-seg">${Object.keys(MB_SIZES).map(k=> `<button type="button" data-z="${k}" class="${k === (S.size || 'post') ? 'on' : ''}">${L(MB_SIZES[k][2])}</button>`).join('')}</div>
     <div class="mbk-form">
@@ -207,6 +222,7 @@ function renderMubarak(){
   const redo = ()=>{ const y = body.scrollTop; renderMubarak(); body.scrollTop = y; };
   body.querySelectorAll('[data-o]').forEach(b=> b.onclick = ()=>{ S.occ = b.dataset.o; S.design = ''; saveState(); buzz('tap'); redo(); });
   body.querySelectorAll('.mbk-des [data-d]').forEach(b=> b.onclick = ()=>{ if(b.tagName !== 'BUTTON') return; S.design = b.dataset.d; saveState(); buzz('tap'); body.querySelectorAll('.mbk-des button').forEach(x=> x.classList.toggle('on', x === b)); mbRedraw(true); });
+  body.querySelectorAll('[data-t]').forEach(b=> b.onclick = ()=>{ S.tint = b.dataset.t; saveState(); buzz('tap'); body.querySelectorAll('[data-t]').forEach(x=> x.classList.toggle('on', x === b)); mbThumbs(); mbRedraw(true); });
   body.querySelectorAll('[data-z]').forEach(b=> b.onclick = ()=>{ S.size = b.dataset.z; saveState(); buzz('tap'); body.querySelectorAll('[data-z]').forEach(x=> x.classList.toggle('on', x === b)); mbRedraw(true); });
   const bind = (id, fn)=>{ const e = document.getElementById(id); e.oninput = ()=>{ fn(e.value); mbRedraw(); }; };
   bind('mbkTo', v=> d.to = v.trim()); bind('mbkTitle', v=> d.title = v); bind('mbkMsg', v=> d.msg = v);

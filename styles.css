@@ -4304,3 +4304,8 @@ html[data-palette="crimson"][data-tone="dark"][data-mode="ambient"]{ --accent:#F
 .theme-quick .section-title::after{ order:2; }
 .tq-info{ background:var(--card2); border-radius:10px; padding:10px 12px; margin:0 0 12px; font-size:13px; line-height:1.5; }
 .tq-info p{ margin:0 0 6px; } .tq-info p:last-child{ margin:0; }
+.mbk-col{ display:flex; gap:8px; overflow-x:auto; padding:2px 2px 6px; scrollbar-width:none; align-items:center; } .mbk-col::-webkit-scrollbar{ display:none; }
+.mbk-col button{ flex:0 0 auto; width:32px; height:32px; border-radius:50%; border:2px solid var(--line); padding:0; background:linear-gradient(135deg, var(--sw) 52%, var(--sw2) 52%); }
+.mbk-col button.asli{ width:auto; padding:0 12px; height:32px; border-radius:16px; background:var(--card2); color:var(--text); font:inherit; font-size:12.5px; font-weight:700; }
+.mbk-col button.on{ border-color:var(--text); box-shadow:0 0 0 2px var(--bg), 0 0 0 4px var(--accent); }
+.mbk-col button.asli.on{ background:var(--accent); color:var(--fardText, #fff); border-color:var(--accent); box-shadow:none; }
