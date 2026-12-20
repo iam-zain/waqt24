@@ -7,7 +7,7 @@ const GS_SCREEN_KW = {
   stats:'safar-e-taraqqi report mahina progress hisaab', safar:'safar musafir travel qasr', tasbeeh:'tasbeeh tasbih zikr counter mala',
   azaan:'azaan azan adhan', hifz:'hifz yaad surah memorise', zakat:'zakat fitrah fitra qurbani nisab', ramzan:'ramzan ramadan roza sehri iftar',
   islamicEvents:'khaas din eid shab events', islamicMonths:'islami mahine hijri months', monthTable:'timetable mahina auqaat', hijriConv:'tareekh hijri convert',
-  masjid:'masjid mosque qareeb nearby map', mubarak:'mubarak cards eid juma', bookmarks:'pasandeeda bookmarks saved', quiz:'quiz khel game',
+  masjid:'masjid mosque qareeb nearby map', mubarak:'mubarak cards eid juma greeting card ramzan muharram nikah sehat taziyat shukriya hajj umrah', bookmarks:'pasandeeda bookmarks saved', quiz:'quiz khel game',
 };
 const GS_SETTINGS = ()=>[
   ['location', L({rur:'Apna Shahar Chunein', en:'Choose your city'}), 'shahar city location gps'],

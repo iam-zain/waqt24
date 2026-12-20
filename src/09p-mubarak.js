@@ -1,32 +1,223 @@
 /* ============================================================
-   MUBARAK CARDS: Juma, Eid, Ramzan, Hijri saal, Nikah, naye bachche ki mubarakbad.
-   Pick a card, optionally add your name, share it as a picture in any card look (Noor / Raat / Sabz).
+   MUBARAK CARD MAKER: choose an occasion (Eid, Ramzan, Muharram, Juma, Nikah, Sehat, Taziyat ...),
+   a background design (13, drawn on canvas, no faces), a size, and write Kisko / Title / Paigham / Aapka naam.
+   Live preview; Share (picture), Download, or text only. Nothing leaves the phone except what you share.
    ============================================================ */
-const MUBARAK_CARDS = [
-  { id:'juma', ic:'🕌', title:'Juma Mubarak', scene:'masjidIn', ar:'جُمُعَةٌ مُبَارَكَةٌ', wish:'Allah is mubarak din ki barkatein aap aur aapke ghar walon par nazil farmaye aur aapki duain qabool farmaye.' },
-  { id:'fitr', ic:'🌙', title:'Eid-ul-Fitr Mubarak', scene:'lanterns', ar:'تَقَبَّلَ اللَّهُ مِنَّا وَمِنْكُمْ', wish:'Taqabbalallahu minna wa minkum. Allah hamare aur aapke roze aur ibadaat qabool farmaye. Eid Mubarak!' },
-  { id:'adha', ic:'🐑', title:'Eid-ul-Adha Mubarak', scene:'kaaba', ar:'عِيدٌ مُبَارَكٌ', wish:'Allah hamari qurbani aur ibadaat qabool farmaye aur is Eid ko khushiyon aur barkaton wali banaye. Eid Mubarak!' },
-  { id:'ramzan', ic:'☪️', title:'Ramzan Mubarak', scene:'bookNight', ar:'رَمَضَانُ مُبَارَكٌ', wish:'Allah is Ramzan ko aapke liye maghfirat, rehmat aur jahannam se nijaat ka zariya banaye.' },
-  { id:'hijri', ic:'📅', title:'Naya Hijri Saal Mubarak', scene:'calendar', ar:'كُلُّ عَامٍ وَأَنْتُمْ بِخَيْرٍ', wish:'Naya Islami saal aapke liye imaan, sukoon aur bhalai lekar aaye. Allah is saal ko behtar banaye.' },
-  { id:'nikah', ic:'💐', title:'Nikah Mubarak', scene:'flower', ar:'بَارَكَ اللَّهُ لَكُمَا وَبَارَكَ عَلَيْكُمَا وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ', wish:'Allah aap dono ko barkat de, aap par barkat nazil kare aur aap dono ko bhalai mein jama rakhe.' },
-  { id:'baby', ic:'🌱', title:'Naye Mehmaan Ki Mubarakbad', scene:'sprout', ar:'بَارَكَ اللَّهُ لَكَ فِي الْمَوْهُوبِ لَكَ', wish:'Allah is naye mehmaan ko aapke liye barkat banaye, use nek aur lambi umr de aur aapko iska shukr karne ki taufeeq ata farmaye.' }
+const MB_OCC = [
+  { id:'juma',   ic:'🕌', d:'gumbad',  t:{rur:'Juma Mubarak', en:'Jumu\u2019ah Mubarak'}, ar:'جُمُعَةٌ مُبَارَكَةٌ',
+    m:{rur:'Allah is mubarak din ki barkatein aap aur aapke ghar walon par nazil farmaye aur aapki duain qabool farmaye.', en:'May Allah send the blessings of this blessed day upon you and your family, and accept your du\u2019as.'} },
+  { id:'ramzan', ic:'☪️', d:'hilal',   t:{rur:'Ramzan Mubarak', en:'Ramadan Mubarak'}, ar:'رَمَضَانُ مُبَارَكٌ',
+    m:{rur:'Allah is Ramzan ko aapke liye maghfirat, rehmat aur jahannam se nijaat ka zariya banaye.', en:'May Allah make this Ramadan a means of forgiveness, mercy and salvation for you.'} },
+  { id:'fitr',   ic:'🌙', d:'fanoos',  t:{rur:'Eid-ul-Fitr Mubarak', en:'Eid al-Fitr Mubarak'}, ar:'تَقَبَّلَ اللّٰهُ مِنَّا وَمِنْكُمْ',
+    m:{rur:'Taqabbalallahu minna wa minkum. Allah hamare aur aapke roze aur ibadaat qabool farmaye. Eid Mubarak!', en:'Taqabbalallahu minna wa minkum. May Allah accept our fasts and worship, and yours. Eid Mubarak!'} },
+  { id:'adha',   ic:'🐑', d:'sahra',   t:{rur:'Eid-ul-Adha Mubarak', en:'Eid al-Adha Mubarak'}, ar:'عِيدٌ مُبَارَكٌ',
+    m:{rur:'Allah hamari qurbani aur ibadaat qabool farmaye aur is Eid ko khushiyon aur barkaton wali banaye. Eid Mubarak!', en:'May Allah accept our sacrifice and worship, and fill this Eid with joy and blessings. Eid Mubarak!'} },
+  { id:'hijri',  ic:'📅', d:'raat',    t:{rur:'Naya Hijri Saal Mubarak', en:'Happy Hijri New Year'}, ar:'كُلُّ عَامٍ وَأَنْتُمْ بِخَيْرٍ',
+    m:{rur:'Muharram ke saath naya Islami saal aapke liye imaan, sukoon aur bhalai lekar aaye. Allah is saal ko behtar banaye.', en:'With Muharram, may the new Islamic year bring you faith, peace and goodness.'} },
+  { id:'hajj',   ic:'🕋', d:'mehrab',  t:{rur:'Hajj Mubarak', en:'Hajj Mubarak'}, ar:'حَجًّا مَبْرُورًا وَذَنْبًا مَغْفُورًا',
+    m:{rur:'Allah aapka Hajj qabool farmaye, gunah maaf farmaye aur aapki koshish ko qubool kare.', en:'May Allah accept your Hajj, forgive your sins and accept your efforts.'} },
+  { id:'umrah',  ic:'🕋', d:'mehrab',  t:{rur:'Umrah Mubarak', en:'Umrah Mubarak'}, ar:'تَقَبَّلَ اللّٰهُ',
+    m:{rur:'Allah aapka Umrah qabool farmaye aur aapko baar baar apne ghar ki ziyarat naseeb kare.', en:'May Allah accept your Umrah and bring you to His House again and again.'} },
+  { id:'nikah',  ic:'💐', d:'gulkari', t:{rur:'Nikah Mubarak', en:'Nikah Mubarak'}, ar:'بَارَكَ اللّٰهُ لَكُمَا وَبَارَكَ عَلَيْكُمَا وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ',
+    m:{rur:'Allah aap dono ko barkat de, aap par barkat nazil kare aur aap dono ko bhalai mein jama rakhe.', en:'May Allah bless you both, send blessings upon you and keep you together in goodness.'} },
+  { id:'baby',   ic:'🌱', d:'sabz',    t:{rur:'Naye Mehmaan Ki Mubarakbad', en:'Congratulations on the baby'}, ar:'بَارَكَ اللّٰهُ لَكَ فِي الْمَوْهُوبِ لَكَ',
+    m:{rur:'Allah is naye mehmaan ko aapke liye barkat banaye, use nek aur lambi umr de aur aapko iska shukr karne ki taufeeq de.', en:'May Allah bless you in this gift, grant the child a long and righteous life, and help you be grateful.'} },
+  { id:'khatam', ic:'📖', d:'khatt',   t:{rur:'Khatam-e-Qur\u2019an Mubarak', en:'Congratulations on completing the Qur\u2019an'}, ar:'مَا شَاءَ اللّٰهُ',
+    m:{rur:'MashaAllah! Allah aapka Qur\u2019an padhna qabool farmaye aur ise aapke liye noor aur shafa\u2019at banaye.', en:'MashaAllah! May Allah accept your recitation and make the Qur\u2019an a light and intercessor for you.'} },
+  { id:'kamyabi',ic:'🏆', d:'sunehra', t:{rur:'Kamyabi Mubarak', en:'Congratulations'}, ar:'مَا شَاءَ اللّٰهُ تَبَارَكَ اللّٰهُ',
+    m:{rur:'MashaAllah! Allah aapki is kamyabi mein barkat de aur aage bhi aasaaniyan aur bhalai ata farmaye.', en:'MashaAllah! May Allah bless this success and grant you ease and goodness ahead.'} },
+  { id:'sehat',  ic:'🤲', d:'sukoon',  t:{rur:'Jald Sehatyabi', en:'Get well soon'}, ar:'لَا بَأْسَ طَهُورٌ إِنْ شَاءَ اللّٰهُ',
+    m:{rur:'La ba\u2019sa, tahoorun in sha Allah. Allah aapko jald kaamil shifa ata farmaye aur is bimari ko gunahon ki maafi ka zariya banaye.', en:'La ba\u2019s, tahurun in sha Allah. May Allah grant you a quick and complete cure and make this illness a purification.'} },
+  { id:'taziyat',ic:'🕊️', d:'sukoon',  t:{rur:'Taziyat', en:'Condolences'}, ar:'إِنَّا لِلّٰهِ وَإِنَّا إِلَيْهِ رَاجِعُونَ',
+    m:{rur:'Allah marhoom ki maghfirat farmaye, unke darjaat buland kare aur aap sab ko sabr-e-jameel ata farmaye.', en:'May Allah forgive the deceased, raise their rank, and grant you all beautiful patience.'} },
+  { id:'shukriya',ic:'🌷', d:'girih',  t:{rur:'Shukriya', en:'Thank you'}, ar:'جَزَاكَ اللّٰهُ خَيْرًا',
+    m:{rur:'JazakAllahu khairan. Allah aapko is bhalai ka behtareen badla de.', en:'JazakAllahu khairan. May Allah reward you with the best for this kindness.'} },
+  { id:'custom', ic:'✍️', d:'marmar',  t:{rur:'Assalamu Alaikum', en:'Assalamu Alaikum'}, ar:'السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللّٰهِ وَبَرَكَاتُهُ',
+    m:{rur:'Apna paigham yahan likhein.', en:'Write your message here.'} },
 ];
-function mubarakNameVal(){ return (state.mubarakName || '').trim(); }
-function mubarakShare(c){
-  const nm = mubarakNameVal();
-  openCardShareChooser({ scene: (window.sceneByKey ? sceneByKey(c.scene) : ''), kind:'Mubarak', arabic:c.ar, title:c.title, body:c.wish, foot: nm ? ('— ' + nm) : '' });
+const MB_SIZES = { post:[1080, 1350, {rur:'Post 4:5', en:'Post 4:5'}], sq:[1080, 1080, {rur:'Square', en:'Square'}], status:[1080, 1920, {rur:'Status 9:16', en:'Status 9:16'}] };
+
+/* ---------- drawing helpers ---------- */
+function mbRng(seed){ let s = seed >>> 0 || 1; return ()=>{ s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return ((s >>> 0) % 10000) / 10000; }; }
+function mbGrad(c, W, H, cols, ang){
+  const a = (ang || 90) * Math.PI / 180, x = Math.cos(a) * W / 2, y = Math.sin(a) * H / 2;
+  const g = c.createLinearGradient(W / 2 - x, H / 2 - y, W / 2 + x, H / 2 + y); cols.forEach((col, i)=> g.addColorStop(i / (cols.length - 1), col)); c.fillStyle = g; c.fillRect(0, 0, W, H);
 }
+function mbStars(c, W, H, n, seed, maxY){ const r = mbRng(seed); for(let i = 0; i < n; i++){ const x = r() * W, y = r() * H * (maxY || 1), s = r() * 3 + 1; c.globalAlpha = .3 + r() * .7; c.fillStyle = '#fff'; c.beginPath(); c.arc(x, y, s, 0, 7); c.fill(); } c.globalAlpha = 1; }
+function mbCrescent(c, x, y, R, col){
+  const o = document.createElement('canvas'); o.width = o.height = R * 2 + 4; const k = o.getContext('2d');
+  k.fillStyle = col; k.beginPath(); k.arc(R + 2, R + 2, R, 0, 7); k.fill();
+  k.globalCompositeOperation = 'destination-out'; k.beginPath(); k.arc(R + 2 + R * .42, R + 2 - R * .18, R * .86, 0, 7); k.fill();
+  c.save(); c.shadowColor = col; c.shadowBlur = R * .5; c.drawImage(o, x - R - 2, y - R - 2); c.restore();
+}
+function mbStar8(c, x, y, r, fill, stroke){
+  c.beginPath(); for(let i = 0; i < 16; i++){ const a = i * Math.PI / 8 - Math.PI / 2, rr = i % 2 ? r * .62 : r; c[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * rr, y + Math.sin(a) * rr); } c.closePath();
+  if(fill){ c.fillStyle = fill; c.fill(); } if(stroke){ c.strokeStyle = stroke; c.stroke(); }
+}
+function mbArch(c, x, y, w, h){ /* pointed arch, x,y = bottom-left */
+  c.beginPath(); c.moveTo(x, y); c.lineTo(x, y - h * .62); c.quadraticCurveTo(x, y - h * .9, x + w / 2, y - h); c.quadraticCurveTo(x + w, y - h * .9, x + w, y - h * .62); c.lineTo(x + w, y); c.closePath();
+}
+function mbMosque(c, W, H, base, col){
+  c.fillStyle = col; const u = W / 1080;
+  c.fillRect(0, base, W, H - base);
+  const dome = (cx, r)=>{ c.beginPath(); c.moveTo(cx - r, base); c.bezierCurveTo(cx - r, base - r * 1.25, cx - r * .15, base - r * 1.5, cx, base - r * 1.75); c.bezierCurveTo(cx + r * .15, base - r * 1.5, cx + r, base - r * 1.25, cx + r, base); c.fill(); c.fillRect(cx - 3 * u, base - r * 1.75 - 30 * u, 6 * u, 30 * u); };
+  c.fillRect(W * .3, base - 150 * u, W * .4, 150 * u); dome(W / 2, 150 * u); dome(W * .3, 70 * u); dome(W * .7, 70 * u);
+  [W * .14, W * .86].forEach(x=>{ c.fillRect(x - 16 * u, base - 380 * u, 32 * u, 380 * u); c.beginPath(); c.moveTo(x - 24 * u, base - 380 * u); c.lineTo(x, base - 450 * u); c.lineTo(x + 24 * u, base - 380 * u); c.fill(); c.fillRect(x - 26 * u, base - 300 * u, 52 * u, 12 * u); });
+}
+function mbFrame(c, W, H, m, col, lw, r){ c.strokeStyle = col; c.lineWidth = lw; c.beginPath(); c.roundRect ? c.roundRect(m, m, W - 2 * m, H - 2 * m, r || 0) : c.rect(m, m, W - 2 * m, H - 2 * m); c.stroke(); }
+function mbCorner(c, x, y, s, rot, col){ c.save(); c.translate(x, y); c.rotate(rot); c.strokeStyle = col; c.lineWidth = s * .05;
+  for(let i = 0; i < 3; i++){ c.beginPath(); c.arc(0, 0, s * (.35 + i * .25), 0, Math.PI / 2); c.stroke(); }
+  mbStar8(c, s * .22, s * .22, s * .12, col); c.restore(); }
+function mbFlower(c, x, y, r, petal, mid){ for(let i = 0; i < 6; i++){ const a = i * Math.PI / 3; c.fillStyle = petal; c.beginPath(); c.ellipse(x + Math.cos(a) * r * .55, y + Math.sin(a) * r * .55, r * .5, r * .28, a, 0, 7); c.fill(); } c.fillStyle = mid; c.beginPath(); c.arc(x, y, r * .25, 0, 7); c.fill(); }
+function mbLeaf(c, x, y, s, a, col){ c.save(); c.translate(x, y); c.rotate(a); c.fillStyle = col; c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(s * .5, -s * .35, s, 0); c.quadraticCurveTo(s * .5, s * .35, 0, 0); c.fill(); c.restore(); }
+
+/* ---------- designs: pal = text colours; box = text area [x, y, w, h] as fractions ---------- */
+const MB_DESIGNS = [
+  { id:'hilal', n:'Hilal', pal:{ text:'#fff8e6', accent:'#f4cf6a', sub:'#c9d3f0' }, tf:'serif', box:[.1, .34, .8, .58],
+    draw(c, W, H){ mbGrad(c, W, H, ['#0b1433', '#1b2a5c', '#2b3f7a'], 90); mbStars(c, W, H, 140, 7, .55); mbCrescent(c, W * .5, H * .16, W * .11, '#f4cf6a'); mbStar8(c, W * .64, H * .12, W * .018, '#f4cf6a'); } },
+  { id:'fanoos', n:'Fanoos', pal:{ text:'#fffaf0', accent:'#ffd27a', sub:'#bfe6e0' }, tf:'serif', box:[.1, .36, .8, .56],
+    draw(c, W, H){ mbGrad(c, W, H, ['#063b3f', '#0d5c5c', '#0a4648'], 90); mbStars(c, W, H, 60, 3, .5);
+      [[.18, .2, 1], [.5, .27, 1.25], [.82, .18, .95]].forEach(([fx, fy, k])=>{ const x = W * fx, y = H * fy, s = W * .06 * k;
+        c.strokeStyle = '#e8c27a'; c.lineWidth = 3; c.beginPath(); c.moveTo(x, 0); c.lineTo(x, y - s * 1.3); c.stroke();
+        const g = c.createRadialGradient(x, y, 0, x, y, s * 2.6); g.addColorStop(0, 'rgba(255,200,90,.55)'); g.addColorStop(1, 'rgba(255,200,90,0)'); c.fillStyle = g; c.beginPath(); c.arc(x, y, s * 2.6, 0, 7); c.fill();
+        c.fillStyle = '#e8b04a'; c.beginPath(); c.moveTo(x, y - s * 1.3); c.lineTo(x + s * .5, y - s * .8); c.lineTo(x - s * .5, y - s * .8); c.fill();
+        c.fillStyle = '#ffe6a6'; c.beginPath(); c.moveTo(x - s * .5, y - s * .8); c.lineTo(x + s * .5, y - s * .8); c.lineTo(x + s * .6, y + s * .6); c.lineTo(x, y + s * 1.1); c.lineTo(x - s * .6, y + s * .6); c.closePath(); c.fill();
+        c.strokeStyle = '#b07a22'; c.lineWidth = 2; c.stroke(); c.beginPath(); c.moveTo(x, y - s * .8); c.lineTo(x, y + s * 1.1); c.moveTo(x - s * .55, y); c.lineTo(x + s * .55, y); c.stroke(); }); } },
+  { id:'mehrab', n:'Mehrab', pal:{ text:'#fdf6e3', accent:'#e9c46a', sub:'#cfe3d2' }, tf:'serif', box:[.17, .3, .66, .58],
+    draw(c, W, H){ mbGrad(c, W, H, ['#0f3d2e', '#155a43', '#0f3d2e'], 0); c.globalAlpha = .07; for(let y = 0; y < H; y += W * .09) for(let x = 0; x < W; x += W * .09) mbStar8(c, x, y, W * .03, '#fff'); c.globalAlpha = 1;
+      c.lineWidth = W * .012; c.strokeStyle = '#e9c46a'; mbArch(c, W * .1, H * .94, W * .8, H * .84); c.stroke(); c.lineWidth = W * .004; mbArch(c, W * .135, H * .92, W * .73, H * .79); c.stroke(); mbStar8(c, W / 2, H * .17, W * .03, '#e9c46a'); } },
+  { id:'girih', n:'Girih', pal:{ text:'#2a2116', accent:'#8a5a17', sub:'#5c4a34' }, tf:'serif', box:[.14, .2, .72, .6],
+    draw(c, W, H){ c.fillStyle = '#f5ecd7'; c.fillRect(0, 0, W, H); c.lineWidth = 2; const s = W / 8; for(let y = -s; y < H + s; y += s) for(let x = 0; x < W + s; x += s){ mbStar8(c, x, y, s * .42, null, 'rgba(138,90,23,.35)'); c.strokeStyle = 'rgba(138,90,23,.2)'; c.strokeRect(x - s / 2, y - s / 2, s, s); }
+      c.fillStyle = 'rgba(255,250,238,.93)'; c.beginPath(); c.roundRect(W * .08, H * .12, W * .84, H * .76, 40); c.fill(); mbFrame(c, W, H, W * .1, '#b08436', 4, 30); } },
+  { id:'gumbad', n:'Gumbad', pal:{ text:'#fffaf2', accent:'#ffe1a8', sub:'#ffe9d6' }, tf:'serif', box:[.1, .1, .8, .5],
+    draw(c, W, H){ mbGrad(c, W, H, ['#3a1c4d', '#a0446b', '#f08a5d', '#f9c98b'], 90); const g = c.createRadialGradient(W / 2, H * .7, 0, W / 2, H * .7, W * .3); g.addColorStop(0, 'rgba(255,230,170,.9)'); g.addColorStop(1, 'rgba(255,230,170,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+      mbMosque(c, W, H, H * .86, 'rgba(40,16,48,.92)'); } },
+  { id:'gulkari', n:'Gulkari', pal:{ text:'#4a1630', accent:'#b23a6a', sub:'#7a3a55' }, tf:'serif', box:[.14, .2, .72, .6],
+    draw(c, W, H){ mbGrad(c, W, H, ['#fff0f4', '#fde1ea'], 45); const r = mbRng(11);
+      [[0, 0], [W, 0], [0, H], [W, H]].forEach(([x, y])=>{ for(let i = 0; i < 9; i++){ const a = r() * 6.28, d = r() * W * .22, fx = x + Math.cos(a) * d, fy = y + Math.sin(a) * d; mbLeaf(c, fx, fy, W * .08, r() * 6.28, '#7fae7a'); mbFlower(c, fx + 20, fy + 10, W * (.04 + r() * .03), ['#e86f97', '#f2a5bd', '#d94c7d'][i % 3], '#f9d36b'); } });
+      mbFrame(c, W, H, W * .06, '#d98aa6', 3, 26); } },
+  { id:'sunehra', n:'Sunehra', pal:{ text:'#f8e7b4', accent:'#e2b74f', sub:'#cfc2a0' }, tf:'serif', box:[.14, .16, .72, .68],
+    draw(c, W, H){ mbGrad(c, W, H, ['#0d0d0d', '#1d1a14', '#0d0d0d'], 45); mbFrame(c, W, H, W * .05, '#c9a24a', 6, 0); mbFrame(c, W, H, W * .07, '#c9a24a', 2, 0);
+      const m = W * .07; [[m, m, 0], [W - m, m, Math.PI / 2], [W - m, H - m, Math.PI], [m, H - m, -Math.PI / 2]].forEach(([x, y, a])=> mbCorner(c, x, y, W * .14, a, '#c9a24a')); } },
+  { id:'marmar', n:'Marmar', pal:{ text:'#2b2b2b', accent:'#9c7a2b', sub:'#555' }, tf:'serif', box:[.14, .16, .72, .68],
+    draw(c, W, H){ mbGrad(c, W, H, ['#fbfaf7', '#ecebe6'], 30); const r = mbRng(5); c.lineCap = 'round';
+      for(let i = 0; i < 14; i++){ c.strokeStyle = `rgba(120,120,130,${.08 + r() * .14})`; c.lineWidth = 1 + r() * 3; c.beginPath(); let x = r() * W, y = r() * H; c.moveTo(x, y); for(let k = 0; k < 6; k++){ x += (r() - .3) * W * .25; y += (r() - .5) * H * .2; c.lineTo(x, y); } c.stroke(); }
+      mbFrame(c, W, H, W * .06, '#b8953f', 5, 0); mbFrame(c, W, H, W * .075, '#b8953f', 1.5, 0); } },
+  { id:'sahra', n:'Sahra', pal:{ text:'#fffaf0', accent:'#fff0c2', sub:'#fde8cf' }, tf:'serif', box:[.1, .1, .8, .5],
+    draw(c, W, H){ mbGrad(c, W, H, ['#e7834a', '#f2b267', '#f7d49b'], 90); c.fillStyle = 'rgba(255,248,220,.9)'; c.beginPath(); c.arc(W * .72, H * .62, W * .09, 0, 7); c.fill();
+      [['#d58a4e', .7], ['#c4733c', .78], ['#a95c2d', .87]].forEach(([col, b], i)=>{ c.fillStyle = col; c.beginPath(); c.moveTo(0, H); c.lineTo(0, H * b); c.bezierCurveTo(W * .3, H * (b - .06), W * .6, H * (b + .05), W, H * (b - .03 + i * .01)); c.lineTo(W, H); c.fill(); });
+      [[.16, .74, 1], [.24, .76, .8]].forEach(([fx, fy, k])=>{ const x = W * fx, y = H * fy; c.strokeStyle = '#5b3a1d'; c.lineWidth = W * .012 * k; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + 10, y - H * .08 * k, x + 4, y - H * .16 * k); c.stroke(); for(let i = 0; i < 6; i++) mbLeaf(c, x + 4, y - H * .16 * k, W * .1 * k, i * 1.05 + .3, '#4d6b2c'); }); } },
+  { id:'sabz', n:'Sabz', pal:{ text:'#163b22', accent:'#2f7d46', sub:'#3d5c45' }, tf:'serif', box:[.14, .18, .72, .64],
+    draw(c, W, H){ mbGrad(c, W, H, ['#eef8ee', '#d9f0dc'], 60); const r = mbRng(21);
+      for(let i = 0; i < 40; i++){ const edge = i % 4, x = edge === 0 ? r() * W * .15 : edge === 1 ? W - r() * W * .15 : r() * W, y = edge === 2 ? r() * H * .1 : edge === 3 ? H - r() * H * .1 : r() * H; mbLeaf(c, x, y, W * (.06 + r() * .06), r() * 6.28, ['#5fae6a', '#3f8f52', '#8cc98f'][i % 3]); } } },
+  { id:'sukoon', n:'Sukoon', pal:{ text:'#e9eef2', accent:'#bcd0dc', sub:'#a9b7c2' }, tf:'serif', box:[.12, .2, .76, .62],
+    draw(c, W, H){ mbGrad(c, W, H, ['#25313d', '#3a4a58', '#2b3946'], 90); c.globalAlpha = .12; c.fillStyle = '#fff'; for(let i = 0; i < 5; i++){ c.beginPath(); c.arc(W * (.2 + i * .15), H * (.15 + (i % 2) * .7), W * (.12 + i * .02), 0, 7); c.fill(); } c.globalAlpha = 1; mbFrame(c, W, H, W * .06, 'rgba(188,208,220,.5)', 2, 30); } },
+  { id:'raat', n:'Raat', pal:{ text:'#f6efff', accent:'#e7c6ff', sub:'#cfc0e6' }, tf:'serif', box:[.1, .3, .8, .6],
+    draw(c, W, H){ mbGrad(c, W, H, ['#1a0f33', '#3a1f66', '#24124a'], 90); c.save(); c.globalAlpha = .1; c.fillStyle = '#fff'; for(let i = -3; i <= 3; i++){ c.beginPath(); c.moveTo(W / 2, -H * .1); c.lineTo(W / 2 + i * W * .18 - W * .04, H); c.lineTo(W / 2 + i * W * .18 + W * .04, H); c.fill(); } c.restore();
+      const r = mbRng(9); for(let i = 0; i < 26; i++){ const x = r() * W, y = r() * H, s = W * (.01 + r() * .03); c.globalAlpha = .15 + r() * .25; c.fillStyle = '#e7c6ff'; c.beginPath(); c.arc(x, y, s, 0, 7); c.fill(); } c.globalAlpha = 1; mbCrescent(c, W * .5, H * .15, W * .08, '#f2e2ff'); } },
+  { id:'khatt', n:'Khatt', pal:{ text:'#fdf1e6', accent:'#f0c98a', sub:'#e5cfc0' }, tf:'serif', box:[.12, .22, .76, .6],
+    draw(c, W, H, occ){ mbGrad(c, W, H, ['#4a0f1c', '#6e1a2b', '#4a0f1c'], 45); c.save(); c.globalAlpha = .08; c.fillStyle = '#f0c98a'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.direction = 'rtl';
+      c.font = `700 ${W * .42}px "Scheherazade New", serif`; c.fillText('الله', W / 2, H * .5); c.restore(); mbFrame(c, W, H, W * .05, '#c99a4a', 3, 0); } },
+];
+
+/* ---------- state ---------- */
+const mbDraft = {};
+function mbS(){
+  const s = state.mubarak || (state.mubarak = { occ:'', design:'', size:'post', ar:true, wm:true });
+  if(s.from == null) s.from = state.mubarakName || '';
+  return s;
+}
+function mbAutoOcc(){
+  try{ const h = gregorianToHijri(new Date());
+    if(h.month === 9) return 'ramzan'; if(h.month === 10 && h.day <= 3) return 'fitr'; if(h.month === 12 && h.day >= 8 && h.day <= 13) return 'adha'; if(h.month === 1 && h.day <= 10) return 'hijri';
+    if(new Date().getDay() === 5) return 'juma'; }catch(e){}
+  return null;
+}
+const mbOcc = id=> MB_OCC.find(o=> o.id === id) || MB_OCC[0];
+const mbDes = id=> MB_DESIGNS.find(d=> d.id === id) || MB_DESIGNS[0];
+function mbCur(){ const S = mbS(), o = mbOcc(S.occ), d = mbDraft[o.id] || (mbDraft[o.id] = { title:L(o.t), msg:o.id === 'custom' ? '' : L(o.m), to:'' }); return { S, o, d, des:mbDes(S.design || o.d) }; }
+
+/* ---------- text layout ---------- */
+function mbWrap(c, txt, maxW){ const out = []; String(txt).split('\n').forEach(par=>{ let line = ''; par.split(/\s+/).filter(Boolean).forEach(w=>{ const t = line ? line + ' ' + w : w; if(c.measureText(t).width > maxW && line){ out.push(line); line = w; } else line = t; }); out.push(line); }); return out; }
+function mbDraw(cv, W, H, thumb){
+  const { S, o, d, des } = mbCur(), c = cv.getContext('2d'); cv.width = W; cv.height = H;
+  c.save(); des.draw(c, W, H, o); c.restore();
+  if(thumb) return;
+  const [bx, by, bw, bh] = des.box, X = W * bx, Y = H * by, BW = W * bw, BH = H * bh, P = des.pal, u = W / 1080;
+  const en = isEn(), lines = [];
+  if(S.ar !== false) lines.push({ t:o.ar, f:'700 {s}px "Scheherazade New", serif', s:66, col:P.accent, ar:true, gap:22 });
+  if(d.title) lines.push({ t:d.title, f:'800 {s}px Inter, sans-serif', s:72, col:P.text, gap:30 });
+  if(d.to) lines.push({ t:(en ? 'Dear ' : 'Pyare ') + d.to + ',', f:'italic 600 {s}px Inter, sans-serif', s:40, col:P.sub, gap:14 });
+  if(d.msg) lines.push({ t:d.msg, f:'500 {s}px Inter, sans-serif', s:40, col:P.text, gap:26, lh:1.4 });
+  if(S.from) lines.push({ t:'— ' + S.from, f:'700 {s}px Inter, sans-serif', s:42, col:P.accent, gap:0 });
+  let k = 1, blocks;
+  for(k = 1.3; k >= .45; k -= .05){
+    let tot = 0; blocks = lines.map(l=>{ const sz = l.s * k * u; c.font = l.f.replace('{s}', sz); c.direction = l.ar ? 'rtl' : 'ltr'; const w = mbWrap(c, l.t, BW), lh = sz * (l.lh || (l.ar ? 1.6 : 1.22)); const h = w.length * lh; tot += h + l.gap * k * u; return { l, w, sz, lh, h }; });
+    if(tot <= BH) break;
+  }
+  const total = blocks.reduce((a, b)=> a + b.h + b.l.gap * k * u, 0); let y = Y + Math.max(0, (BH - total) / 2);
+  c.textAlign = 'center'; c.textBaseline = 'top';
+  blocks.forEach(b=>{ c.font = b.l.f.replace('{s}', b.sz); c.fillStyle = b.l.col; c.direction = b.l.ar ? 'rtl' : 'ltr';
+    c.shadowColor = 'rgba(0,0,0,.18)'; c.shadowBlur = 6 * u;
+    b.w.forEach(t=>{ c.fillText(t, X + BW / 2, y + (b.lh - b.sz) / 2); y += b.lh; }); y += b.l.gap * k * u; c.shadowBlur = 0; });
+  if(S.wm !== false){ c.direction = 'ltr'; c.font = `600 ${24 * u}px Inter, sans-serif`; c.fillStyle = P.sub; c.globalAlpha = .7; c.fillText('Waqt24', W / 2, H - 52 * u); c.globalAlpha = 1; }
+}
+let mbFontsP = null;
+function mbFonts(){ if(!mbFontsP) mbFontsP = Promise.all(['700 40px "Scheherazade New"', '800 40px Inter', '500 40px Inter', 'italic 600 40px Inter'].map(f=> document.fonts ? document.fonts.load(f).catch(()=>{}) : 0)); return mbFontsP; }
+
+/* ---------- share ---------- */
+function mbText(){ const { S, o, d } = mbCur(); return [o.ar, d.title, d.to ? (isEn() ? 'Dear ' : 'Pyare ') + d.to + ',' : '', d.msg, S.from ? '— ' + S.from : ''].filter(Boolean).join('\n\n'); }
+function mbBlob(){ return new Promise(res=>{ const { S } = mbCur(), [W, H] = MB_SIZES[S.size] || MB_SIZES.post, cv = document.createElement('canvas'); mbDraw(cv, W, H); cv.toBlob(res, 'image/png'); }); }
+async function mbShare(dl){
+  await mbFonts(); const b = await mbBlob(); if(!b){ showToast(L({rur:'Card ban nahi saka', en:'Could not make the card'})); return; }
+  const name = 'waqt24-' + mbCur().o.id + '.png', file = new File([b], name, { type:'image/png' });
+  if(!dl && navigator.canShare && navigator.canShare({ files:[file] })){ try{ await navigator.share({ files:[file], title:'Waqt24' }); return; }catch(e){ if(e && e.name === 'AbortError') return; } }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=> URL.revokeObjectURL(a.href), 4000);
+  showToast(L({rur:'Card download ho gaya', en:'Card downloaded'}), '✅');
+}
+
+/* ---------- screen ---------- */
+let mbTimer = 0;
+function mbRedraw(now){ clearTimeout(mbTimer); const f = ()=>{ const cv = document.getElementById('mbkCv'); if(!cv) return; const { S } = mbCur(), [W, H] = MB_SIZES[S.size] || MB_SIZES.post; mbDraw(cv, W, H); }; if(now) f(); else mbTimer = setTimeout(f, 150); }
+function mbThumbs(){ document.querySelectorAll('.mbk-des canvas').forEach(cv=>{ const S = mbS(), keep = S.design; S.design = cv.dataset.d; mbDraw(cv, 120, 150, true); S.design = keep; }); }
 function renderMubarak(){
+  const S = mbS(); if(!S.occ){ S.occ = mbAutoOcc() || 'juma'; }
+  const { o, d, des } = mbCur(), esc = v=> String(v || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
   document.getElementById('detailTitle').textContent = L({ rur:'Mubarak Cards', en:'Greeting Cards' });
-  document.getElementById('detailBody').innerHTML = `
-    <div class="aad-intro">${L({ rur:'Apne apnon ko mubarakbad bhejein. Card chuniye, chahein to apna naam likhein, phir Share dabayein. Card ka look (Noor, Raat, Sabz) share karte waqt badal sakte hain.', en:'Send greetings to your loved ones. Pick a card, add your name if you like, then tap Share. You can change the look when you share.' })}</div>
-    <div class="mb-name"><input id="mbName" type="text" maxlength="30" placeholder="${L({ rur:'Aapka naam (zaroori nahi)', en:'Your name (optional)' })}" value="${mubarakNameVal().replace(/"/g, '&quot;')}"></div>
-    <div class="mb-list">${MUBARAK_CARDS.map((c,i)=>`<div class="mb-card" data-i="${i}">
-      <div class="dua-scene">${sceneByKey(c.scene)}</div>
-      <div class="mb-body"><div class="mb-ar arabic">${c.ar}</div><div class="mb-t">${c.ic} ${c.title}</div><div class="mb-w">${c.wish}</div>
-      <button class="backup-btn mb-share" data-i="${i}">${SHARE_SVG} ${L({ rur:'Share karein', en:'Share' })}</button></div>
-    </div>`).join('')}</div>`;
-  const inp = document.getElementById('mbName');
-  inp.oninput = ()=>{ state.mubarakName = inp.value; saveState(); };
-  document.querySelectorAll('.mb-share').forEach(b=>{ b.onclick = ()=> mubarakShare(MUBARAK_CARDS[+b.dataset.i]); });
+  const body = document.getElementById('detailBody');
+  body.innerHTML = `
+    <div class="mbk-prev"><canvas id="mbkCv" aria-label="${L({rur:'Card ka preview', en:'Card preview'})}"></canvas></div>
+    <div class="mbk-sec">${L({rur:'Mauqa', en:'Occasion'})}</div>
+    <div class="mbk-chips">${MB_OCC.map(x=> `<button type="button" data-o="${x.id}" class="${x.id === o.id ? 'on' : ''}">${x.ic} ${L(x.t).replace(/ Mubarak$/, '')}</button>`).join('')}</div>
+    <div class="mbk-sec">${L({rur:'Design', en:'Design'})}</div>
+    <div class="mbk-des">${MB_DESIGNS.map(x=> `<button type="button" data-d="${x.id}" class="${x.id === des.id ? 'on' : ''}"><canvas data-d="${x.id}" width="120" height="150"></canvas><span>${x.n}</span></button>`).join('')}</div>
+    <div class="mbk-sec">${L({rur:'Size', en:'Size'})}</div>
+    <div class="mbk-seg">${Object.keys(MB_SIZES).map(k=> `<button type="button" data-z="${k}" class="${k === (S.size || 'post') ? 'on' : ''}">${L(MB_SIZES[k][2])}</button>`).join('')}</div>
+    <div class="mbk-form">
+      <label>${L({rur:'Kisko (zaroori nahi)', en:'To (optional)'})}<input id="mbkTo" maxlength="40" value="${esc(d.to)}" placeholder="${L({rur:'Jaise: Ammi, Ahmed Bhai', en:'e.g. Mum, Ahmed'})}"></label>
+      <label>${L({rur:'Title', en:'Title'})}<input id="mbkTitle" maxlength="60" value="${esc(d.title)}"></label>
+      <label>${L({rur:'Paigham', en:'Message'})}<textarea id="mbkMsg" rows="4" maxlength="400">${esc(d.msg)}</textarea></label>
+      <button type="button" class="mbk-reset" id="mbkReset">↺ ${L({rur:'Asal paigham', en:'Original text'})}</button>
+      <label>${L({rur:'Aapka naam', en:'Your name'})}<input id="mbkFrom" maxlength="40" value="${esc(S.from)}" placeholder="${L({rur:'Zaroori nahi', en:'Optional'})}"></label>
+      <div class="mbk-tg"><label><input type="checkbox" id="mbkAr" ${S.ar !== false ? 'checked' : ''}> ${L({rur:'Arabi dua dikhayein', en:'Show Arabic'})}</label><label><input type="checkbox" id="mbkWm" ${S.wm !== false ? 'checked' : ''}> ${L({rur:'"Waqt24" naam', en:'"Waqt24" mark'})}</label></div>
+    </div>
+    <div class="mbk-btns"><button type="button" class="backup-btn" id="mbkShare">${SHARE_SVG} ${L({rur:'Share', en:'Share'})}</button><button type="button" class="backup-btn" id="mbkDl">⬇️ ${L({rur:'Download', en:'Download'})}</button><button type="button" class="backup-btn" id="mbkTxt">📝 ${L({rur:'Sirf text', en:'Text only'})}</button></div>
+    ${o.id === 'taziyat' || o.id === 'sehat' ? `<div class="backup-note">${o.id === 'sehat' ? L({rur:'Arabi dua: Sahih al-Bukhari 3616 (Nabi ﷺ bimar ki iyadat par kehte).', en:'Arabic du\u2019a: Sahih al-Bukhari 3616 (said by the Prophet ﷺ when visiting the sick).'}) : L({rur:'Arabi: Qur\u2019an 2:156.', en:'Arabic: Qur\u2019an 2:156.'})}</div>` : ''}
+    <div class="backup-note">${L({rur:'Card sirf aapke phone par banta hai.', en:'The card is made on your phone only.'})}</div>`;
+  const redo = ()=>{ const y = body.scrollTop; renderMubarak(); body.scrollTop = y; };
+  body.querySelectorAll('[data-o]').forEach(b=> b.onclick = ()=>{ S.occ = b.dataset.o; S.design = ''; saveState(); buzz('tap'); redo(); });
+  body.querySelectorAll('.mbk-des [data-d]').forEach(b=> b.onclick = ()=>{ if(b.tagName !== 'BUTTON') return; S.design = b.dataset.d; saveState(); buzz('tap'); body.querySelectorAll('.mbk-des button').forEach(x=> x.classList.toggle('on', x === b)); mbRedraw(true); });
+  body.querySelectorAll('[data-z]').forEach(b=> b.onclick = ()=>{ S.size = b.dataset.z; saveState(); buzz('tap'); body.querySelectorAll('[data-z]').forEach(x=> x.classList.toggle('on', x === b)); mbRedraw(true); });
+  const bind = (id, fn)=>{ const e = document.getElementById(id); e.oninput = ()=>{ fn(e.value); mbRedraw(); }; };
+  bind('mbkTo', v=> d.to = v.trim()); bind('mbkTitle', v=> d.title = v); bind('mbkMsg', v=> d.msg = v);
+  bind('mbkFrom', v=>{ S.from = v.trim(); state.mubarakName = S.from; saveState(); });
+  document.getElementById('mbkReset').onclick = ()=>{ d.title = L(o.t); d.msg = o.id === 'custom' ? '' : L(o.m); redo(); };
+  document.getElementById('mbkAr').onchange = e=>{ S.ar = e.target.checked; saveState(); mbRedraw(true); };
+  document.getElementById('mbkWm').onchange = e=>{ S.wm = e.target.checked; saveState(); mbRedraw(true); };
+  document.getElementById('mbkShare').onclick = ()=> mbShare(false);
+  document.getElementById('mbkDl').onclick = ()=> mbShare(true);
+  document.getElementById('mbkTxt').onclick = ()=> shareText(mbText());
+  mbThumbs(); mbRedraw(true);
+  mbFonts().then(()=>{ if(document.getElementById('mbkCv')) mbRedraw(true); });
+  try{ const on = body.querySelector('.mbk-chips .on'); if(on) on.scrollIntoView({ block:'nearest', inline:'center' }); const dn = body.querySelector('.mbk-des .on'); if(dn) dn.scrollIntoView({ block:'nearest', inline:'center' }); }catch(e){}
 }

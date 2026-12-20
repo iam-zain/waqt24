@@ -4264,3 +4264,16 @@ body.calm .qs-arc, body.calm .qs-ping{ animation:none; }
 .mf-learn summary small{ color:var(--sub); font-weight:500; }
 .mf-term{ padding:10px 0; border-top:1px solid var(--line); } .mf-term b{ font-size:14px; } .mf-term p{ margin:4px 0 0; font-size:13.5px; line-height:1.55; }
 .mf-ref{ font-size:12px; color:var(--sub); margin:4px 0 10px; }
+.mbk-prev{ display:flex; justify-content:center; margin:0 0 12px; } .mbk-prev canvas{ max-width:100%; max-height:52vh; width:auto; height:auto; border-radius:14px; box-shadow:0 8px 24px -12px rgba(0,0,0,.5); }
+.mbk-sec{ font-size:13px; font-weight:700; color:var(--sub); margin:12px 0 6px; }
+.mbk-chips, .mbk-des{ display:flex; gap:8px; overflow-x:auto; padding-bottom:4px; scrollbar-width:none; } .mbk-chips::-webkit-scrollbar, .mbk-des::-webkit-scrollbar{ display:none; }
+.mbk-chips button, .mbk-seg button{ flex:0 0 auto; height:36px; padding:0 12px; border-radius:18px; border:1px solid var(--line); background:var(--card2); color:var(--text); font:inherit; font-size:13px; font-weight:600; white-space:nowrap; }
+.mbk-chips button.on, .mbk-seg button.on{ background:var(--accent); border-color:var(--accent); color:var(--fardText, #fff); }
+.mbk-des button{ flex:0 0 auto; padding:4px; border-radius:12px; border:2px solid transparent; background:none; color:var(--text); font:inherit; font-size:12px; display:flex; flex-direction:column; align-items:center; gap:3px; }
+.mbk-des button.on{ border-color:var(--accent); } .mbk-des canvas{ width:60px; height:75px; border-radius:8px; display:block; pointer-events:none; }
+.mbk-seg{ display:flex; gap:8px; }
+.mbk-form{ display:flex; flex-direction:column; gap:10px; margin-top:14px; } .mbk-form label{ display:flex; flex-direction:column; gap:4px; font-size:13px; color:var(--sub); }
+.mbk-form input:not([type=checkbox]), .mbk-form textarea{ font:inherit; font-size:15px; color:var(--text); background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 12px; }
+.mbk-reset{ align-self:flex-end; background:none; border:none; color:var(--accent); font:inherit; font-size:13px; font-weight:700; margin-top:-6px; }
+.mbk-tg{ display:flex; gap:16px; flex-wrap:wrap; } .mbk-tg label{ flex-direction:row; align-items:center; gap:6px; color:var(--text); }
+.mbk-btns{ display:flex; gap:8px; margin:16px 0 10px; } .mbk-btns .backup-btn{ flex:1; justify-content:center; }
