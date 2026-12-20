@@ -4288,7 +4288,7 @@ html[data-palette="qahwa"][data-tone="light"][data-mode="fixed"]{ --bg:#fbf8f4; 
 html[data-palette="crimson"][data-tone="dark"][data-mode="ambient"]{ --accent:#FF6650; --fard:#FF6650; --accentInk:#FF6650; } /* #FF2500 is too dark on the Waqti dusk/night cards */
 
 /* Deegar: Theme + colour circles right under Settings; buttons and circles share the same left/right edges */
-.theme-quick{ margin:4px 14px 8px; padding:14px; border:1px solid var(--line); border-radius:14px; background:var(--card); }
+.theme-quick{ margin:0 14px 8px; padding:14px; border:1px solid var(--line); border-radius:14px; background:var(--card); }
 .theme-quick .section-title{ padding:0 0 10px; margin:0; }
 .theme-quick .theme-row{ padding:0 0 14px; }
 .theme-quick .pal-lbl{ padding:0 0 8px; }
@@ -4297,7 +4297,7 @@ html[data-palette="crimson"][data-tone="dark"][data-mode="ambient"]{ --accent:#F
 .theme-quick .pal-hint{ padding:10px 0 0; }
 .theme-quick .theme-row button{ padding:10px 4px; white-space:nowrap; display:flex; align-items:center; justify-content:center; gap:5px; }
 .theme-row #themeWaqti{ order:-1; }
-#tab-more .more-list:has(+ .theme-quick){ padding-bottom:6px; }
+#tab-more .more-list:has(+ .theme-quick){ padding-bottom:0; }
 .theme-quick .section-title{ display:flex; align-items:center; gap:8px; }
 .tq-i{ order:1; flex:0 0 auto; width:22px; height:22px; border-radius:50%; border:1.5px solid var(--sub); background:none; color:var(--sub); font:700 12px/1 Georgia, serif; font-style:italic; padding:0; cursor:pointer; }
 .tq-i.on{ background:var(--accent); border-color:var(--accent); color:var(--fardText, #fff); }
