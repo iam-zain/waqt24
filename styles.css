@@ -4316,3 +4316,4 @@ html[data-palette="crimson"][data-tone="dark"][data-mode="ambient"]{ --accent:#F
 #tab-more > .more-list{ padding-bottom:0; } /* section gaps on Deegar ~ same as Ma'rifat */
 .mbk-ay{ display:flex; align-items:center; gap:8px; font-size:13px; color:var(--sub); } .mbk-ay span{ flex:1; min-width:0; }
 .mbk-ay button{ height:34px; padding:0 12px; border-radius:17px; border:1px solid var(--line); background:var(--card2); color:var(--text); font:inherit; font-size:13px; font-weight:700; white-space:nowrap; }
+.mbk-msgbtns{ display:flex; justify-content:space-between; gap:10px; margin-top:-6px; } .mbk-msgbtns .mbk-reset{ margin:0; } .mbk-msgbtns .mbk-reset:only-child{ margin-left:auto; }

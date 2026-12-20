@@ -33,9 +33,49 @@ const MB_OCC = [
   { id:'shukriya',ic:'🌷', d:'girih',  t:{rur:'Shukriya', en:'Thank you'}, ar:'جَزَاكَ اللّٰهُ خَيْرًا',
     m:{rur:'JazakAllahu khairan. Allah aapko is bhalai ka behtareen badla de.', en:'JazakAllahu khairan. May Allah reward you with the best for this kindness.'} },
   { id:'hausla', ic:'✨', d:'noor', t:{rur:'Hausla', en:'Hope'}, ar:'', ayah:true, m:{rur:'', en:''} },
-  { id:'custom', ic:'✍️', d:'marmar',  t:{rur:'Assalamu Alaikum', en:'Assalamu Alaikum'}, ar:'السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللّٰهِ وَبَرَكَاتُهُ',
+  { id:'salam',  ic:'🤝', d:'marmar',  t:{rur:'Assalamu Alaikum', en:'Assalamu Alaikum'}, ar:'السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللّٰهِ وَبَرَكَاتُهُ',
+    m:{rur:'Assalamu Alaikum wa Rahmatullahi wa Barakatuh: aap par salamti ho, aur Allah ki rehmat aur uski barkatein.', en:'Assalamu Alaikum wa Rahmatullahi wa Barakatuh: peace be upon you, and the mercy of Allah and His blessings.'} },
+  { id:'jawab',  ic:'💬', d:'girih',   t:{rur:'Wa Alaikum Assalam', en:'Wa Alaikum Assalam'}, ar:'وَعَلَيْكُمُ السَّلَامُ وَرَحْمَةُ اللّٰهِ وَبَرَكَاتُهُ',
+    m:{rur:'Wa Alaikum Assalam wa Rahmatullahi wa Barakatuh: aur aap par bhi salamti ho, aur Allah ki rehmat aur uski barkatein.', en:'Wa Alaikum Assalam wa Rahmatullahi wa Barakatuh: and upon you be peace, and the mercy of Allah and His blessings.'} },
+  { id:'custom', ic:'✍️', d:'marmar',  t:{rur:'Apna Paigham', en:'Your message'}, ar:'بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ',
     m:{rur:'Apna paigham yahan likhein.', en:'Write your message here.'} },
 ];
+/* more message templates per occasion (the first one is the occasion's own m); plain du'a wording, no new claims */
+const MB_ALT = {
+  juma:[{rur:'Juma Mubarak! Allah aapke is hafte ko khair aur barkat se bhar de, aur hum sab ko Juma ki qadr karne wala banaye.', en:'Jumu\u2019ah Mubarak! May Allah fill your week with good and blessing and make us value Friday.'},
+        {rur:'Is Juma ki duaon mein aapko yaad rakha hai. Allah aapki har jaiz murad poori farmaye.', en:'You are in my du\u2019as this Friday. May Allah grant every good wish of yours.'},
+        {rur:'Durood ki kasrat, Surah Kahf ki tilawat aur duaon ka din. Allah hamein in sab ki taufeeq de. Juma Mubarak!', en:'A day for salawat, Surah al-Kahf and du\u2019a. May Allah help us do them all. Jumu\u2019ah Mubarak!'}],
+  ramzan:[{rur:'Ramzan ka chaand Mubarak! Allah aapko roze, taraweeh aur tilawat ki poori taufeeq de.', en:'Ramzan Mubarak! May Allah help you with the fasts, taraweeh and recitation.'},
+          {rur:'Yeh Ramzan aapke ghar mein sukoon, dil mein noor aur zindagi mein barkat laaye.', en:'May this Ramzan bring peace to your home, light to your heart and blessing to your life.'},
+          {rur:'Apni duaon mein mujhe bhi yaad rakhiyega. Ramzan Mubarak!', en:'Please remember me in your du\u2019as. Ramzan Mubarak!'}],
+  fitr:[{rur:'Eid Mubarak! Allah aapki khushiyon ko hamesha qaim rakhe aur har din Eid jaisa roshan banaye.', en:'Eid Mubarak! May Allah keep your joy lasting and make every day bright.'},
+        {rur:'Roze aap ke, ibadat aap ki, aur ab inaam ka din. Allah sab qabool farmaye. Eid Mubarak!', en:'Your fasts and worship are done; now the day of reward. May Allah accept it all. Eid Mubarak!'},
+        {rur:'Aapko aur aapke poore ghar walon ko dil se Eid-ul-Fitr ki mubarakbad.', en:'Heartfelt Eid al-Fitr greetings to you and all your family.'}],
+  adha:[{rur:'Eid-ul-Azha Mubarak! Allah hamein Hazrat Ibrahim (AS) ki tarah apni raah mein qurbani ka jazba de.', en:'Eid al-Azha Mubarak! May Allah give us the spirit of sacrifice of Ibrahim (AS).'},
+        {rur:'Aapki qurbani qabool ho, ghar mein barkat ho, aur dil mein taqwa ho. Eid Mubarak!', en:'May your sacrifice be accepted, your home blessed and your heart full of taqwa. Eid Mubarak!'}],
+  hijri:[{rur:'Naya saal, nayi niyyat: Allah hamein pichhli galtiyon se seekhne aur aage behtar banne ki taufeeq de.', en:'New year, new intention: may Allah help us learn from the past and do better ahead.'},
+         {rur:'Muharram ka mahina Mubarak. Allah is saal ko aapke liye aman aur bhalai ka saal banaye.', en:'A blessed Muharram. May Allah make this a year of peace and goodness for you.'}],
+  hajj:[{rur:'Mubarak ho! Allah aapko safar mein aasaani de, aur wapas aakar humare liye bhi dua kijiyega.', en:'Congratulations! May Allah make your journey easy; please pray for us too.'}],
+  umrah:[{rur:'Umrah ka safar Mubarak! Allah aapki har dua qabool kare, aur humein bhi apni duaon mein yaad rakhiyega.', en:'A blessed Umrah journey! May Allah accept every du\u2019a of yours; please remember us too.'}],
+  nikah:[{rur:'Nikah Mubarak! Allah aap dono ke beech mohabbat, rehmat aur sukoon hamesha qaim rakhe.', en:'Nikah Mubarak! May Allah keep love, mercy and tranquillity between you always.'},
+         {rur:'Allah is rishte ko dunya aur aakhirat dono mein aap dono ke liye khair ka zariya banaye.', en:'May Allah make this bond a source of good for you both in this world and the next.'}],
+  baby:[{rur:'MashaAllah! Allah is nanhe mehmaan ko nek, sehatmand aur aankhon ki thandak banaye.', en:'MashaAllah! May Allah make the little one righteous, healthy and a joy to your eyes.'},
+        {rur:'Ghar mein nayi roshni Mubarak ho. Allah maa aur bachche dono ko sehat aur aafiyat de.', en:'Congratulations on the new light in your home. May Allah give health and well-being to mother and child.'}],
+  khatam:[{rur:'MashaAllah, Qur\u2019an mukammal! Allah is ko aapke liye noor banaye aur baar baar khatam ki taufeeq de.', en:'MashaAllah, the Qur\u2019an completed! May Allah make it a light for you and help you complete it again and again.'}],
+  kamyabi:[{rur:'Bahut bahut Mubarak! Yeh aapki mehnat aur Allah ka fazl hai. Aage bhi aisi hi kamyabiyan milti rahein.', en:'Many congratulations! Your hard work and Allah\u2019s grace. May more success follow.'},
+           {rur:'MashaAllah! Allah is kamyabi ko aapke liye shukr aur aage ki bhalai ka zariya banaye.', en:'MashaAllah! May Allah make this success a means of gratitude and of more good ahead.'}],
+  sehat:[{rur:'Aapki jald sehatyabi ki dua kar raha/rahi hoon. Allah aapko shifa-e-kamila ata farmaye.', en:'Praying for your quick recovery. May Allah grant you complete healing.'},
+         {rur:'Fikr na kijiye, Allah behtar karne wala hai. Aaraam kijiye, hum sab aapke liye dua kar rahe hain.', en:'Do not worry, Allah is the One who makes things better. Rest well; we are all praying for you.'}],
+  taziyat:[{rur:'Is dukh ki ghadi mein hum aapke saath hain. Allah marhoom ko Jannat-ul-Firdaus mein jagah de.', en:'We are with you in this sorrow. May Allah grant the deceased a place in Jannat al-Firdaus.'},
+           {rur:'Allah aap sab ke dilon ko sukoon de aur is sadme ko sehne ki taqat ata farmaye.', en:'May Allah give peace to your hearts and the strength to bear this loss.'}],
+  shukriya:[{rur:'Aapka bahut shukriya! Aapki madad kabhi nahi bhoolunga/bhoolungi. Allah aapko iska ajr de.', en:'Thank you so much! I will never forget your help. May Allah reward you.'},
+            {rur:'Shukriya, aapne jo kiya woh dil ko chhoo gaya. Allah aapki zindagi aasaan farmaye.', en:'Thank you; what you did touched my heart. May Allah make your life easy.'}],
+  salam:[{rur:'Assalamu Alaikum! Ummeed hai aap khairiyat se honge. Allah aapko hamesha salamat rakhe.', en:'Assalamu Alaikum! Hope you are well. May Allah always keep you safe.'}],
+  jawab:[{rur:'Wa Alaikum Assalam! Aapke salam ka shukriya. Allah aapko bhi hamesha salamat aur khush rakhe.', en:'Wa Alaikum Assalam! Thank you for your salam. May Allah keep you safe and happy too.'}],
+};
+const mbAlt = {};
+function mbMsgs(o){ return o.ayah ? [o.m] : [o.m].concat(MB_ALT[o.id] || []); }
+function mbMsg(o){ if(o.id === 'custom') return ''; const a = mbMsgs(o); return L(a[((mbAlt[o.id] || 0) % a.length + a.length) % a.length]); }
 const MB_SIZES = { post:[1080, 1350, {rur:'Post 4:5', en:'Post 4:5'}], sq:[1080, 1080, {rur:'Square', en:'Square'}], status:[1080, 1920, {rur:'Status 9:16', en:'Status 9:16'}] };
 
 /* Hausla: short Qur'an ayaat of hope, patience and forgiveness (refs from simplyislam.academy's list).
@@ -154,7 +194,7 @@ const mbDes = id=> MB_DESIGNS.find(d=> d.id === id) || MB_DESIGNS[0];
 function mbCur(){ const S = mbS(); let o = mbOcc(S.occ);
   if(o.ayah){ const x = mbAy.cache[mbAyKey().k]; o = Object.assign({}, o, { ar:x ? x.ar : '', m:{ rur:x ? x.mean : '', en:x ? x.mean : '' }, ref:x ? x.ref : '' }); }
   const dk = o.ayah ? 'hausla:' + mbAyKey().k : o.id;
-  const fresh = { title:L(o.t), msg:o.id === 'custom' ? '' : L(o.m), to:'' };
+  const fresh = { title:L(o.t), msg:mbMsg(o), to:'' };
   const d = (o.ayah && !o.ref) ? fresh : (mbDraft[dk] || (mbDraft[dk] = fresh));   /* ayah not loaded yet: don't keep an empty draft */
   return { S, o, d, des:mbDes(S.design || o.d) }; }
 
@@ -235,7 +275,7 @@ function renderMubarak(){
       <label>${L({rur:'Title', en:'Title'})}<input id="mbkTitle" maxlength="60" value="${esc(d.title)}"></label>
       <label>${L({rur:'Paigham', en:'Message'})}<textarea id="mbkMsg" rows="4" maxlength="400">${esc(d.msg)}</textarea></label>
       ${o.ayah ? `<div class="mbk-ay"><span>📖 ${o.ref || L({rur:'Ayat load ho rahi hai…', en:'Loading the ayah…'})}</span><button type="button" id="mbkAyPrev" aria-label="${L({rur:'Pichhli ayat', en:'Previous ayah'})}">‹</button><button type="button" id="mbkAyNext">${L({rur:'Doosri ayat', en:'Another ayah'})} ›</button></div>` : ''}
-      <button type="button" class="mbk-reset" id="mbkReset">↺ ${L({rur:'Asal paigham', en:'Original text'})}</button>
+      <div class="mbk-msgbtns">${!o.ayah && mbMsgs(o).length > 1 ? `<button type="button" class="mbk-reset" id="mbkNext">${L({rur:'Doosra paigham', en:'Another message'})} (${((mbAlt[o.id] || 0) % mbMsgs(o).length) + 1}/${mbMsgs(o).length}) ›</button>` : ''}<button type="button" class="mbk-reset" id="mbkReset">↺ ${L({rur:'Asal paigham', en:'Original text'})}</button></div>
       <label>${L({rur:'Aapka naam', en:'Your name'})}<input id="mbkFrom" maxlength="40" value="${esc(S.from)}" placeholder="${L({rur:'Zaroori nahi', en:'Optional'})}"></label>
       <div class="mbk-tg"><label><input type="checkbox" id="mbkAr" ${S.ar !== false ? 'checked' : ''}> ${L({rur:'Arabi dua dikhayein', en:'Show Arabic'})}</label><label><input type="checkbox" id="mbkWm" ${S.wm !== false ? 'checked' : ''}> ${L({rur:'"Waqt24" naam', en:'"Waqt24" mark'})}</label></div>
     </div>
@@ -255,7 +295,8 @@ function renderMubarak(){
     document.getElementById('mbkAyNext').onclick = ()=> go(1); document.getElementById('mbkAyPrev').onclick = ()=> go(-1);
     if(!mbAy.cache[mbAyKey().k]) mbAyLoad().then(()=>{ if(document.getElementById('mbkCv')) redo(); }).catch(()=>{});
   }
-  document.getElementById('mbkReset').onclick = ()=>{ d.title = L(o.t); d.msg = o.id === 'custom' ? '' : L(o.m); redo(); };
+  document.getElementById('mbkReset').onclick = ()=>{ d.title = L(o.t); d.msg = mbMsg(o); redo(); };
+  const nx = document.getElementById('mbkNext'); if(nx) nx.onclick = ()=>{ mbAlt[o.id] = (mbAlt[o.id] || 0) + 1; d.msg = mbMsg(o); buzz('tap'); redo(); };
   document.getElementById('mbkAr').onchange = e=>{ S.ar = e.target.checked; saveState(); mbRedraw(true); };
   document.getElementById('mbkWm').onchange = e=>{ S.wm = e.target.checked; saveState(); mbRedraw(true); };
   document.getElementById('mbkShare').onclick = ()=> mbShare(false);
