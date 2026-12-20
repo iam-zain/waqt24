@@ -615,14 +615,16 @@ const PALETTES = [
   { k:'rose', n:'Gulaab', sw:['#F57BC9','#B5177A'] },
   { k:'crimson', n:'Laal', sw:['#FF2500','#C81D00'] },
   { k:'orange', n:'Narangi', sw:['#FF9500','#A15200'] },
-  { k:'gold', n:'Sunehri', sw:['#FEDD2D','#846500'] },
   { k:'qahwa', n:'Qahwa', sw:['#E0A878','#875634'] },
+  { k:'gold', n:'Sunehri', sw:['#FEDD2D','#846500'] },
   { k:'graphite', n:'Raakh', sw:['#C9CCD6','#3E4350'] }
 ];
 /* the old blue "Original" swatch was removed: anyone still on it moves to Samundar */
-try{ if(state.palette === 'default'){ state.palette = 'ocean'; saveState(); } }catch(e){}
+try{ if(state.palette === 'default'){ state.palette = 'olive'; saveState(); } }catch(e){}
 /* Samundar is now the default colour: move everyone who was still on the old default once (they can pick Original again) */
-try{ if(!state.palMig){ state.palMig = 1; if(!state.palette || state.palette === 'default') state.palette = 'ocean'; saveState(); } }catch(e){}
+try{ if(!state.palMig){ state.palMig = 1; if(!state.palette || state.palette === 'default') state.palette = 'olive'; saveState(); } }catch(e){}
+/* Zaitooni (first in the list) is the default now: beta users still on the old default Samundar move once */
+try{ if((state.palMig || 0) < 2){ if(!state.palette || state.palette === 'ocean' || state.palette === 'default') state.palette = 'olive'; state.palMig = 2; saveState(); } }catch(e){}
 const LIGHT_THEMES = ['light','waqt-morning','waqt-bright','waqt-dim'];
 /* text colour that is readable on the current accent: dark or white, whichever has the higher contrast */
 function applyOnAccent(){
