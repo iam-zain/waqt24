@@ -11,12 +11,15 @@
   };
   let idle = 0;
   const update = ()=>{
-    const s = scroller(), on = !!s && s.scrollTop > 320;
+    const s = scroller(); if(!s){ btn.classList.remove('show'); return; }
+    /* only while scrolling UP (wanting to go back up), so it never sits on top of content you are reading downward */
+    const y = s.scrollTop; if(s._ttLast == null){ s._ttLast = y; return; } const last = s._ttLast; if(Math.abs(y - last) <= 2 && y > 320) return; const up = y < last; s._ttLast = y;
+    const on = y > 320 && up;
     btn.classList.toggle('show', on);
     clearTimeout(idle);
-    if(on) idle = setTimeout(()=> btn.classList.remove('show'), 2000); /* hide after 2 s without scrolling or touching */
+    if(on) idle = setTimeout(()=> btn.classList.remove('show'), 1600); /* hide after 2 s without scrolling or touching */
   };
   document.addEventListener('scroll', e=>{ const t = e.target; if(t && t.nodeType === 1 && (t.id === 'detailBody' || t.classList.contains('screen'))) update(); }, true);
-  document.addEventListener('click', e=>{ if(e.target.closest && e.target.closest('#toTopBtn')) return; setTimeout(update, 120); }, true);
+  document.addEventListener('click', e=>{ if(e.target.closest && e.target.closest('#toTopBtn')) return; btn.classList.remove('show'); }, true);
   btn.onclick = e=>{ e.stopPropagation(); const s = scroller(); if(s) s.scrollTo({ top:0, behavior:'smooth' }); };
 })();

@@ -588,7 +588,7 @@ function showUpdateBanner(){
   const el = document.createElement('div');
   el.id = 'updateBanner';
   el.setAttribute('role','status');
-  el.innerHTML = `<span>🔄 ${L({rur:'Naya version tayyar hai', en:'A new version is ready'})}</span><button id="updateNow">${L({rur:'Abhi update karein', en:'Update now'})}</button><button id="updateLater" class="ghost" aria-label="${L({rur:'Baad mein', en:'Later'})}">✕</button>`;
+  el.innerHTML = `<span>🔄 ${L({rur:'Naye version ke liye', en:'New version:'})}</span><button id="updateNow">${L({rur:'Reload Karein', en:'Reload'})}</button><button id="updateLater" class="ghost" aria-label="${L({rur:'Baad mein', en:'Later'})}">✕</button>`;
   document.body.appendChild(el);
   document.getElementById('updateNow').onclick = ()=> applyUpdate();
   document.getElementById('updateLater').onclick = ()=> el.remove();

@@ -4317,3 +4317,8 @@ html[data-palette="crimson"][data-tone="dark"][data-mode="ambient"]{ --accent:#F
 .mbk-ay{ display:flex; align-items:center; gap:8px; font-size:13px; color:var(--sub); } .mbk-ay span{ flex:1; min-width:0; }
 .mbk-ay button{ height:34px; padding:0 12px; border-radius:17px; border:1px solid var(--line); background:var(--card2); color:var(--text); font:inherit; font-size:13px; font-weight:700; white-space:nowrap; }
 .mbk-msgbtns{ display:flex; justify-content:space-between; gap:10px; margin-top:-6px; } .mbk-msgbtns .mbk-reset{ margin:0; } .mbk-msgbtns .mbk-reset:only-child{ margin-left:auto; }
+.to-top{ width:38px; height:38px; border-width:2px; } .to-top.show{ opacity:.92; } .to-top svg{ width:20px; height:20px; }
+#cardsBtn.roza-mini.on{ background:var(--accent); border-color:var(--accent); } /* Show Cards is not a Roza switch: theme colour */
+/* on/off switches follow the theme colour; only the Roza switches keep the Roza purple */
+.roza-mini.on{ background:var(--accent); border-color:var(--accent); }
+#rozaMiniBtn.roza-mini.on, #calRozaBtn.roza-mini.on{ background:var(--roza); border-color:var(--roza); }
