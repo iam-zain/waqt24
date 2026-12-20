@@ -8007,7 +8007,7 @@ document.querySelectorAll('.more-item').forEach(item=>{
     else if(which==='prophetNames') renderNamesList('prophet');
     else if(which==='khaasShabd') renderKhaasShabd();
     else if(which==='dailyWord') renderDailyWord();
-    else if(which==='aaj') renderAaj();
+    else if(which==='aaj'){ aajBack = 0; renderAaj(); }
     else if(which==='bookmarks') renderBookmarks();
     else if(which==='qaza') renderQaza();
     else if(which==='howto') renderHowTo();
@@ -16969,6 +16969,7 @@ function renderMaafScreen(){
       <button type="button" class="mf-hist-t" id="mfHistT" aria-expanded="${mfHistOpen}"><span>📋 ${L({rur:'Tareekhen aur history', en:'Dates and history'})} <small>(${M.periods.length})</small></span><span class="cr-chev" aria-hidden="true"></span></button>
       <div class="mf-hist-b">${maafHistoryHtml(cur)}</div>
     </div>
+    ${maafLearnHtml()}
     <div class="backup-note">${L({rur:'Haiz aur nifaas ke dino mein namaz maaf hai aur uski qaza nahi hoti; Ramzan ke jo roze chhoot jaayein unki qaza baad mein rakhi jaati hai. Paak hone ka waqt kisi namaz ke waqt ke andar ho to us namaz ka hukm, aur baaqi tafseel ke liye ulema se mashwara karein.', en:'During menses and postnatal bleeding salah is excused and is not made up; missed Ramadan fasts are made up later. If purity comes within a prayer\u2019s time, ask a scholar about that prayer and other details.'})}</div>
     <div class="backup-note">🔒 ${L({rur:'Yeh sab sirf isi phone mein rehta hai. Chahein to Settings > PIN Lock se ise PIN ke peeche rakh sakti hain.', en:'All of this stays on this phone only. You can also hide it with a PIN in Settings > PIN Lock.'})}</div>`;
   const b = document.getElementById('detailBody');
@@ -16991,6 +16992,41 @@ function renderMaafScreen(){
 
 navWrap('renderMaafScreen', 1);   /* opened from Settings: Back returns there */
 try{ xState(); maafState(); syncMaafMenu(); renderMaafBar(); }catch(e){}
+
+/* ---- Khawateen: terms explained, the ahadees, and what the men of the house can do ---- */
+const MAAF_TERMS = [
+  ['Haiz (حيض)', 'Mahwari / periods: har maheene baaligh aurat ko aane wala qudrati khoon. Allah ki banayi hui fitrat hai, koi ganda-pan ya saza nahi. Hanafi fiqh mein kam se kam 3 aur zyada se zyada 10 din; Shafi\'i aur doosre madhab mein 1 se 15 din tak. Apne madhab ke liye ulema se mashwara karein.', 'Menses: the natural monthly bleeding of an adult woman. It is the nature Allah created, not impurity of the person or a punishment. Hanafi fiqh: 3 to 10 days; Shafi\'i and others: 1 to 15 days. Ask a scholar for your madhab.'],
+  ['Nifaas (نفاس)', 'Bachche ki paidaish (normal ya operation) ke baad aane wala khoon. Kam se kam ki koi had nahi; aksar ulema ke nazdeek zyada se zyada 40 din (kuch ke nazdeek 60). Khoon pehle band ho jaye to ghusl karke namaz-roza shuru, 40 din ka intezar zaroori nahi.', 'Postnatal bleeding after childbirth (vaginal or caesarean). No minimum; most scholars: at most 40 days (some say 60). If it stops earlier, she takes ghusl and resumes prayer and fasting without waiting for 40 days.'],
+  ['Istihaza (استحاضة)', 'Haiz/nifaas ki muddat se bahar aane wala bimari ka khoon. Is mein namaz aur roza maaf NAHI; har namaz ke liye wuzu ka hukm hai (tafseel mein madhab ka farq hai). Doctor ko bhi dikhayein.', 'Bleeding outside the days of menses or nifas (an illness). Prayer and fasting are NOT excused; there are wudu rulings for each prayer (details differ by madhab). See a doctor too.'],
+  ['Tuhr (طهر) / Paaki', 'Do haiz ke beech ke paak din. Paak hone ki nishani: safed rutoobat ya kapda bilkul saaf (khoon, peela ya bhoora rang na ho).', 'The pure days between two periods. Signs of purity: a white discharge, or the cloth coming out completely clean (no blood, yellow or brown).'],
+  ['Ghusl', 'Haiz ya nifaas khatam hone par poore badan ka ghusl farz hai; uske baad namaz shuru. (Tareeqa: Ibadat > Ghusl.)', 'When menses or nifas ends, a full ghusl is obligatory; then prayer resumes. (How: Ibadat > Ghusl.)'],
+  ['Maaf din', 'Is app mein haiz/nifaas ke din. In dino ki namaz maaf hai aur uski qaza nahi; Ramzan ke chhoote roze baad mein qaza karne hain. Tawaf aur hambistari mana hai. Dua, zikr, durood, istighfar, Qur\'an sunna sab jaiz hai; zubaani tilawat ke baare mein ulema ka ikhtilaf hai.', 'In this app, the days of menses or nifas. Their prayers are excused and not made up; missed Ramadan fasts are made up later. Tawaf and intercourse are not allowed. Du\'a, dhikr, salawat, istighfar and listening to the Qur\'an are all fine; scholars differ on reciting from memory.'],
+];
+function maafLearnHtml(){
+  const en = isEn(), H = HADEES.filter(h=> h.haiz);
+  const hTxt = h=> en && h.en ? h.en : h.txt;
+  return `<details class="mf-learn"><summary>📘 ${L({rur:'Alfaaz samjhein: Haiz, Nifaas, Istihaza', en:'Terms explained: Haiz, Nifas, Istihada'})}</summary>
+      ${MAAF_TERMS.map(t=> `<div class="mf-term"><b>${t[0]}</b><p>${en ? t[2] : t[1]}</p></div>`).join('')}
+      <div class="mf-ref">${L({rur:'Qur\'an 2:222 mein haiz ke dino mein sirf hambistari se roka gaya hai; aurat ko ghar walon se alag karna, uske haath ka khana na khana, yeh Islam nahi.', en:'Qur\'an 2:222 forbids only intercourse during menses; keeping a woman apart from the family or refusing food she cooked is not from Islam.'})}</div></details>
+    <details class="mf-learn"><summary>📜 ${L({rur:'Ahadees', en:'Ahadith'})} <small>(${H.length})</small></summary>
+      ${H.map(h=> `<div class="mf-term"><p>${hTxt(h)}</p><div class="mf-ref">${h.src}</div></div>`).join('')}</details>
+    <details class="mf-learn"><summary>🤝 ${L({rur:'Mard (shohar, bhai, beta) kya karein', en:'What the men of the house can do'})}</summary>
+      ${(en ? [
+        ['Help with the housework', 'The Prophet ﷺ served his family at home and left only when it was time to pray (Bukhari 676). In these days, and above all after childbirth, take on cooking, cleaning, the children and errands.'],
+        ['Stay close, with love', 'He ﷺ rested his head in Aishah\'s lap and recited the Qur\'an while she was menstruating (Bukhari 297), and called Umm Salamah back under the same sheet (Bukhari 298). There is no distance except intercourse.'],
+        ['Eat and drink together', 'He ﷺ drank from the very spot of the cup where Aishah had drunk (Muslim 300). Share meals as always.'],
+        ['Comfort, don\'t blame', 'When Aishah wept, he said this is what Allah decreed for the daughters of Adam (Bukhari 294). No taunts, no calling it dirty.'],
+        ['Look after her health', 'After childbirth: rest, food and sleep for the mother. See a doctor at once for very heavy bleeding (a pad filled within an hour, large clots), fever of 38°C or more, severe pain, breathlessness, chest pain, fainting, a severe headache or a painful swollen leg; this can happen weeks later too.'],
+        ['Rulings', 'No intercourse until the bleeding stops and she has taken ghusl (Qur\'an 2:222). Ask a scholar about details.'],
+      ] : [
+        ['Ghar ke kaam mein haath batayein', 'Nabi ﷺ ghar mein apne ghar walon ke kaam-kaaj mein lage rehte aur sirf namaz ke waqt uth kar jaate (Bukhari 676). In dino mein, khaas kar zachgi (delivery) ke baad, khana, safai, bachche aur bazaar ka kaam khud sambhalein.'],
+        ['Mohabbat se qareeb rahein', 'Nabi ﷺ Hazrat Aishah (RA) ki godi mein sar rakh kar Qur\'an padhte jab woh haiz mein hotin (Bukhari 297), aur Umm Salamah (RA) ko usi chadar mein wapas bula liya (Bukhari 298). Hambistari ke siwa koi doori nahi.'],
+        ['Saath khaayein-peeyein', 'Nabi ﷺ pyale mein usi jagah munh rakh kar peete jahan se Hazrat Aishah (RA) ne piya tha (Muslim 300). Khana pehle ki tarah saath khaayein.'],
+        ['Tasalli dein, taana nahi', 'Hazrat Aishah (RA) roin to Nabi ﷺ ne farmaya yeh Allah ne Adam ki betiyon ke liye likh diya hai (Bukhari 294). Taana, chhoot-chhaat ya "napaak" kehna nahi.'],
+        ['Sehat ka khayal', 'Delivery ke baad maa ko aaraam, achhi ghiza aur neend dein. Bahut zyada khoon (ek ghante mein pad bhar jaye, bade thakke), 38°C ya zyada bukhar, sakht dard, saans phoolna, seene mein dard, behoshi, sakht sar-dard ya taang mein dard ke saath sujan ho to fauran doctor ke paas jaayein; yeh hafton baad bhi ho sakta hai.'],
+        ['Hukm', 'Khoon band hone aur ghusl karne tak hambistari nahi (Qur\'an 2:222). Tafseel ke liye ulema se mashwara karein.'],
+      ]).map(x=> `<div class="mf-term"><b>${x[0]}</b><p>${x[1]}</p></div>`).join('')}</details>`;
+}
 /* ------------------------------------------------------------
    Apni Duayein: the person's own duas (family, exams, someone ill ...), with an optional reminder:
    off / daily at a time / Friday in the last hour after Asr / Tahajjud time.
@@ -18269,12 +18305,16 @@ const AAJ_KINDS = [
   ['nabi',   '🌹', {rur:'Nabi ﷺ ka Naam', en:'A name of the Prophet ﷺ'}],
 ];
 let aajOpen = 'ayat', aajSawalPick = null, aajMythPick = null;
+/* aajBack: 0 = today, 1..AAJ_BACK_MAX = that many days ago (read-only look back; nothing is stored for past days) */
+const AAJ_BACK_MAX = 6; let aajBack = 0; const aajPast = {};
+const aajDate = ()=>{ const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - aajBack); return d; };
 function aajState(){
+  if(aajBack > 0){ const k = dayKey(aajDate()); if(!aajPast[k]) aajPast[k] = { d:k, read:[], shift:{}, past:true }; return aajPast[k]; }
   const k = dayKey(new Date());
   if(!state.aaj || state.aaj.d !== k) state.aaj = { d:k, read:[], shift:{} };
   return state.aaj;
 }
-const aajDay = ()=> Math.floor(new Date().setHours(12, 0, 0, 0) / 86400000);
+const aajDay = ()=> Math.floor(new Date().setHours(12, 0, 0, 0) / 86400000) - aajBack;
 function aajIdx(kind, n, mul){ const s = (aajState().shift[kind] || 0); return ((aajDay() * mul + s) % n + n) % n; }
 let AAJ_SAWAL = {};
 function aajSawalList(){ const k = isEn() ? 'en' : 'rur'; if(AAJ_SAWAL[k]) return AAJ_SAWAL[k]; try{ ensureQuizBank(); }catch(e){} AAJ_SAWAL[k] = QUIZ_BANK.filter(q=> Array.isArray(q[1]) && q[1].length >= 2 && quizWhy(q) && (k === 'rur' || (q[4] && q[4].q))); return AAJ_SAWAL[k]; }
@@ -18283,7 +18323,7 @@ function aajSawalList(){ const k = isEn() ? 'en' : 'rur'; if(AAJ_SAWAL[k]) retur
 function aajItem(kind){
   const en = isEn();
   switch(kind){
-    case 'ayat': { const s0 = dailyShift.ayat; dailyShift.ayat = aajState().shift.ayat || 0; const x = dailyPick('ayat'); dailyShift.ayat = s0;
+    case 'ayat': { const s0 = dailyShift.ayat; dailyShift.ayat = (aajState().shift.ayat || 0) - 3 * aajBack; const x = dailyPick('ayat'); dailyShift.ayat = s0;
       const AR = (typeof AYAT_AR !== 'undefined' && AYAT_AR[x.s + ':' + x.a]) || null;
       return { prev:`Surah ${x.name} · ${x.s}:${x.a}`, body:`${AR ? `<div class="aj-ar ip" dir="rtl" lang="ar">${AR[0]} <span class="aj-no">﴿${x.a.toLocaleString('ar-EG')}﴾</span></div><div class="aj-tr">${AR[1]}</div>` : ''}<div class="aj-m aj-ay" data-ay="${x.s}:${x.a}">…</div><div class="aj-ref">Surah ${x.name} · ${x.s}:${x.a}</div>
         <div class="aj-mini"><button type="button" data-ajlisten="${x.s}:${x.a}">🎧 ${L({rur:'Tilawat sunein', en:'Listen'})}</button><button type="button" data-ajhifz="${x.s}:${x.a}">➕ ${L({rur:'Hifz mein jodein', en:'Add to Hifz'})}</button></div>`,
@@ -18295,9 +18335,9 @@ function aajItem(kind){
     case 'dua': { const x = DUAS[aajIdx('dua', DUAS.length, 7)], ti = en && x.ent ? x.ent : x.title, m = en && x.enm ? x.enm : x.meaning;
       return { prev:ti, body:`<div class="aj-t">${ti}</div><div class="aj-ar" dir="rtl">${x.arabic}</div><div class="aj-tr">${x.translit}</div><div class="aj-m">${m}</div><div class="aj-ref">${x.ref || ''}</div>`, open:()=> openDuaDetail(x),
         share:()=> openCardShareChooser({ kind:L({rur:'Aaj ki Du\'a', en:'Today\'s Du\'a'}), arabic:x.arabic, title:ti, sub:x.translit, body:m, foot:(x.ref || '') + ' · Waqt24' }) }; }
-    case 'lafz': { const w = KHAAS_SHABD[dailyWordIndex(aajState().shift.lafz || 0)];
+    case 'lafz': { const w = KHAAS_SHABD[dailyWordIndex((aajState().shift.lafz || 0) - aajBack)];
       return { prev:`${w.tr} · ${en && w.en ? w.en : w.m}`, body:`<div class="aj-ar big" dir="rtl">${w.ar}</div><div class="aj-t c">${w.tr}</div><div class="aj-m c">${en && w.en ? w.en : w.m}</div>${w.cat ? `<div class="aj-ref c">${w.cat}</div>` : ''}`,
-        openLbl:L({rur:'Yaad karein', en:'Learn it'}), open:()=>{ dailyWordOffset = aajState().shift.lafz || 0; dailyWordPin = null; renderDailyWord(); } }; }
+        openLbl:L({rur:'Yaad karein', en:'Learn it'}), open:()=>{ dailyWordOffset = (aajState().shift.lafz || 0) - aajBack; dailyWordPin = null; renderDailyWord(); } }; }
     case 'asma': case 'nabi': { const ds = kind === 'asma' ? ASMA_UL_HUSNA : PROPHET_NAMES, i = aajIdx(kind, ds.length, kind === 'asma' ? 1 : 3), w = ds[i];
       return { prev:`${w.tr} · ${en && w.en ? w.en : w.m}`, body:`<div class="aj-ar big" dir="rtl">${w.ar}</div><div class="aj-t c">${w.tr}</div><div class="aj-m c">${en && w.en ? w.en : w.m}</div>`,
         open:()=> renderNameDetail(kind === 'asma' ? 'asma' : 'prophet', i) }; }
@@ -18310,7 +18350,7 @@ function aajItem(kind){
       return { prev:qt.split('\n')[0], body:`<div class="aj-t">${qt.replace(/\n+/g, '<br>')}</div><div class="aj-opts">${opts.map((o, i)=>`<button type="button" data-ajo="${i}" class="${done ? (i === q[2] ? 'ok' : i === picked ? 'no' : '') : ''}" ${done ? 'disabled' : ''}>${o}</button>`).join('')}</div>
           ${done ? `<div class="aj-why"><b>${picked === q[2] ? L({rur:'✅ Sahi!', en:'✅ Correct!'}) : L({rur:'Sahi jawab hara hai.', en:'The right answer is green.'})}</b> ${quizWhy(q)}</div>` : ''}`,
         openLbl:L({rur:'Aur quiz', en:'More quiz'}), open:()=> renderKhel(), sawal:q }; }
-    case 'tareekh': { const t = new Date(); t.setHours(0, 0, 0, 0); const h = gregorianToHijri(t); let evs = [], next = null;
+    case 'tareekh': { const t = aajDate(); t.setHours(0, 0, 0, 0); const h = gregorianToHijri(t); let evs = [], next = null;
       try{ const all = islamicEventsList(); evs = all.filter(e=> !e.nights && e.greg.getTime() === t.getTime()); next = all.find(e=> e.greg > t && e.tag !== 'waqia'); }catch(e){}
       const days = next ? Math.round((next.greg - t) / 86400000) : 0;
       return { prev:evs.length ? evs.map(e=> e.name).join(', ') : `${h.day} ${h.monthName} ${h.year} AH`,
@@ -18330,11 +18370,14 @@ function aajItem(kind){
 
 function renderAaj(){
   document.getElementById('detailTitle').textContent = L({rur:'Aaj ka Sabaq', en:'Today\'s lessons'});
-  const S = aajState(), t = new Date(), h = gregorianToHijri(t), n = AAJ_KINDS.length, done = S.read.length;
+  const S = aajState(), t = aajDate(), h = gregorianToHijri(t), n = AAJ_KINDS.length, done = S.read.length, past = aajBack > 0;
   const pct = Math.round(done / n * 100);
   const body = document.getElementById('detailBody');
-  body.innerHTML = `<div class="aj-head"><div><div class="aj-date">${DOW[t.getDay()]}, ${t.getDate()} ${MON[t.getMonth()]}</div><div class="aj-hij">${h.day} ${h.monthName} ${h.year} AH</div></div>
-      <div class="aj-ring" style="--p:${pct}"><b>${done}</b><span>/${n}</span></div></div>
+  const dayLbl = b=>{ if(b === 0) return L({rur:'Aaj', en:'Today'}); if(b === 1) return L({rur:'Kal', en:'Yesterday'}); const d = new Date(); d.setDate(d.getDate() - b); return DOW[d.getDay()].slice(0, 3) + ' ' + d.getDate(); };
+  body.innerHTML = `<div class="aj-days" role="tablist">${Array.from({length:AAJ_BACK_MAX + 1}, (_, i)=> AAJ_BACK_MAX - i).map(b=> `<button type="button" role="tab" data-ajb="${b}" class="${b === aajBack ? 'on' : ''}" aria-selected="${b === aajBack}">${dayLbl(b)}</button>`).join('')}</div>
+    ${past ? `<div class="aj-pastnote">📜 ${L({rur:'Pichhle din ka sabaq. Sirf padhne ke liye; tick aaj ke sabaq par hi lagta hai.', en:'An earlier day\'s lessons, to read only; ticks count for today.'})}</div>` : ''}
+    <div class="aj-head"><div><div class="aj-date">${DOW[t.getDay()]}, ${t.getDate()} ${MON[t.getMonth()]}</div><div class="aj-hij">${h.day} ${h.monthName} ${h.year} AH</div></div>
+      ${past ? '' : `<div class="aj-ring" style="--p:${pct}"><b>${done}</b><span>/${n}</span></div>`}</div>
     <div class="aj-list">${AAJ_KINDS.map(([k, ic, lbl])=>{
       let it = null; try{ it = aajItem(k); }catch(e){} if(!it) return '';
       const open = aajOpen === k, rd = S.read.includes(k);
@@ -18344,9 +18387,11 @@ function renderAaj(){
           <button type="button" data-a="more">🔄 ${L({rur:'Doosra', en:'Another'})}</button>
           ${it.share ? `<button type="button" data-a="share">📤 ${L({rur:'Share', en:'Share'})}</button>` : ''}
           <button type="button" data-a="open">${it.openLbl || L({rur:'Poora dekhein', en:'Open'})} ›</button>
-          <button type="button" data-a="read" class="aj-rd${rd ? ' on' : ''}">${rd ? '✓ ' + L({rur:'Padh liya', en:'Done'}) : L({rur:'Padh liya?', en:'Mark done'})}</button></div></div>` : ''}
+          ${past ? '' : `<button type="button" data-a="read" class="aj-rd${rd ? ' on' : ''}">${rd ? '✓ ' + L({rur:'Padh liya', en:'Done'}) : L({rur:'Padh liya?', en:'Mark done'})}</button>`}</div></div>` : ''}
       </div>`; }).join('')}</div>
     <div class="aj-foot">${L({rur:'Har din naya sabaq. Sab cheezein app ke apne data se hain, hawale ke saath.', en:'New every day, from the app\'s own data, with sources.'})}</div>`;
+  body.querySelectorAll('[data-ajb]').forEach(b=> b.onclick = ()=>{ aajBack = +b.dataset.ajb; aajSawalPick = null; aajMythPick = null; buzz('tap'); renderAaj(); const d = document.getElementById('detailBody'); if(d) d.scrollTop = 0; });
+  try{ const on = body.querySelector('.aj-days .on'); if(on) on.scrollIntoView({ block:'nearest', inline:'center' }); }catch(e){}
   body.querySelectorAll('.aj-card').forEach(c=>{
     const k = c.dataset.k;
     c.querySelector('.aj-h').onclick = ()=>{ aajOpen = aajOpen === k ? '' : k; renderAajKeep(); };
@@ -18376,6 +18421,7 @@ function renderAaj(){
 }
 function renderAajKeep(){ const b = document.getElementById('detailBody'), y = b ? b.scrollTop : 0; renderAaj(); if(b) b.scrollTop = y; }
 function aajMark(k, onlyOn){
+  if(aajBack > 0) return;
   const S = aajState(), i = S.read.indexOf(k);
   if(i >= 0){ if(onlyOn) return; S.read.splice(i, 1); }
   else { S.read.push(k); buzz('mark'); }
@@ -18402,7 +18448,7 @@ function renderAajBar(){
   bar.onclick = e=>{
     if(bar.__swiped && performance.now() - bar.__swiped < 350) return;
     if(e.target.closest('.xb-x')){ e.stopPropagation(); bar.__hcHide(1); return; }
-    openOverlay(renderAaj);
+    openOverlay(()=>{ aajBack = 0; renderAaj(); });
   };
   placeHomeCard(bar);
 }
@@ -18885,7 +18931,7 @@ function tasbeehTodayCount(d){ try{ return (tasbeehLog()[dayKey(d || new Date())
       /* the tasbeeh task has no "change" button; the daily button now opens Aaj ka Sabaq */
       el.querySelectorAll('[data-sw]').forEach(b=>{ if(+b.dataset.sw >= 3) b.remove(); });
       const gd = document.getElementById('goalDailyBtn');
-      if(gd){ gd.querySelector('.gi-txt').textContent = L({rur:'Aaj ka Sabaq', en:'Today\'s lessons'}); gd.onclick = ()=> openOverlay(renderAaj); }
+      if(gd){ gd.querySelector('.gi-txt').textContent = L({rur:'Aaj ka Sabaq', en:'Today\'s lessons'}); gd.onclick = ()=> openOverlay(()=>{ aajBack = 0; renderAaj(); }); }
       const body = el.querySelector('.wk-body'); if(body && !el.querySelector('#tgRow')){
         const g = +state.tasbeehGoal || 0, row = document.createElement('div'); row.className = 'tg-row'; row.id = 'tgRow';
         row.innerHTML = `<span>📿 ${L({rur:'Tasbeeh ka roz ka hadaf', en:'Daily tasbeeh goal'})}</span><div class="tg-opts">${TASBEEH_GOALS.map(n=> `<button type="button" data-tg="${n}" class="${n === g ? 'on' : ''}">${n ? n : L({rur:'Band', en:'Off'})}</button>`).join('')}</div>`;
@@ -18965,6 +19011,10 @@ async function hzDownload(key, from, to, btn){
       const dl = document.createElement('button'); dl.type = 'button'; dl.textContent = it.off ? '✅' : '⬇️'; dl.title = it.off ? L({rur:'Offline save hai', en:'Saved offline'}) : L({rur:'Audio offline rakhein', en:'Save audio offline'});
       dl.onclick = e=>{ e.stopPropagation(); if(it.off){ showToast(dl.title, '✅'); return; } dl.disabled = true; hzDownload(key, from, to, dl); };
       acts.prepend(dl);
+      const chv = document.createElement('button'); chv.type = 'button'; chv.className = 'hz-chev' + (hzOpenKey === key ? ' up' : '');
+      chv.setAttribute('aria-label', hzOpenKey === key ? L({rur:'Band karein', en:'Close'}) : L({rur:'Kholein', en:'Open'})); chv.textContent = '›';
+      chv.onclick = e=>{ e.stopPropagation(); hzOpenKey = hzOpenKey === key ? '' : key; hzTest = false; hzReveal.clear(); buzz('tap'); renderHifz(); };
+      acts.append(chv);
       if(hzDue(it)) row.classList.add('due');
       const nm = row.querySelector('.hifz-name'); nm.setAttribute('role', 'button'); nm.tabIndex = 0;
       nm.onclick = ()=>{ hzOpenKey = hzOpenKey === key ? '' : key; hzTest = false; hzReveal.clear(); renderHifz(); };
@@ -19008,7 +19058,7 @@ function aajStreak(){
   let n = 0; while(log[dayKey(d)] && n < 400){ n++; d.setDate(d.getDate() - 1); }
   return n;
 }
-const AAJ_REM = ()=> [['off', L({rur:'Band', en:'Off'})], ['fajr', 'Fajr'], ['zuhr', 'Zuhr'], ['isha', 'Isha']];
+const AAJ_REM = ()=> [['off', L({rur:'Band', en:'Off'})], ['fajr', 'Fajr'], ['zuhr', 'Zuhr'], ['asr', 'Asr'], ['maghrib', 'Maghrib'], ['isha', 'Isha']];
 (()=>{
   const wrap = orig=> function(){
     const r = orig.apply(this, arguments);
@@ -19019,15 +19069,19 @@ const AAJ_REM = ()=> [['off', L({rur:'Band', en:'Off'})], ['fajr', 'Fajr'], ['zu
       const foot = document.querySelector('#detailBody .aj-foot');
       if(foot && !document.getElementById('ajRem')){
         const cur = state.aajRem || 'off';
-        foot.insertAdjacentHTML('beforebegin', `<div class="aj-rem" id="ajRem"><span>🔔 ${L({rur:'Roz yaad dilayein (namaz ke 30 min baad)', en:'Daily reminder (30 min after the prayer)'})}</span>
-          <div class="tg-opts">${AAJ_REM().map(([k, l])=> `<button type="button" data-ajr="${k}" class="${k === cur ? 'on' : ''}">${l}</button>`).join('')}</div></div>`);
-        document.querySelectorAll('[data-ajr]').forEach(b=> b.onclick = ()=>{
-          state.aajRem = b.dataset.ajr; saveState(); buzz('tap');
+        const mins = state.aajRemMin == null ? 30 : state.aajRemMin;
+        const opt = (v, l, cur)=> `<option value="${v}" ${String(v) === String(cur) ? 'selected' : ''}>${l}</option>`;
+        foot.insertAdjacentHTML('beforebegin', `<div class="aj-rem" id="ajRem"><span>🔔 ${L({rur:'Roz yaad dilayein', en:'Daily reminder'})}</span>
+          <div class="aj-rem-sel"><label><small>${L({rur:'Kis namaz ke baad', en:'After which prayer'})}</small><select id="ajRemP">${AAJ_REM().map(([k, l])=> opt(k, l, cur)).join('')}</select></label>
+          <label><small>${L({rur:'Kitni der baad', en:'How long after'})}</small><select id="ajRemM" ${cur === 'off' ? 'disabled' : ''}>${[0, 5, 10, 15, 20, 30].map(m=> opt(m, m === 0 ? L({rur:'Fauran (shuru par)', en:'Right at the start'}) : m + ' ' + L({rur:'min baad', en:'min after'}), mins)).join('')}</select></label></div></div>`);
+        const apply = ()=>{
+          state.aajRem = document.getElementById('ajRemP').value; state.aajRemMin = +document.getElementById('ajRemM').value; saveState(); buzz('tap');
+          document.getElementById('ajRemM').disabled = state.aajRem === 'off';
           try{ if(state.aajRem !== 'off' && window.Notification && Notification.permission === 'default') Notification.requestPermission(); }catch(e){}
           try{ scheduledNotifDay = null; scheduleNotifications(true); }catch(e){} try{ if(typeof nativeSchedule === 'function') nativeSchedule(true); }catch(e){}
-          document.querySelectorAll('[data-ajr]').forEach(x=> x.classList.toggle('on', x === b));
           showToast(state.aajRem === 'off' ? L({rur:'Yaad-dahani band', en:'Reminder off'}) : L({rur:'Yaad-dahani lag gayi', en:'Reminder set'}), '🔔');
-        });
+        };
+        document.getElementById('ajRemP').onchange = apply; document.getElementById('ajRemM').onchange = apply;
       }
     }catch(e){}
     return r;
@@ -19042,7 +19096,7 @@ const AAJ_REM = ()=> [['off', L({rur:'Band', en:'Off'})], ['fajr', 'Fajr'], ['zu
     extraNotifPlan = function(day){
       const out = oe.apply(this, arguments), w = state.aajRem;
       if(!w || w === 'off' || state.dailyOff) return out;
-      try{ const p = buildSchedule(day).find(x=> x.key === w); if(p && p.start) out.push({ at:new Date(p.start.getTime() + 30 * 60000), key:dayKey(day) + 'aaj', title:'📚 ' + L({rur:'Aaj ka Sabaq', en:'Today\'s lessons'}), body:L({rur:'Ayat, Hadees, Du\'a, Lafz aur 7 aur cheezein aapka intezar kar rahi hain.', en:'Ayah, Hadith, Du\'a, Word and 7 more are waiting for you.'}) }); }catch(e){}
+      try{ const p = buildSchedule(day).find(x=> x.key === w); if(p && p.start) out.push({ at:new Date(p.start.getTime() + (state.aajRemMin == null ? 30 : state.aajRemMin) * 60000), key:dayKey(day) + 'aaj', title:'📚 ' + L({rur:'Aaj ka Sabaq', en:'Today\'s lessons'}), body:L({rur:'Ayat, Hadees, Du\'a, Lafz aur 7 aur cheezein aapka intezar kar rahi hain.', en:'Ayah, Hadith, Du\'a, Word and 7 more are waiting for you.'}) }); }catch(e){}
       return out;
     };
   }
@@ -19107,7 +19161,7 @@ function renderFamily(){
   body.innerHTML = `<div class="aad-intro">${L({rur:'Gharwalon ki namaz yahan mark karein, jaise bachchon ki aadat banane ke liye. Ye sirf aapke phone mein rehta hai.', en:'Mark prayers for family members here, for example to build a habit in children. It stays on your phone only.'})}</div>
     <div class="fam-date"><button type="button" id="famPrev" aria-label="${L({rur:'Pichhla din', en:'Previous day'})}">‹</button><b>${dLbl}</b><button type="button" id="famNext" ${famDay >= 0 ? 'disabled' : ''} aria-label="${L({rur:'Agla din', en:'Next day'})}">›</button></div>
     ${F.members.length ? `<div class="fam-list">${F.members.map(m=>{ const x = day[m.id] || {}, c = FAM_P.filter(([p])=> x[p]).length;
-      return `<div class="fam-row" data-id="${m.id}"><div class="fam-h"><b>${famEsc(m.name)}</b><span>${c}/5 · ${L({rur:'7 din', en:'7 days'})} ${famWeek(m.id)}%</span><button type="button" class="fam-x" data-del="${m.id}" aria-label="${L({rur:'Hatayein', en:'Remove'})}">✕</button></div>
+      return `<div class="fam-row" data-id="${m.id}"><div class="fam-h"><b>${famEsc(m.name)}</b><span class="fam-st"><i>${famDay === 0 ? L({rur:'Aaj', en:'Today'}) : L({rur:'Us din', en:'That day'})}: <b>${c}/5</b></i><i>${L({rur:'Pichhle 7 din', en:'Last 7 days'})}: <b>${famWeek(m.id)}%</b> (${Math.round(famWeek(m.id) * 35 / 100)}/35)</i></span><button type="button" class="fam-x" data-del="${m.id}" aria-label="${L({rur:'Hatayein', en:'Remove'})}">✕</button></div>
         <div class="fam-ps">${FAM_P.map(([p, s])=> `<button type="button" class="${x[p] ? 'on' : ''}" data-p="${p}" aria-pressed="${!!x[p]}"><i>${x[p] ? '✓' : s}</i><small>${{ fajr:'Fajr', zuhr:'Zuhr', asr:'Asr', maghrib:'Maghrib', isha:'Isha' }[p]}</small></button>`).join('')}</div></div>`; }).join('')}</div>`
       : `<div class="empty-state">${L({rur:'Abhi koi naam nahi. Neeche se jodein.', en:'No one yet. Add a name below.'})}</div>`}
     <div class="fam-add"><input id="famName" maxlength="30" placeholder="${L({rur:'Naam, jaise: Ayaan', en:'Name, e.g. Ayaan'})}"><button type="button" class="qz-btn" id="famAdd">＋ ${L({rur:'Jodein', en:'Add'})}</button></div>`;
@@ -19123,8 +19177,9 @@ function renderFamily(){
       redo();
     });
   });
-  body.querySelectorAll('[data-del]').forEach(b=> b.onclick = ()=>{
+  body.querySelectorAll('[data-del]').forEach(b=> b.onclick = async ()=>{
     const i = F.members.findIndex(m=> m.id === b.dataset.del); if(i < 0) return;
+    if(!(await appConfirm(L({rur:`"${famEsc(F.members[i].name)}" ko list se hata dein?`, en:`Remove "${famEsc(F.members[i].name)}" from the list?`}), L({rur:'Hatayein', en:'Remove'})))) return;
     const [gone] = F.members.splice(i, 1); saveState(); redo();
     undoToast(L({rur:'Naam hata diya', en:'Removed'}), ()=>{ F.members.splice(i, 0, gone); saveState(); redo(); });
   });

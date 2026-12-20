@@ -110,7 +110,7 @@ function tasbeehTodayCount(d){ try{ return (tasbeehLog()[dayKey(d || new Date())
       /* the tasbeeh task has no "change" button; the daily button now opens Aaj ka Sabaq */
       el.querySelectorAll('[data-sw]').forEach(b=>{ if(+b.dataset.sw >= 3) b.remove(); });
       const gd = document.getElementById('goalDailyBtn');
-      if(gd){ gd.querySelector('.gi-txt').textContent = L({rur:'Aaj ka Sabaq', en:'Today\'s lessons'}); gd.onclick = ()=> openOverlay(renderAaj); }
+      if(gd){ gd.querySelector('.gi-txt').textContent = L({rur:'Aaj ka Sabaq', en:'Today\'s lessons'}); gd.onclick = ()=> openOverlay(()=>{ aajBack = 0; renderAaj(); }); }
       const body = el.querySelector('.wk-body'); if(body && !el.querySelector('#tgRow')){
         const g = +state.tasbeehGoal || 0, row = document.createElement('div'); row.className = 'tg-row'; row.id = 'tgRow';
         row.innerHTML = `<span>📿 ${L({rur:'Tasbeeh ka roz ka hadaf', en:'Daily tasbeeh goal'})}</span><div class="tg-opts">${TASBEEH_GOALS.map(n=> `<button type="button" data-tg="${n}" class="${n === g ? 'on' : ''}">${n ? n : L({rur:'Band', en:'Off'})}</button>`).join('')}</div>`;

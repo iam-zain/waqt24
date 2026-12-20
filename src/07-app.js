@@ -144,7 +144,7 @@ document.querySelectorAll('.more-item').forEach(item=>{
     else if(which==='prophetNames') renderNamesList('prophet');
     else if(which==='khaasShabd') renderKhaasShabd();
     else if(which==='dailyWord') renderDailyWord();
-    else if(which==='aaj') renderAaj();
+    else if(which==='aaj'){ aajBack = 0; renderAaj(); }
     else if(which==='bookmarks') renderBookmarks();
     else if(which==='qaza') renderQaza();
     else if(which==='howto') renderHowTo();

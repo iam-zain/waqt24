@@ -67,6 +67,10 @@ async function hzDownload(key, from, to, btn){
       const dl = document.createElement('button'); dl.type = 'button'; dl.textContent = it.off ? '✅' : '⬇️'; dl.title = it.off ? L({rur:'Offline save hai', en:'Saved offline'}) : L({rur:'Audio offline rakhein', en:'Save audio offline'});
       dl.onclick = e=>{ e.stopPropagation(); if(it.off){ showToast(dl.title, '✅'); return; } dl.disabled = true; hzDownload(key, from, to, dl); };
       acts.prepend(dl);
+      const chv = document.createElement('button'); chv.type = 'button'; chv.className = 'hz-chev' + (hzOpenKey === key ? ' up' : '');
+      chv.setAttribute('aria-label', hzOpenKey === key ? L({rur:'Band karein', en:'Close'}) : L({rur:'Kholein', en:'Open'})); chv.textContent = '›';
+      chv.onclick = e=>{ e.stopPropagation(); hzOpenKey = hzOpenKey === key ? '' : key; hzTest = false; hzReveal.clear(); buzz('tap'); renderHifz(); };
+      acts.append(chv);
       if(hzDue(it)) row.classList.add('due');
       const nm = row.querySelector('.hifz-name'); nm.setAttribute('role', 'button'); nm.tabIndex = 0;
       nm.onclick = ()=>{ hzOpenKey = hzOpenKey === key ? '' : key; hzTest = false; hzReveal.clear(); renderHifz(); };

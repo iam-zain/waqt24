@@ -9,7 +9,7 @@ function aajStreak(){
   let n = 0; while(log[dayKey(d)] && n < 400){ n++; d.setDate(d.getDate() - 1); }
   return n;
 }
-const AAJ_REM = ()=> [['off', L({rur:'Band', en:'Off'})], ['fajr', 'Fajr'], ['zuhr', 'Zuhr'], ['isha', 'Isha']];
+const AAJ_REM = ()=> [['off', L({rur:'Band', en:'Off'})], ['fajr', 'Fajr'], ['zuhr', 'Zuhr'], ['asr', 'Asr'], ['maghrib', 'Maghrib'], ['isha', 'Isha']];
 (()=>{
   const wrap = orig=> function(){
     const r = orig.apply(this, arguments);
@@ -20,15 +20,19 @@ const AAJ_REM = ()=> [['off', L({rur:'Band', en:'Off'})], ['fajr', 'Fajr'], ['zu
       const foot = document.querySelector('#detailBody .aj-foot');
       if(foot && !document.getElementById('ajRem')){
         const cur = state.aajRem || 'off';
-        foot.insertAdjacentHTML('beforebegin', `<div class="aj-rem" id="ajRem"><span>🔔 ${L({rur:'Roz yaad dilayein (namaz ke 30 min baad)', en:'Daily reminder (30 min after the prayer)'})}</span>
-          <div class="tg-opts">${AAJ_REM().map(([k, l])=> `<button type="button" data-ajr="${k}" class="${k === cur ? 'on' : ''}">${l}</button>`).join('')}</div></div>`);
-        document.querySelectorAll('[data-ajr]').forEach(b=> b.onclick = ()=>{
-          state.aajRem = b.dataset.ajr; saveState(); buzz('tap');
+        const mins = state.aajRemMin == null ? 30 : state.aajRemMin;
+        const opt = (v, l, cur)=> `<option value="${v}" ${String(v) === String(cur) ? 'selected' : ''}>${l}</option>`;
+        foot.insertAdjacentHTML('beforebegin', `<div class="aj-rem" id="ajRem"><span>🔔 ${L({rur:'Roz yaad dilayein', en:'Daily reminder'})}</span>
+          <div class="aj-rem-sel"><label><small>${L({rur:'Kis namaz ke baad', en:'After which prayer'})}</small><select id="ajRemP">${AAJ_REM().map(([k, l])=> opt(k, l, cur)).join('')}</select></label>
+          <label><small>${L({rur:'Kitni der baad', en:'How long after'})}</small><select id="ajRemM" ${cur === 'off' ? 'disabled' : ''}>${[0, 5, 10, 15, 20, 30].map(m=> opt(m, m === 0 ? L({rur:'Fauran (shuru par)', en:'Right at the start'}) : m + ' ' + L({rur:'min baad', en:'min after'}), mins)).join('')}</select></label></div></div>`);
+        const apply = ()=>{
+          state.aajRem = document.getElementById('ajRemP').value; state.aajRemMin = +document.getElementById('ajRemM').value; saveState(); buzz('tap');
+          document.getElementById('ajRemM').disabled = state.aajRem === 'off';
           try{ if(state.aajRem !== 'off' && window.Notification && Notification.permission === 'default') Notification.requestPermission(); }catch(e){}
           try{ scheduledNotifDay = null; scheduleNotifications(true); }catch(e){} try{ if(typeof nativeSchedule === 'function') nativeSchedule(true); }catch(e){}
-          document.querySelectorAll('[data-ajr]').forEach(x=> x.classList.toggle('on', x === b));
           showToast(state.aajRem === 'off' ? L({rur:'Yaad-dahani band', en:'Reminder off'}) : L({rur:'Yaad-dahani lag gayi', en:'Reminder set'}), '🔔');
-        });
+        };
+        document.getElementById('ajRemP').onchange = apply; document.getElementById('ajRemM').onchange = apply;
       }
     }catch(e){}
     return r;
@@ -43,7 +47,7 @@ const AAJ_REM = ()=> [['off', L({rur:'Band', en:'Off'})], ['fajr', 'Fajr'], ['zu
     extraNotifPlan = function(day){
       const out = oe.apply(this, arguments), w = state.aajRem;
       if(!w || w === 'off' || state.dailyOff) return out;
-      try{ const p = buildSchedule(day).find(x=> x.key === w); if(p && p.start) out.push({ at:new Date(p.start.getTime() + 30 * 60000), key:dayKey(day) + 'aaj', title:'📚 ' + L({rur:'Aaj ka Sabaq', en:'Today\'s lessons'}), body:L({rur:'Ayat, Hadees, Du\'a, Lafz aur 7 aur cheezein aapka intezar kar rahi hain.', en:'Ayah, Hadith, Du\'a, Word and 7 more are waiting for you.'}) }); }catch(e){}
+      try{ const p = buildSchedule(day).find(x=> x.key === w); if(p && p.start) out.push({ at:new Date(p.start.getTime() + (state.aajRemMin == null ? 30 : state.aajRemMin) * 60000), key:dayKey(day) + 'aaj', title:'📚 ' + L({rur:'Aaj ka Sabaq', en:'Today\'s lessons'}), body:L({rur:'Ayat, Hadees, Du\'a, Lafz aur 7 aur cheezein aapka intezar kar rahi hain.', en:'Ayah, Hadith, Du\'a, Word and 7 more are waiting for you.'}) }); }catch(e){}
       return out;
     };
   }

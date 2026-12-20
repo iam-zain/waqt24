@@ -28,7 +28,7 @@ function renderFamily(){
   body.innerHTML = `<div class="aad-intro">${L({rur:'Gharwalon ki namaz yahan mark karein, jaise bachchon ki aadat banane ke liye. Ye sirf aapke phone mein rehta hai.', en:'Mark prayers for family members here, for example to build a habit in children. It stays on your phone only.'})}</div>
     <div class="fam-date"><button type="button" id="famPrev" aria-label="${L({rur:'Pichhla din', en:'Previous day'})}">‹</button><b>${dLbl}</b><button type="button" id="famNext" ${famDay >= 0 ? 'disabled' : ''} aria-label="${L({rur:'Agla din', en:'Next day'})}">›</button></div>
     ${F.members.length ? `<div class="fam-list">${F.members.map(m=>{ const x = day[m.id] || {}, c = FAM_P.filter(([p])=> x[p]).length;
-      return `<div class="fam-row" data-id="${m.id}"><div class="fam-h"><b>${famEsc(m.name)}</b><span>${c}/5 · ${L({rur:'7 din', en:'7 days'})} ${famWeek(m.id)}%</span><button type="button" class="fam-x" data-del="${m.id}" aria-label="${L({rur:'Hatayein', en:'Remove'})}">✕</button></div>
+      return `<div class="fam-row" data-id="${m.id}"><div class="fam-h"><b>${famEsc(m.name)}</b><span class="fam-st"><i>${famDay === 0 ? L({rur:'Aaj', en:'Today'}) : L({rur:'Us din', en:'That day'})}: <b>${c}/5</b></i><i>${L({rur:'Pichhle 7 din', en:'Last 7 days'})}: <b>${famWeek(m.id)}%</b> (${Math.round(famWeek(m.id) * 35 / 100)}/35)</i></span><button type="button" class="fam-x" data-del="${m.id}" aria-label="${L({rur:'Hatayein', en:'Remove'})}">✕</button></div>
         <div class="fam-ps">${FAM_P.map(([p, s])=> `<button type="button" class="${x[p] ? 'on' : ''}" data-p="${p}" aria-pressed="${!!x[p]}"><i>${x[p] ? '✓' : s}</i><small>${{ fajr:'Fajr', zuhr:'Zuhr', asr:'Asr', maghrib:'Maghrib', isha:'Isha' }[p]}</small></button>`).join('')}</div></div>`; }).join('')}</div>`
       : `<div class="empty-state">${L({rur:'Abhi koi naam nahi. Neeche se jodein.', en:'No one yet. Add a name below.'})}</div>`}
     <div class="fam-add"><input id="famName" maxlength="30" placeholder="${L({rur:'Naam, jaise: Ayaan', en:'Name, e.g. Ayaan'})}"><button type="button" class="qz-btn" id="famAdd">＋ ${L({rur:'Jodein', en:'Add'})}</button></div>`;
@@ -44,8 +44,9 @@ function renderFamily(){
       redo();
     });
   });
-  body.querySelectorAll('[data-del]').forEach(b=> b.onclick = ()=>{
+  body.querySelectorAll('[data-del]').forEach(b=> b.onclick = async ()=>{
     const i = F.members.findIndex(m=> m.id === b.dataset.del); if(i < 0) return;
+    if(!(await appConfirm(L({rur:`"${famEsc(F.members[i].name)}" ko list se hata dein?`, en:`Remove "${famEsc(F.members[i].name)}" from the list?`}), L({rur:'Hatayein', en:'Remove'})))) return;
     const [gone] = F.members.splice(i, 1); saveState(); redo();
     undoToast(L({rur:'Naam hata diya', en:'Removed'}), ()=>{ F.members.splice(i, 0, gone); saveState(); redo(); });
   });

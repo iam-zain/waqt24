@@ -137,6 +137,7 @@ function renderMaafScreen(){
       <button type="button" class="mf-hist-t" id="mfHistT" aria-expanded="${mfHistOpen}"><span>📋 ${L({rur:'Tareekhen aur history', en:'Dates and history'})} <small>(${M.periods.length})</small></span><span class="cr-chev" aria-hidden="true"></span></button>
       <div class="mf-hist-b">${maafHistoryHtml(cur)}</div>
     </div>
+    ${maafLearnHtml()}
     <div class="backup-note">${L({rur:'Haiz aur nifaas ke dino mein namaz maaf hai aur uski qaza nahi hoti; Ramzan ke jo roze chhoot jaayein unki qaza baad mein rakhi jaati hai. Paak hone ka waqt kisi namaz ke waqt ke andar ho to us namaz ka hukm, aur baaqi tafseel ke liye ulema se mashwara karein.', en:'During menses and postnatal bleeding salah is excused and is not made up; missed Ramadan fasts are made up later. If purity comes within a prayer\u2019s time, ask a scholar about that prayer and other details.'})}</div>
     <div class="backup-note">🔒 ${L({rur:'Yeh sab sirf isi phone mein rehta hai. Chahein to Settings > PIN Lock se ise PIN ke peeche rakh sakti hain.', en:'All of this stays on this phone only. You can also hide it with a PIN in Settings > PIN Lock.'})}</div>`;
   const b = document.getElementById('detailBody');
@@ -159,3 +160,38 @@ function renderMaafScreen(){
 
 navWrap('renderMaafScreen', 1);   /* opened from Settings: Back returns there */
 try{ xState(); maafState(); syncMaafMenu(); renderMaafBar(); }catch(e){}
+
+/* ---- Khawateen: terms explained, the ahadees, and what the men of the house can do ---- */
+const MAAF_TERMS = [
+  ['Haiz (حيض)', 'Mahwari / periods: har maheene baaligh aurat ko aane wala qudrati khoon. Allah ki banayi hui fitrat hai, koi ganda-pan ya saza nahi. Hanafi fiqh mein kam se kam 3 aur zyada se zyada 10 din; Shafi\'i aur doosre madhab mein 1 se 15 din tak. Apne madhab ke liye ulema se mashwara karein.', 'Menses: the natural monthly bleeding of an adult woman. It is the nature Allah created, not impurity of the person or a punishment. Hanafi fiqh: 3 to 10 days; Shafi\'i and others: 1 to 15 days. Ask a scholar for your madhab.'],
+  ['Nifaas (نفاس)', 'Bachche ki paidaish (normal ya operation) ke baad aane wala khoon. Kam se kam ki koi had nahi; aksar ulema ke nazdeek zyada se zyada 40 din (kuch ke nazdeek 60). Khoon pehle band ho jaye to ghusl karke namaz-roza shuru, 40 din ka intezar zaroori nahi.', 'Postnatal bleeding after childbirth (vaginal or caesarean). No minimum; most scholars: at most 40 days (some say 60). If it stops earlier, she takes ghusl and resumes prayer and fasting without waiting for 40 days.'],
+  ['Istihaza (استحاضة)', 'Haiz/nifaas ki muddat se bahar aane wala bimari ka khoon. Is mein namaz aur roza maaf NAHI; har namaz ke liye wuzu ka hukm hai (tafseel mein madhab ka farq hai). Doctor ko bhi dikhayein.', 'Bleeding outside the days of menses or nifas (an illness). Prayer and fasting are NOT excused; there are wudu rulings for each prayer (details differ by madhab). See a doctor too.'],
+  ['Tuhr (طهر) / Paaki', 'Do haiz ke beech ke paak din. Paak hone ki nishani: safed rutoobat ya kapda bilkul saaf (khoon, peela ya bhoora rang na ho).', 'The pure days between two periods. Signs of purity: a white discharge, or the cloth coming out completely clean (no blood, yellow or brown).'],
+  ['Ghusl', 'Haiz ya nifaas khatam hone par poore badan ka ghusl farz hai; uske baad namaz shuru. (Tareeqa: Ibadat > Ghusl.)', 'When menses or nifas ends, a full ghusl is obligatory; then prayer resumes. (How: Ibadat > Ghusl.)'],
+  ['Maaf din', 'Is app mein haiz/nifaas ke din. In dino ki namaz maaf hai aur uski qaza nahi; Ramzan ke chhoote roze baad mein qaza karne hain. Tawaf aur hambistari mana hai. Dua, zikr, durood, istighfar, Qur\'an sunna sab jaiz hai; zubaani tilawat ke baare mein ulema ka ikhtilaf hai.', 'In this app, the days of menses or nifas. Their prayers are excused and not made up; missed Ramadan fasts are made up later. Tawaf and intercourse are not allowed. Du\'a, dhikr, salawat, istighfar and listening to the Qur\'an are all fine; scholars differ on reciting from memory.'],
+];
+function maafLearnHtml(){
+  const en = isEn(), H = HADEES.filter(h=> h.haiz);
+  const hTxt = h=> en && h.en ? h.en : h.txt;
+  return `<details class="mf-learn"><summary>📘 ${L({rur:'Alfaaz samjhein: Haiz, Nifaas, Istihaza', en:'Terms explained: Haiz, Nifas, Istihada'})}</summary>
+      ${MAAF_TERMS.map(t=> `<div class="mf-term"><b>${t[0]}</b><p>${en ? t[2] : t[1]}</p></div>`).join('')}
+      <div class="mf-ref">${L({rur:'Qur\'an 2:222 mein haiz ke dino mein sirf hambistari se roka gaya hai; aurat ko ghar walon se alag karna, uske haath ka khana na khana, yeh Islam nahi.', en:'Qur\'an 2:222 forbids only intercourse during menses; keeping a woman apart from the family or refusing food she cooked is not from Islam.'})}</div></details>
+    <details class="mf-learn"><summary>📜 ${L({rur:'Ahadees', en:'Ahadith'})} <small>(${H.length})</small></summary>
+      ${H.map(h=> `<div class="mf-term"><p>${hTxt(h)}</p><div class="mf-ref">${h.src}</div></div>`).join('')}</details>
+    <details class="mf-learn"><summary>🤝 ${L({rur:'Mard (shohar, bhai, beta) kya karein', en:'What the men of the house can do'})}</summary>
+      ${(en ? [
+        ['Help with the housework', 'The Prophet ﷺ served his family at home and left only when it was time to pray (Bukhari 676). In these days, and above all after childbirth, take on cooking, cleaning, the children and errands.'],
+        ['Stay close, with love', 'He ﷺ rested his head in Aishah\'s lap and recited the Qur\'an while she was menstruating (Bukhari 297), and called Umm Salamah back under the same sheet (Bukhari 298). There is no distance except intercourse.'],
+        ['Eat and drink together', 'He ﷺ drank from the very spot of the cup where Aishah had drunk (Muslim 300). Share meals as always.'],
+        ['Comfort, don\'t blame', 'When Aishah wept, he said this is what Allah decreed for the daughters of Adam (Bukhari 294). No taunts, no calling it dirty.'],
+        ['Look after her health', 'After childbirth: rest, food and sleep for the mother. See a doctor at once for very heavy bleeding (a pad filled within an hour, large clots), fever of 38°C or more, severe pain, breathlessness, chest pain, fainting, a severe headache or a painful swollen leg; this can happen weeks later too.'],
+        ['Rulings', 'No intercourse until the bleeding stops and she has taken ghusl (Qur\'an 2:222). Ask a scholar about details.'],
+      ] : [
+        ['Ghar ke kaam mein haath batayein', 'Nabi ﷺ ghar mein apne ghar walon ke kaam-kaaj mein lage rehte aur sirf namaz ke waqt uth kar jaate (Bukhari 676). In dino mein, khaas kar zachgi (delivery) ke baad, khana, safai, bachche aur bazaar ka kaam khud sambhalein.'],
+        ['Mohabbat se qareeb rahein', 'Nabi ﷺ Hazrat Aishah (RA) ki godi mein sar rakh kar Qur\'an padhte jab woh haiz mein hotin (Bukhari 297), aur Umm Salamah (RA) ko usi chadar mein wapas bula liya (Bukhari 298). Hambistari ke siwa koi doori nahi.'],
+        ['Saath khaayein-peeyein', 'Nabi ﷺ pyale mein usi jagah munh rakh kar peete jahan se Hazrat Aishah (RA) ne piya tha (Muslim 300). Khana pehle ki tarah saath khaayein.'],
+        ['Tasalli dein, taana nahi', 'Hazrat Aishah (RA) roin to Nabi ﷺ ne farmaya yeh Allah ne Adam ki betiyon ke liye likh diya hai (Bukhari 294). Taana, chhoot-chhaat ya "napaak" kehna nahi.'],
+        ['Sehat ka khayal', 'Delivery ke baad maa ko aaraam, achhi ghiza aur neend dein. Bahut zyada khoon (ek ghante mein pad bhar jaye, bade thakke), 38°C ya zyada bukhar, sakht dard, saans phoolna, seene mein dard, behoshi, sakht sar-dard ya taang mein dard ke saath sujan ho to fauran doctor ke paas jaayein; yeh hafton baad bhi ho sakta hai.'],
+        ['Hukm', 'Khoon band hone aur ghusl karne tak hambistari nahi (Qur\'an 2:222). Tafseel ke liye ulema se mashwara karein.'],
+      ]).map(x=> `<div class="mf-term"><b>${x[0]}</b><p>${x[1]}</p></div>`).join('')}</details>`;
+}
