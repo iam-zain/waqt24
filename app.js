@@ -9758,7 +9758,7 @@ function devaWord(w){
   }
   return syl.map(y=> y.lit ? y.lit : y.c + (y.inh ? (y.drop ? '' : 'a') : (y.tail === 'n' && y.v === 'ee' ? '' : (y.v || ''))) + (y.tail === 'n' && y.v === 'e' ? 'in' : (y.tail === 'n' && y.v === 'ee' ? 'in' : (y.tail || '')))).join('');
 }
-const DV_FIX = { lie:'liye', koee:'koi', naheen:'nahin', yah:'yeh', vah:'woh', kiya:'kiya', nam:'naam', bara:'bada', kisee:'kisi', hee:'hi', bhee:'bhi', jaaoge:'jaoge', gae:'gaye', gaee:'gayi', kee:'ki', ke:'ke', meree:'meri', tumhaaree:'tumhari', hamaaree:'hamari', unheen:'unhein', aphsos:'afsos', hae:'haye', fir:'phir', fal:'phal', aibjoo:'aib-joo', aee:'aayi', aeen:'aayen', bhaeeyon:'bhaiyon', bhaee:'bhai', israeel:'israeel', onkhein:'ankhein', onkhon:'ankhon', onkh:'ankh', paighmbar:'paighambar', ikttha:'ikattha', iktthe:'ikatthe', iktthi:'ikatthi', ondhi:'aandhi', onsoo:'aansoo' };
+const DV_FIX = { han:'haan', lie:'liye', koee:'koi', naheen:'nahin', yah:'yeh', vah:'woh', kiya:'kiya', nam:'naam', bara:'bada', kisee:'kisi', hee:'hi', bhee:'bhi', jaaoge:'jaoge', gae:'gaye', gaee:'gayi', kee:'ki', ke:'ke', meree:'meri', tumhaaree:'tumhari', hamaaree:'hamari', unheen:'unhein', aphsos:'afsos', hae:'haye', fir:'phir', fal:'phal', aibjoo:'aib-joo', aee:'aayi', aeen:'aayen', bhaeeyon:'bhaiyon', bhaee:'bhai', israeel:'israeel', onkhein:'ankhein', onkhon:'ankhon', onkh:'ankh', paighmbar:'paighambar', ikttha:'ikattha', iktthe:'ikatthe', iktthi:'ikatthi', ondhi:'aandhi', onsoo:'aansoo' };
 /* spelling clean-up on the finished Roman word: 'ae' needs a y (jaye, laye); 'ein' before ge/gi is 'en' (jayenge); long final ee -> i */
 function dvPost(w){
   if(w.length > 3 && /ee$/.test(w)) w = w.slice(0, -2) + 'i';
