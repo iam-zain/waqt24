@@ -5094,7 +5094,7 @@ function renderSettingsMenu(){
     ['extras',uiIcon('about'),L({rur:'Mazeed Features', en:'More Features'}), (()=>{ const e = xState().extras, n = [e.afterSalah, e.hadithQuiz, e.quizBreakdown, state.notif.hadees].filter(Boolean).length; return n ? n + ' on' : L({rur:'Sab band', en:'All off'}); })()],
     ['howto',uiIcon('howto'),'Istemal ka Tareeqa', ''],
     ['tour',uiIcon('compass'),L({rur:'Tour dobara dekhein', en:'Show the tour again'}), L({rur:'App ka chhota sa taaruf', en:'A short walk through the app'})],
-    ['raabta',uiIcon('mail') || '📧',L({rur:'Raabta', en:'Contact'}), L({rur:'Sawal, mashwara aur galti batayein', en:'Questions, ideas and mistakes'})],
+    ['raabta',uiIcon('raabta'),L({rur:'Raabta', en:'Contact'}), L({rur:'Sawal, mashwara aur galti batayein', en:'Questions, ideas and mistakes'})],
     ...((()=>{ try{ const nat = !!(window.Capacitor && (Capacitor.isNativePlatform ? Capacitor.isNativePlatform() : Capacitor.platform && Capacitor.platform !== 'web')); return isStandalone() || nat; }catch(e){ return false; } })() ? [] : [['install',uiIcon('install') || '📲',L({rur:'App Install Karein', en:'Install the app'}), L({rur:'Phone par app ki tarah install karein', en:'Install it like an app on your phone'})]]),
     ['backup',uiIcon('backup'),'Data Backup', ''],
     ['about',uiIcon('about'),'Iske Baare Mein', ''],
@@ -5104,7 +5104,7 @@ function renderSettingsMenu(){
     [L({rur:'Namaz aur shahar', en:'Prayer and city'}), ['location','calc','iqamah','nafil','notif','silent','qibla']   /* Azaan, Safar and Khawateen live in Deegar > Khidmaat (Azaan's settings: the button on its screen) */],
     [L({rur:'Dikhawat aur awaaz', en:'Look and sound'}), ['lang','timefmt','textsize','easy','homecard','feedback']],
     [L({rur:'Privacy aur Mazeed', en:'Privacy and more'}), ['pinlock','extras']],
-    [L({rur:'Madad aur data', en:'Help and data'}), ['howto','tour','raabta','install','backup','about']],
+    [L({rur:'Madad aur data', en:'Help and data'}), ['howto','tour','install','backup','about','raabta']],
   ];
   const SET_KW = { easy:'aasaan easy simple buzurg bade akshar elder', tour:'tour guide taaruf madad help', pinlock:'pin lock privacy chhupayein riyakari dikhawa password', khawateen:'khawateen aurat women maaf haiz nifaas period', safar:'safar musafir travel qasr', silent:'silent vibrate dnd awaaz band phone', extras:'extra tasbeeh azkaar hadees quiz category notification', location:'city shahar gps location', calc:'method hisaab asr hanafi shafi hijri fajr isha time calculation', iqamah:'jamaat iqamah masjid', nafil:'nafil ishraq chasht tahajjud', azaan:'adhan azan awaaz', notif:'reminder alert yaad notification', qibla:'compass direction rukh', lang:'language zubaan english urdu hinglish', timefmt:'12 24 hour clock time format', textsize:'font size arabic bara chhota', homecard:'home card hero strip', feedback:'vibration haptic sound awaaz', howto:'help guide tareeqa', backup:'backup restore export import data', about:'privacy version sources naya kya hai whats new' };
   const byKey = {}; items.forEach(it=>{ byKey[it[0]] = it; });
