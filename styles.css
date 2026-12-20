@@ -40,10 +40,10 @@
   --meterBg:#e4d9c5; --tabbar:#f8f4ec; --accent:#a3612f;
 }
 [data-theme="waqt-grey"]{ /* Maghrib approach / dusk grey */
-  --bg:#565b62; --bg2:#61666d; --card:#61666d; --card2:#54595f;
-  --text:#f1efec; --sub:#e9e8e6; --line:#727782; --dotBorder:#9198a3;
+  --bg:#24272c; --bg2:#2b2e34; --card:#2b2e34; --card2:#25282d;
+  --text:#f1efec; --sub:#b9bcc3; --line:#3b3f47; --dotBorder:#6a707b;
   --fard:#cf8158; --nafil:#b892d1; --special:#d3a655; --meal:#5dc4b8; --roza:#c9b8f0;
-  --meterBg:#4a4f55; --tabbar:#4a4f55; --accent:#cf8158;
+  --meterBg:#1f2226; --tabbar:#1f2226; --accent:#cf8158;
 }
 [data-theme="waqt-dark"]{ /* Isha - dark blue night */
   --bg:#121a2c; --bg2:#182236; --card:#182236; --card2:#1d2940;
@@ -1497,28 +1497,28 @@ body.qp-on #detailBody, body.qp-on .screen.scrollable{ padding-bottom:170px; }
 .qp-bar i{ border-radius:3px; }
 
 /* ---------- COLOUR PALETTES: an accent colour (all themes) + tinted surfaces (Light / Dark / Auto only, so Waqti keeps its time-of-day look) ---------- */
-html[data-palette="emerald"][data-tone="dark"]{ --accent:#3fb97a; --fard:#3fb97a; --accentInk:#6fd6a0; --fardText:#06131f; }
-html[data-palette="emerald"][data-tone="light"]{ --accent:#1f8a57; --fard:#1f8a57; --accentInk:#17693f; --fardText:#ffffff; }
+html[data-palette="emerald"][data-tone="dark"]{ --accent:#3DE09A; --fard:#3DE09A; --accentInk:#3DE09A; --fardText:#06131f; }
+html[data-palette="emerald"][data-tone="light"]{ --accent:#03765C; --fard:#03765C; --accentInk:#03765C; --fardText:#ffffff; }
 html[data-palette="emerald"][data-tone="dark"][data-mode="fixed"]{ --bg:#0a1511; --bg2:#101d18; --card:#12211b; --card2:#172a22; --line:#1f3329; --tabbar:#0a1410; --meterBg:#172a22; }
 html[data-palette="emerald"][data-tone="light"][data-mode="fixed"]{ --bg:#f1f8f4; --bg2:#ffffff; --card:#ffffff; --card2:#e8f2ec; --line:#d8e8de; --tabbar:#ffffff; --meterBg:#e8f2ec; }
-html[data-palette="rose"][data-tone="dark"]{ --accent:#e0698d; --fard:#e0698d; --accentInk:#f093b0; --fardText:#06131f; }
-html[data-palette="rose"][data-tone="light"]{ --accent:#c2456b; --fard:#c2456b; --accentInk:#a23458; --fardText:#ffffff; }
+html[data-palette="rose"][data-tone="dark"]{ --accent:#F57BC9; --fard:#F57BC9; --accentInk:#F57BC9; --fardText:#06131f; }
+html[data-palette="rose"][data-tone="light"]{ --accent:#B5177A; --fard:#B5177A; --accentInk:#B5177A; --fardText:#ffffff; }
 html[data-palette="rose"][data-tone="dark"][data-mode="fixed"]{ --bg:#170e13; --bg2:#21141b; --card:#25151d; --card2:#2d1b24; --line:#3a2330; --tabbar:#120a0e; --meterBg:#2d1b24; }
 html[data-palette="rose"][data-tone="light"][data-mode="fixed"]{ --bg:#fbf4f6; --bg2:#ffffff; --card:#ffffff; --card2:#f6e9ee; --line:#ead7de; --tabbar:#ffffff; --meterBg:#f6e9ee; }
-html[data-palette="gold"][data-tone="dark"]{ --accent:#d4a72c; --fard:#d4a72c; --accentInk:#e8c561; --fardText:#06131f; }
-html[data-palette="gold"][data-tone="light"]{ --accent:#a8801a; --fard:#a8801a; --accentInk:#7d5c12; --fardText:#ffffff; }
+html[data-palette="gold"][data-tone="dark"]{ --accent:#FEDD2D; --fard:#FEDD2D; --accentInk:#FEDD2D; --fardText:#06131f; }
+html[data-palette="gold"][data-tone="light"]{ --accent:#816200; --fard:#816200; --accentInk:#816200; --fardText:#ffffff; }
 html[data-palette="gold"][data-tone="dark"][data-mode="fixed"]{ --bg:#14110a; --bg2:#1d1810; --card:#201a10; --card2:#282115; --line:#362d1c; --tabbar:#100d07; --meterBg:#282115; }
 html[data-palette="gold"][data-tone="light"][data-mode="fixed"]{ --bg:#fbf8ee; --bg2:#ffffff; --card:#ffffff; --card2:#f4eedb; --line:#e8dfc3; --tabbar:#ffffff; --meterBg:#f4eedb; }
-html[data-palette="violet"][data-tone="dark"]{ --accent:#9b82e8; --fard:#9b82e8; --accentInk:#b9a5f2; --fardText:#06131f; }
-html[data-palette="violet"][data-tone="light"]{ --accent:#6f56c8; --fard:#6f56c8; --accentInk:#5640a8; --fardText:#ffffff; }
+html[data-palette="violet"][data-tone="dark"]{ --accent:#A08BFF; --fard:#A08BFF; --accentInk:#A08BFF; --fardText:#06131f; }
+html[data-palette="violet"][data-tone="light"]{ --accent:#6A4BDB; --fard:#6A4BDB; --accentInk:#6A4BDB; --fardText:#ffffff; }
 html[data-palette="violet"][data-tone="dark"][data-mode="fixed"]{ --bg:#110e1c; --bg2:#181328; --card:#1b1530; --card2:#221b3a; --line:#2f2650; --tabbar:#0d0a17; --meterBg:#221b3a; }
 html[data-palette="violet"][data-tone="light"][data-mode="fixed"]{ --bg:#f6f3fb; --bg2:#ffffff; --card:#ffffff; --card2:#ede7f7; --line:#ddd4ee; --tabbar:#ffffff; --meterBg:#ede7f7; }
-html[data-palette="ocean"][data-tone="dark"]{ --accent:#2cb5c9; --fard:#2cb5c9; --accentInk:#6dd0df; --fardText:#06131f; }
-html[data-palette="ocean"][data-tone="light"]{ --accent:#12809a; --fard:#12809a; --accentInk:#0c6177; --fardText:#ffffff; }
+html[data-palette="ocean"][data-tone="dark"]{ --accent:#4CDCD9; --fard:#4CDCD9; --accentInk:#4CDCD9; --fardText:#06131f; }
+html[data-palette="ocean"][data-tone="light"]{ --accent:#00727B; --fard:#00727B; --accentInk:#00727B; --fardText:#ffffff; }
 html[data-palette="ocean"][data-tone="dark"][data-mode="fixed"]{ --bg:#07151a; --bg2:#0d1f26; --card:#0f242b; --card2:#142d36; --line:#1c3b46; --tabbar:#061216; --meterBg:#142d36; }
 html[data-palette="ocean"][data-tone="light"][data-mode="fixed"]{ --bg:#f0f8fa; --bg2:#ffffff; --card:#ffffff; --card2:#e3f1f4; --line:#d1e6eb; --tabbar:#ffffff; --meterBg:#e3f1f4; }
-html[data-palette="graphite"][data-tone="dark"]{ --accent:#b8bfcc; --fard:#b8bfcc; --accentInk:#dde1e9; --fardText:#06131f; }
-html[data-palette="graphite"][data-tone="light"]{ --accent:#3d4656; --fard:#3d4656; --accentInk:#2b3340; --fardText:#ffffff; }
+html[data-palette="graphite"][data-tone="dark"]{ --accent:#C9CCD6; --fard:#C9CCD6; --accentInk:#C9CCD6; --fardText:#06131f; }
+html[data-palette="graphite"][data-tone="light"]{ --accent:#3E4350; --fard:#3E4350; --accentInk:#3E4350; --fardText:#ffffff; }
 html[data-palette="graphite"][data-tone="dark"][data-mode="fixed"]{ --bg:#111111; --bg2:#181818; --card:#1b1b1b; --card2:#222222; --line:#2e2e2e; --tabbar:#0d0d0d; --meterBg:#222222; }
 html[data-palette="graphite"][data-tone="light"][data-mode="fixed"]{ --bg:#f4f4f4; --bg2:#ffffff; --card:#ffffff; --card2:#ebebeb; --line:#dcdcdc; --tabbar:#ffffff; --meterBg:#ebebeb; }
 .pal-row{ display:flex; gap:10px; padding:0 8px 16px; flex-wrap:wrap; align-items:center; }
@@ -2954,16 +2954,16 @@ body.calm .dua-scene svg, .dua-scene.same svg{ animation:none; }
 .fq-top span{ font-size:14px; font-weight:700; flex:1; } .fq-top b{ font-size:19px; font-weight:800; } .fq-top small{ font-size:11px; color:var(--sub); font-weight:700; }
 .fq-est{ font-size:11px; font-weight:600; color:var(--sub); }
 
-html[data-palette="orange"][data-tone="dark"]{ --accent:#ee8a3a; --fard:#ee8a3a; --accentInk:#f5a566; --fardText:#06131f; }
-html[data-palette="orange"][data-tone="light"]{ --accent:#c9661a; --fard:#c9661a; --accentInk:#a8520f; --fardText:#ffffff; }
+html[data-palette="orange"][data-tone="dark"]{ --accent:#FF9500; --fard:#FF9500; --accentInk:#FF9500; --fardText:#06131f; }
+html[data-palette="orange"][data-tone="light"]{ --accent:#A15200; --fard:#A15200; --accentInk:#A15200; --fardText:#ffffff; }
 html[data-palette="orange"][data-tone="dark"][data-mode="fixed"]{ --bg:#150f0a; --bg2:#1c140d; --card:#25170d; --card2:#2e1e12; --line:#3d2a1a; --tabbar:#110b07; --meterBg:#2e1e12; }
 html[data-palette="orange"][data-tone="light"][data-mode="fixed"]{ --bg:#fbf5ef; --bg2:#ffffff; --card:#ffffff; --card2:#f8e9db; --line:#efd9c3; --tabbar:#ffffff; --meterBg:#f8e9db; }
-html[data-palette="crimson"][data-tone="dark"]{ --accent:#d9534f; --fard:#d9534f; --accentInk:#e8827e; --fardText:#06131f; }
-html[data-palette="crimson"][data-tone="light"]{ --accent:#b83532; --fard:#b83532; --accentInk:#962624; --fardText:#ffffff; }
-html[data-palette="crimson"][data-tone="dark"][data-mode="fixed"]{ --bg:#150b0b; --bg2:#1c1010; --card:#251211; --card2:#2e1818; --line:#3f2222; --tabbar:#110808; --meterBg:#2e1818; }
+html[data-palette="crimson"][data-tone="dark"]{ --accent:#FF2500; --fard:#FF2500; --accentInk:#FF2500; --fardText:#06131f; }
+html[data-palette="crimson"][data-tone="light"]{ --accent:#C81D00; --fard:#C81D00; --accentInk:#C81D00; --fardText:#ffffff; }
+html[data-palette="crimson"][data-tone="dark"][data-mode="fixed"]{ --bg:#120909; --bg2:#180d0d; --card:#1c0e0d; --card2:#221111; --line:#3a1f1f; --tabbar:#0e0606; --meterBg:#221111; }
 html[data-palette="crimson"][data-tone="light"][data-mode="fixed"]{ --bg:#fbf1f0; --bg2:#ffffff; --card:#ffffff; --card2:#f8e1df; --line:#efcdca; --tabbar:#ffffff; --meterBg:#f8e1df; }
-html[data-palette="olive"][data-tone="dark"]{ --accent:#9aa83c; --fard:#9aa83c; --accentInk:#b8c45a; --fardText:#06131f; }
-html[data-palette="olive"][data-tone="light"]{ --accent:#6f7c1f; --fard:#6f7c1f; --accentInk:#566114; --fardText:#ffffff; }
+html[data-palette="olive"][data-tone="dark"]{ --accent:#9BD22A; --fard:#9BD22A; --accentInk:#9BD22A; --fardText:#06131f; }
+html[data-palette="olive"][data-tone="light"]{ --accent:#487200; --fard:#487200; --accentInk:#487200; --fardText:#ffffff; }
 html[data-palette="olive"][data-tone="dark"][data-mode="fixed"]{ --bg:#10120a; --bg2:#161910; --card:#1b1e0e; --card2:#232714; --line:#313620; --tabbar:#0c0e07; --meterBg:#232714; }
 html[data-palette="olive"][data-tone="light"][data-mode="fixed"]{ --bg:#f7f8ee; --bg2:#ffffff; --card:#ffffff; --card2:#eceed8; --line:#dde0bd; --tabbar:#ffffff; --meterBg:#eceed8; }
 
@@ -4277,3 +4277,12 @@ body.calm .qs-arc, body.calm .qs-ping{ animation:none; }
 .mbk-reset{ align-self:flex-end; background:none; border:none; color:var(--accent); font:inherit; font-size:13px; font-weight:700; margin-top:-6px; }
 .mbk-tg{ display:flex; gap:16px; flex-wrap:wrap; } .mbk-tg label{ flex-direction:row; align-items:center; gap:6px; color:var(--text); }
 .mbk-btns{ display:flex; gap:8px; margin:16px 0 10px; } .mbk-btns .backup-btn{ flex:1; justify-content:center; }
+html[data-palette="sky"][data-tone="dark"]{ --accent:#63B4FD; --fard:#63B4FD; --accentInk:#63B4FD; --fardText:#06131f; }
+html[data-palette="sky"][data-tone="light"]{ --accent:#0064D1; --fard:#0064D1; --accentInk:#0064D1; --fardText:#ffffff; }
+html[data-palette="sky"][data-tone="dark"][data-mode="fixed"]{ --bg:#07111c; --bg2:#0c1a2a; --card:#0f2134; --card2:#142a40; --line:#1d3650; --tabbar:#060e17; --meterBg:#142a40; }
+html[data-palette="sky"][data-tone="light"][data-mode="fixed"]{ --bg:#f2f7fc; --bg2:#ffffff; --card:#ffffff; --card2:#e9f2fb; --line:#d6e6f6; --tabbar:#ffffff; --meterBg:#e9f2fb; }
+html[data-palette="qahwa"][data-tone="dark"]{ --accent:#E0A878; --fard:#E0A878; --accentInk:#E0A878; --fardText:#06131f; }
+html[data-palette="qahwa"][data-tone="light"]{ --accent:#875634; --fard:#875634; --accentInk:#875634; --fardText:#ffffff; }
+html[data-palette="qahwa"][data-tone="dark"][data-mode="fixed"]{ --bg:#120d09; --bg2:#1a130d; --card:#22170f; --card2:#2b1e14; --line:#3a2a1d; --tabbar:#0e0a07; --meterBg:#2b1e14; }
+html[data-palette="qahwa"][data-tone="light"][data-mode="fixed"]{ --bg:#fbf8f4; --bg2:#ffffff; --card:#ffffff; --card2:#f7eee6; --line:#ead9c8; --tabbar:#ffffff; --meterBg:#f7eee6; }
+html[data-palette="crimson"][data-tone="dark"][data-mode="ambient"]{ --accent:#FF6650; --fard:#FF6650; --accentInk:#FF6650; } /* #FF2500 is too dark on the Waqti dusk/night cards */

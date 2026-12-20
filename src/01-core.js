@@ -607,15 +607,17 @@ function applyTheme(){
 
 /* ---- Colour palettes (accent + tinted surfaces). Styles live in styles.css; this only picks one. ---- */
 const PALETTES = [
-  { k:'ocean',   n:'Samundar', sw:['#2cb5c9','#0f242b'] },
-  { k:'violet',  n:'Binafsha', sw:['#9b82e8','#1b1530'] },
-  { k:'emerald', n:'Zumurrud', sw:['#3fb97a','#12211b'] },
-  { k:'rose',    n:'Gulaab',   sw:['#e0698d','#25151d'] },
-  { k:'crimson', n:'Laal',     sw:['#d9534f','#251211'] },
-  { k:'orange',  n:'Narangi',  sw:['#ee8a3a','#25170d'] },
-  { k:'gold',    n:'Sunehri',  sw:['#d4a72c','#201a10'] },
-  { k:'olive',   n:'Zaitooni', sw:['#9aa83c','#1b1e0e'] },
-  { k:'graphite',n:'Raakh',    sw:['#b8bfcc','#1b1b1b'] }
+  { k:'olive', n:'Zaitooni', sw:['#9BD22A','#4A7500'] },
+  { k:'emerald', n:'Zumurrud', sw:['#3DE09A','#03765C'] },
+  { k:'ocean', n:'Samundar', sw:['#4CDCD9','#00757E'] },
+  { k:'sky', n:'Aasmani', sw:['#63B4FD','#0067D6'] },
+  { k:'violet', n:'Binafsha', sw:['#A08BFF','#6A4BDB'] },
+  { k:'rose', n:'Gulaab', sw:['#F57BC9','#B5177A'] },
+  { k:'crimson', n:'Laal', sw:['#FF2500','#C81D00'] },
+  { k:'orange', n:'Narangi', sw:['#FF9500','#A15200'] },
+  { k:'gold', n:'Sunehri', sw:['#FEDD2D','#846500'] },
+  { k:'qahwa', n:'Qahwa', sw:['#E0A878','#875634'] },
+  { k:'graphite', n:'Raakh', sw:['#C9CCD6','#3E4350'] }
 ];
 /* the old blue "Original" swatch was removed: anyone still on it moves to Samundar */
 try{ if(state.palette === 'default'){ state.palette = 'ocean'; saveState(); } }catch(e){}
