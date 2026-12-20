@@ -8600,7 +8600,7 @@ if('serviceWorker' in navigator){
     }).catch(()=>{});
   });
 }
-window.addEventListener('load', ()=> setTimeout(checkForUpdate, 600));
+window.addEventListener('load', ()=>{ setTimeout(checkForUpdate, 600); setTimeout(checkForUpdate, 65000); setInterval(checkForUpdate, 300000); });
 document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && !('serviceWorker' in navigator)) checkForUpdate(); });
 
 /* Language switch: fade out, reload (the English layer starts on load), fade in on the same tab and settings page */
