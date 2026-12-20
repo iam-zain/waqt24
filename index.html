@@ -1,6 +1,12 @@
 <!DOCTYPE html>
 <html lang="ur-Latn">
 <head>
+<script>/* paint the saved theme + colour before anything shows (splash too), so it does not flash blue first */
+try{ var a = JSON.parse(localStorage.getItem('waqt24_themeAttr') || 'null'), r = document.documentElement;
+  if(!a){ a = { theme:'light', tone:'light', mode:'fixed', palette:'olive' }; try{ var st = JSON.parse(localStorage.getItem('namazState') || '{}'); if(st.palette && st.palette !== 'default') a.palette = st.palette; if(st.theme === 'dark'){ a.theme = a.tone = 'dark'; } }catch(e){} }
+  if(a.theme) r.setAttribute('data-theme', a.theme); if(a.tone) r.setAttribute('data-tone', a.tone); if(a.mode) r.setAttribute('data-mode', a.mode); if(a.palette) r.setAttribute('data-palette', a.palette);
+}catch(e){}</script>
+
 <script>(function(){var r=document.documentElement,v=window.visualViewport;function f(){var h=Math.round(v?v.height:window.innerHeight);if(h>200)r.style.setProperty("--appH",h+"px")}f();["resize","orientationchange","pageshow","focus"].forEach(function(e){window.addEventListener(e,f)});if(v)v.addEventListener("resize",f);document.addEventListener("visibilitychange",function(){if(!document.hidden){f();if(document.body)void document.body.offsetHeight}});[150,500,1200,2500,5000].forEach(function(t){setTimeout(f,t)})})()</script>
 <script>try{var s=JSON.parse(localStorage.getItem("namazState")||"{}"),t=s.theme,r=document.documentElement;if(t==="light"||t==="dark"){r.setAttribute("data-theme",t);r.setAttribute("data-tone",t==="light"?"light":"dark")}else if(t==="auto"){var h=new Date().getHours(),d=h>=6&&h<18;r.setAttribute("data-theme",d?"light":"dark");r.setAttribute("data-tone",d?"light":"dark")}if(s.palette&&s.palette!=="default")r.setAttribute("data-palette",s.palette)}catch(e){}</script>
 <meta charset="UTF-8">
@@ -279,6 +285,6 @@ requestAnimationFrame(frame);
 
 <script defer src="data.js?v=1fd89c69"></script>
 <script defer src="i18n.js?v=cec97b9b"></script>
-<script defer src="app.js?v=a93fabc7"></script>
+<script defer src="app.js?v=13bad610"></script>
 </body>
 </html>

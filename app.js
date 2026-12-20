@@ -657,6 +657,7 @@ function applyPalette(name){
   document.querySelectorAll('#palRow .pal').forEach(b=>b.classList.toggle('active', b.dataset.k === pal));
   { const pn = document.getElementById('palName'), cur = PALETTES.find(p=>p.k===pal); if(pn && cur) pn.textContent = '· ' + cur.n; }
   syncPalSwatch();
+  try{ localStorage.setItem('waqt24_themeAttr', JSON.stringify({ theme:name, tone:root.getAttribute('data-tone'), mode:root.getAttribute('data-mode'), palette:root.getAttribute('data-palette') })); }catch(e){}
   requestAnimationFrame(()=>{ try{ const m = document.querySelector('meta[name=theme-color]'); if(m) m.content = getComputedStyle(root).getPropertyValue('--bg').trim() || m.content; }catch(e){} try{ applyOnAccent(); }catch(e){} syncPalSwatch(); });
 }
 (function(){
