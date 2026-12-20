@@ -14009,9 +14009,7 @@ function renderWeekGoal(){
   let idle = 0;
   const update = ()=>{
     const s = scroller(); if(!s){ btn.classList.remove('show'); return; }
-    /* only while scrolling UP (wanting to go back up), so it never sits on top of content you are reading downward */
-    const y = s.scrollTop; if(s._ttLast == null){ s._ttLast = y; return; } const last = s._ttLast; if(Math.abs(y - last) <= 2 && y > 320) return; const up = y < last; s._ttLast = y;
-    const on = y > 320 && up;
+    const on = s.scrollTop > 320;   /* shown while scrolling either way (user's choice) */
     btn.classList.toggle('show', on);
     clearTimeout(idle);
     if(on) idle = setTimeout(()=> btn.classList.remove('show'), 1600); /* hide after 2 s without scrolling or touching */

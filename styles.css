@@ -3204,7 +3204,7 @@ button:active:not(:disabled), .more-item:active, .aad-card:active, .hadees-item:
 .quiz-progress-fill{ background:linear-gradient(90deg,var(--accent),var(--nafil)); }
 .quiz-opt.qopt-A{ --qc:var(--fard); } .quiz-opt.qopt-B{ --qc:var(--nafil); } .quiz-opt.qopt-C{ --qc:var(--special); } .quiz-opt.qopt-D{ --qc:var(--meal); }
 .quiz-opt[class*="qopt-"] .opt-letter{ background:color-mix(in srgb, var(--qc) 24%, var(--card)); border-color:var(--qc); color:var(--text); }
-.quiz-count-btn.c5{ --c:var(--accent); } .quiz-count-btn.c10{ --c:var(--nafil); }
+.quiz-count-btn.c5{ --c:var(--accent); } .quiz-count-btn.c10{ --c:var(--accent); }
 .quiz-count-btn.c5, .quiz-count-btn.c10{ background:color-mix(in srgb, var(--c) 24%, var(--card)); border:1.5px solid var(--c); color:var(--text); }
 .quiz-streak{ background:color-mix(in srgb, var(--special) 20%, var(--card)); }
 .quiz-clue{ background:color-mix(in srgb, var(--accent) 12%, var(--card)); border-color:color-mix(in srgb, var(--accent) 50%, transparent); }
@@ -4327,3 +4327,6 @@ html[data-palette="crimson"][data-tone="dark"][data-mode="ambient"]{ --accent:#F
 .mbk-msg button{ flex:0 0 auto; width:146px; min-height:78px; text-align:left; display:flex; flex-direction:column; gap:4px; padding:9px 11px; border-radius:12px; border:1px solid var(--line); background:var(--card2); color:var(--text); font:inherit; cursor:pointer; }
 .mbk-msg button b{ font-size:12px; color:var(--accent); } .mbk-msg button span{ font-size:12.5px; line-height:1.35; color:var(--sub); display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; white-space:normal; }
 .mbk-msg button.on{ border:2px solid var(--accent); background:var(--card); } .mbk-msg button.on span{ color:var(--text); }
+/* Pichla / Agla bar in theme colours (was fixed blue / green) */
+.pn-btn.pn-prev{ background:var(--card2); color:var(--text); border-color:var(--line); }
+.pn-btn.pn-next{ background:color-mix(in srgb, var(--accent) 18%, transparent); color:var(--accentInk, var(--accent)); border-color:color-mix(in srgb, var(--accent) 40%, transparent); }
