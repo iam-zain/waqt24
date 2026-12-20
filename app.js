@@ -12114,7 +12114,7 @@ async function mbShare(dl){
 }
 
 /* ---------- screen ---------- */
-let mbTimer = 0;
+let mbTimer = 0, mbHzAll = false;
 function mbRedraw(now){ clearTimeout(mbTimer); const f = ()=>{ const cv = document.getElementById('mbkCv'); if(!cv) return; const { S } = mbCur(), [W, H] = MB_SIZES[S.size] || MB_SIZES.post; mbDraw(cv, W, H); }; if(now) f(); else mbTimer = setTimeout(f, 150); }
 function mbThumbs(){ document.querySelectorAll('.mbk-des canvas').forEach(cv=>{ const S = mbS(), keep = S.design; S.design = cv.dataset.d; mbDraw(cv, 120, 150, true); S.design = keep; }); }
 function renderMubarak(){
@@ -12128,6 +12128,13 @@ function renderMubarak(){
     <div class="mbk-chips">${MB_OCC.map(x=> `<button type="button" data-o="${x.id}" class="${x.id === o.id ? 'on' : ''}">${x.ic} ${L(x.t).replace(/ Mubarak$/, '')}</button>`).join('')}</div>
     <div class="mbk-sec">${L({rur:'Design', en:'Design'})}</div>
     <div class="mbk-des">${MB_DESIGNS.map(x=> `<button type="button" data-d="${x.id}" class="${x.id === des.id ? 'on' : ''}"><canvas data-d="${x.id}" width="120" height="150"></canvas><span>${x.n}</span></button>`).join('')}</div>
+    ${(()=>{ /* every message / ayah of this occasion as a small card, like Mauqa and Design */
+      const short = t=> { t = String(t || '').trim(); return t.length > 64 ? t.slice(0, 62).replace(/\s+\S*$/, '') + '…' : t; };
+      if(o.ayah){ const cur = ((mbAy.i % MB_AYAAT.length) + MB_AYAAT.length) % MB_AYAAT.length;
+        return `<div class="mbk-sec">${L({rur:'Ayat', en:'Ayah'})} <small>${MB_AYAAT.length}</small></div><div class="mbk-msg">${MB_AYAAT.map(([s2, a2], i)=>{ const x = mbAy.cache[s2 + ':' + a2 + ':' + (isEn() ? 'en' : 'rom')]; return `<button type="button" data-ay="${i}" class="${i === cur ? 'on' : ''}"><b>${s2}:${a2}</b><span>${x ? short(x.mean) : '…'}</span></button>`; }).join('')}</div>`; }
+      if(o.id === 'custom') return '';
+      const ms = mbMsgs(o), cur = ((mbAlt[o.id] || 0) % ms.length + ms.length) % ms.length;
+      return ms.length > 1 ? `<div class="mbk-sec">${L({rur:'Paigham', en:'Message'})} <small>${ms.length}</small></div><div class="mbk-msg">${ms.map((m, i)=> `<button type="button" data-mi="${i}" class="${i === cur ? 'on' : ''}"><b>${i + 1}</b><span>${short(L(m))}</span></button>`).join('')}</div>` : ''; })()}
     <div class="mbk-sec">${L({rur:'Rang', en:'Colour'})}</div>
     <div class="mbk-col"><button type="button" data-t="" class="asli${!S.tint ? ' on' : ''}">${L({rur:'Asli', en:'Original'})}</button>${(typeof PALETTES !== 'undefined' ? PALETTES : []).map(p=> `<button type="button" data-t="${p.k}" class="${S.tint === p.k ? 'on' : ''}" style="--sw:${p.sw[0]};--sw2:${p.sw[1]}" aria-label="${p.n}" title="${p.n}"></button>`).join('')}</div>
     <div class="mbk-sec">${L({rur:'Size', en:'Size'})}</div>
@@ -12165,7 +12172,10 @@ function renderMubarak(){
   document.getElementById('mbkDl').onclick = ()=> mbShare(true);
   document.getElementById('mbkTxt').onclick = ()=> shareText(mbText());
   /* side chevrons on the scrolling rows (Mauqa, Design, Rang) so it is clear there is more */
-  body.querySelectorAll('.mbk-chips, .mbk-des, .mbk-col').forEach(row=>{
+  body.querySelectorAll('[data-mi]').forEach(b=> b.onclick = ()=>{ mbAlt[o.id] = +b.dataset.mi; d.msg = mbMsg(o); buzz('tap'); redo(); });
+  body.querySelectorAll('[data-ay]').forEach(b=> b.onclick = ()=>{ mbAy.i = +b.dataset.ay; buzz('tap'); mbAyLoad().then(redo).catch(()=> showToast(L({rur:'Ayat load nahi hui; internet check karein', en:'Could not load the ayah; check the internet'}))); });
+  if(o.ayah && !mbHzAll){ mbHzAll = true; const keep = mbAy.i; Promise.all(MB_AYAAT.map((_, i)=>{ mbAy.i = i; return mbAyLoad().catch(()=>{}); })).then(()=>{ mbAy.i = keep; if(document.getElementById('mbkCv')) redo(); }); mbAy.i = keep; }
+  body.querySelectorAll('.mbk-chips, .mbk-des, .mbk-msg, .mbk-col').forEach(row=>{
     const w = document.createElement('div'); w.className = 'mbk-scr'; row.before(w); w.appendChild(row);
     const mk = (d, t)=>{ const b = document.createElement('button'); b.type = 'button'; b.className = 'mbk-arr ' + d; b.textContent = t; b.setAttribute('aria-label', d === 'l' ? L({rur:'Peeche', en:'Back'}) : L({rur:'Aage', en:'More'})); b.onclick = ()=>{ row.scrollBy({ left:(d === 'l' ? -1 : 1) * row.clientWidth * .7, behavior:'smooth' }); try{ buzz('tap'); }catch(e){} }; w.appendChild(b); return b; };
     const l = mk('l', '‹'), r = mk('r', '›');
@@ -12174,7 +12184,7 @@ function renderMubarak(){
   });
   mbThumbs(); mbRedraw(true);
   mbFonts().then(()=>{ if(document.getElementById('mbkCv')) mbRedraw(true); });
-  try{ const on = body.querySelector('.mbk-chips .on'); if(on) on.scrollIntoView({ block:'nearest', inline:'center' }); const dn = body.querySelector('.mbk-des .on'); if(dn) dn.scrollIntoView({ block:'nearest', inline:'center' }); }catch(e){}
+  try{ const on = body.querySelector('.mbk-chips .on'); if(on) on.scrollIntoView({ block:'nearest', inline:'center' }); const dn = body.querySelector('.mbk-des .on'); if(dn) dn.scrollIntoView({ block:'nearest', inline:'center' }); const mn = body.querySelector('.mbk-msg .on'); if(mn) mn.scrollIntoView({ block:'nearest', inline:'center' }); }catch(e){}
 }
 /* ============================================================
    QUIZ LEVELS, BADGES and the weekly challenge, all worked out from state.quizLog
