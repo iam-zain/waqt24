@@ -233,6 +233,14 @@ function renderMubarak(){
   document.getElementById('mbkShare').onclick = ()=> mbShare(false);
   document.getElementById('mbkDl').onclick = ()=> mbShare(true);
   document.getElementById('mbkTxt').onclick = ()=> shareText(mbText());
+  /* side chevrons on the scrolling rows (Mauqa, Design, Rang) so it is clear there is more */
+  body.querySelectorAll('.mbk-chips, .mbk-des, .mbk-col').forEach(row=>{
+    const w = document.createElement('div'); w.className = 'mbk-scr'; row.before(w); w.appendChild(row);
+    const mk = (d, t)=>{ const b = document.createElement('button'); b.type = 'button'; b.className = 'mbk-arr ' + d; b.textContent = t; b.setAttribute('aria-label', d === 'l' ? L({rur:'Peeche', en:'Back'}) : L({rur:'Aage', en:'More'})); b.onclick = ()=>{ row.scrollBy({ left:(d === 'l' ? -1 : 1) * row.clientWidth * .7, behavior:'smooth' }); try{ buzz('tap'); }catch(e){} }; w.appendChild(b); return b; };
+    const l = mk('l', '‹'), r = mk('r', '›');
+    const sync = ()=>{ l.hidden = row.scrollLeft < 4; r.hidden = row.scrollLeft + row.clientWidth >= row.scrollWidth - 4; };
+    row.addEventListener('scroll', sync, { passive:true }); setTimeout(sync, 60); sync();
+  });
   mbThumbs(); mbRedraw(true);
   mbFonts().then(()=>{ if(document.getElementById('mbkCv')) mbRedraw(true); });
   try{ const on = body.querySelector('.mbk-chips .on'); if(on) on.scrollIntoView({ block:'nearest', inline:'center' }); const dn = body.querySelector('.mbk-des .on'); if(dn) dn.scrollIntoView({ block:'nearest', inline:'center' }); }catch(e){}
