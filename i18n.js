@@ -784,6 +784,7 @@ Object.assign(I18N_EN, {
   "Channels, series, movies, kitabein":"Channels, series, movies, books",
   "Nisab, Sadaqa-e-Fitr, Qurbani ka hisaab":"Nisab, Sadaqa-e-Fitr and Qurbani calculations",
   "Rang · Colour":"Colour",
+  "Rang":"Colour",
   "Shehar, azaan, theme, rang aur zabaan":"City, azaan, theme, colour and language",
   "Haftawar Hadaf":"Weekly Goal",
   "Zikr ginti, target aur history":"Zikr count, target and history",

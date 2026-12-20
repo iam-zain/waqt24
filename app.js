@@ -5087,6 +5087,8 @@ function renderSettingsMenu(){
     ['extras',uiIcon('about'),L({rur:'Mazeed Features', en:'More Features'}), (()=>{ const e = xState().extras, n = [e.afterSalah, e.hadithQuiz, e.quizBreakdown, state.notif.hadees].filter(Boolean).length; return n ? n + ' on' : L({rur:'Sab band', en:'All off'}); })()],
     ['howto',uiIcon('howto'),'Istemal ka Tareeqa', ''],
     ['tour',uiIcon('compass'),L({rur:'Tour dobara dekhein', en:'Show the tour again'}), L({rur:'App ka chhota sa taaruf', en:'A short walk through the app'})],
+    ['raabta',uiIcon('mail') || '📧',L({rur:'Raabta', en:'Contact'}), L({rur:'Sawal, mashwara aur galti batayein', en:'Questions, ideas and mistakes'})],
+    ...((()=>{ try{ const nat = !!(window.Capacitor && (Capacitor.isNativePlatform ? Capacitor.isNativePlatform() : Capacitor.platform && Capacitor.platform !== 'web')); return isStandalone() || nat; }catch(e){ return false; } })() ? [] : [['install',uiIcon('install') || '📲',L({rur:'App Install Karein', en:'Install the app'}), L({rur:'Phone par app ki tarah install karein', en:'Install it like an app on your phone'})]]),
     ['backup',uiIcon('backup'),'Data Backup', ''],
     ['about',uiIcon('about'),'Iske Baare Mein', ''],
   ];
@@ -5095,7 +5097,7 @@ function renderSettingsMenu(){
     [L({rur:'Namaz aur shahar', en:'Prayer and city'}), ['location','calc','iqamah','nafil','notif','silent','qibla']   /* Azaan, Safar and Khawateen live in Deegar > Khidmaat (Azaan's settings: the button on its screen) */],
     [L({rur:'Dikhawat aur awaaz', en:'Look and sound'}), ['lang','timefmt','textsize','easy','homecard','feedback']],
     [L({rur:'Privacy aur Mazeed', en:'Privacy and more'}), ['pinlock','extras']],
-    [L({rur:'Madad aur data', en:'Help and data'}), ['howto','tour','backup','about']],
+    [L({rur:'Madad aur data', en:'Help and data'}), ['howto','tour','raabta','install','backup','about']],
   ];
   const SET_KW = { easy:'aasaan easy simple buzurg bade akshar elder', tour:'tour guide taaruf madad help', pinlock:'pin lock privacy chhupayein riyakari dikhawa password', khawateen:'khawateen aurat women maaf haiz nifaas period', safar:'safar musafir travel qasr', silent:'silent vibrate dnd awaaz band phone', extras:'extra tasbeeh azkaar hadees quiz category notification', location:'city shahar gps location', calc:'method hisaab asr hanafi shafi hijri fajr isha time calculation', iqamah:'jamaat iqamah masjid', nafil:'nafil ishraq chasht tahajjud', azaan:'adhan azan awaaz', notif:'reminder alert yaad notification', qibla:'compass direction rukh', lang:'language zubaan english urdu hinglish', timefmt:'12 24 hour clock time format', textsize:'font size arabic bara chhota', homecard:'home card hero strip', feedback:'vibration haptic sound awaaz', howto:'help guide tareeqa', backup:'backup restore export import data', about:'privacy version sources naya kya hai whats new' };
   const byKey = {}; items.forEach(it=>{ byKey[it[0]] = it; });
@@ -5147,6 +5149,8 @@ function renderSettingsMenu(){
       else if(k==='howto') renderHowTo();
       else if(k==='tour'){ closeModal(); setTimeout(()=> startTour(true), 350); }
       else if(k==='about') renderMoreAbout();
+      else if(k==='raabta') renderRaabta();
+      else if(k==='install') renderInstall();
       else if(k==='azaan') renderAzaanSettings();
       else if(k==='nafil') renderNafilSettings();
       else if(k==='calc') renderCalcSettings();
@@ -19618,7 +19622,16 @@ window.addEventListener('pageshow', paintNudge);
 /* When Settings is not open the block waits in a hidden holder, so it always stays in the page
    (applyTheme / applyPalette look its buttons up by id, e.g. when Waqti changes the theme by itself) */
 const THEME_HOLD = document.createElement('div'); THEME_HOLD.id = 'themeHold'; THEME_HOLD.hidden = true; document.body.appendChild(THEME_HOLD);
-const THEME_BLOCK = (()=>{ const b = document.getElementById('themeLight'); const pad = b && b.closest('.pad'); if(pad){ pad.classList.add('theme-block'); THEME_HOLD.appendChild(pad); } return pad; })();
+/* Theme buttons + colour circles live on Deegar right under "Settings" (user's choice); the rest (display options) stays in Settings */
+(()=>{
+  const b = document.getElementById('themeLight'), pad = b && b.closest('.pad'), set = document.querySelector('#tab-more .more-item[data-open="settings"]');
+  if(!pad || !set) return;
+  const q = document.createElement('div'); q.className = 'theme-quick'; q.id = 'themeQuick';
+  ['.section-title', '.theme-row', '.pal-lbl', '#palRow', '#palHint'].forEach(sel=>{ const e = pad.querySelector(sel); if(e) q.appendChild(e); });
+  const tr = q.querySelector('.theme-row'), w = document.getElementById('themeWaqti'); if(tr && w) tr.prepend(w);   /* Waqti first, then Light / Dark / Auto */
+  set.parentElement.after(q);
+})();
+const THEME_BLOCK = (()=>{ const b = document.getElementById('dispOpts'); const pad = b && b.closest('.pad'); if(pad){ pad.classList.add('theme-block'); THEME_HOLD.appendChild(pad); } return pad; })();
 /* Settings' list is redrawn with innerHTML (and other screens replace it): bring the block back to the holder at once */
 new MutationObserver(()=>{ if(THEME_BLOCK && !THEME_BLOCK.isConnected) THEME_HOLD.appendChild(THEME_BLOCK); }).observe(document.getElementById('detailBody'), { childList:true });
 function placeThemeBlock(){
@@ -19632,6 +19645,7 @@ function placeThemeBlock(){
   if(typeof navOrig !== 'undefined' && navOrig.renderSettingsMenu) navOrig.renderSettingsMenu = hook(navOrig.renderSettingsMenu);
   window.renderSettingsMenu = hook(window.renderSettingsMenu);
 })();
+try{ navWrap('renderRaabta', 1); navWrap('renderInstall', 1); }catch(e){}   /* opened from Settings > Madad: Back returns to Settings */
 /* ------------------------------------------------------------
    Aasaan mode (Settings > Dikhawat aur awaaz): a calm Home for elders and first-time users —
    only the five farz rows, bigger text and bigger buttons, the next-prayer card, and none of the extra
