@@ -11894,11 +11894,24 @@ const MB_OCC = [
     m:{rur:'Allah marhoom ki maghfirat farmaye, unke darjaat buland kare aur aap sab ko sabr-e-jameel ata farmaye.', en:'May Allah forgive the deceased, raise their rank, and grant you all beautiful patience.'} },
   { id:'shukriya',ic:'🌷', d:'girih',  t:{rur:'Shukriya', en:'Thank you'}, ar:'جَزَاكَ اللّٰهُ خَيْرًا',
     m:{rur:'JazakAllahu khairan. Allah aapko is bhalai ka behtareen badla de.', en:'JazakAllahu khairan. May Allah reward you with the best for this kindness.'} },
+  { id:'hausla', ic:'✨', d:'noor', t:{rur:'Hausla', en:'Hope'}, ar:'', ayah:true, m:{rur:'', en:''} },
   { id:'custom', ic:'✍️', d:'marmar',  t:{rur:'Assalamu Alaikum', en:'Assalamu Alaikum'}, ar:'السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللّٰهِ وَبَرَكَاتُهُ',
     m:{rur:'Apna paigham yahan likhein.', en:'Write your message here.'} },
 ];
 const MB_SIZES = { post:[1080, 1350, {rur:'Post 4:5', en:'Post 4:5'}], sq:[1080, 1080, {rur:'Square', en:'Square'}], status:[1080, 1920, {rur:'Status 9:16', en:'Status 9:16'}] };
 
+/* Hausla: short Qur'an ayaat of hope, patience and forgiveness (refs from simplyislam.academy's list).
+   Arabic (Indo-Pak) comes from qip/<s>.json and the meaning from the app's own translation files: nothing typed by hand. */
+const MB_AYAAT = [[94,5],[94,6],[3,139],[2,153],[65,3],[39,53],[2,186],[99,7],[70,5],[42,43],[11,115],[16,128],[3,148],[9,104],[20,114],[2,286]];
+const mbAy = { i:0, cache:{} };
+function mbAyKey(){ const [s, a] = MB_AYAAT[((mbAy.i % MB_AYAAT.length) + MB_AYAAT.length) % MB_AYAAT.length]; return { s, a, k:s + ':' + a + ':' + (isEn() ? 'en' : 'rom') }; }
+function mbAyLoad(){
+  const { s, a, k } = mbAyKey(); if(mbAy.cache[k]) return Promise.resolve(mbAy.cache[k]);
+  return Promise.all([qipLoad(s), trLoad(s, isEn() ? 'en' : 'rom')]).then(([q, tr])=>{
+    const ar = String((q[a - 1] || [''])[0]).replace(/\s*[ۙۚۖۗۛۘ]\s*$/, '').trim(), name = (QURAN_SURAHS[s - 1] || {}).name || '';
+    return (mbAy.cache[k] = { ar, mean:String(tr[a - 1] || '').trim(), ref:`Qur'an ${s}:${a}` + (name ? ' · ' + name : '') });
+  });
+}
 /* ---------- drawing helpers ---------- */
 function mbRng(seed){ let s = seed >>> 0 || 1; return ()=>{ s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return ((s >>> 0) % 10000) / 10000; }; }
 function mbGrad(c, W, H, cols, ang){
@@ -11977,6 +11990,9 @@ const MB_DESIGNS = [
   { id:'raat', n:'Raat', pal:{ text:'#f6efff', accent:'#e7c6ff', sub:'#cfc0e6' }, tf:'serif', box:[.1, .3, .8, .6],
     draw(c, W, H){ mbGrad(c, W, H, ['#1a0f33', '#3a1f66', '#24124a'], 90); c.save(); c.globalAlpha = .1; c.fillStyle = '#fff'; for(let i = -3; i <= 3; i++){ c.beginPath(); c.moveTo(W / 2, -H * .1); c.lineTo(W / 2 + i * W * .18 - W * .04, H); c.lineTo(W / 2 + i * W * .18 + W * .04, H); c.fill(); } c.restore();
       const r = mbRng(9); for(let i = 0; i < 26; i++){ const x = r() * W, y = r() * H, s = W * (.01 + r() * .03); c.globalAlpha = .15 + r() * .25; c.fillStyle = '#e7c6ff'; c.beginPath(); c.arc(x, y, s, 0, 7); c.fill(); } c.globalAlpha = 1; mbCrescent(c, W * .5, H * .15, W * .08, '#f2e2ff'); } },
+  { id:'noor', n:'Noor', pal:{ text:'#fffaf0', accent:'#ffe7a3', sub:'#f3dcc0' }, tf:'serif', box:[.1, .16, .8, .7],
+    draw(c, W, H){ mbGrad(c, W, H, ['#2a1b4d', '#5b2d6e', '#c0607a', '#f3a26b'], 90); const g = c.createRadialGradient(W / 2, H * 1.05, 0, W / 2, H * 1.05, W * .9); g.addColorStop(0, 'rgba(255,214,150,.75)'); g.addColorStop(1, 'rgba(255,214,150,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+      mbStars(c, W, H, 70, 17, .45); c.save(); c.globalAlpha = .18; c.strokeStyle = '#ffe7a3'; c.lineWidth = 2; for(let i = 0; i < 18; i++){ const a = Math.PI * (1.05 + i * .05); c.beginPath(); c.moveTo(W / 2, H * 1.02); c.lineTo(W / 2 + Math.cos(a) * W * 1.2, H * 1.02 + Math.sin(a) * W * 1.2); c.stroke(); } c.restore(); } },
   { id:'khatt', n:'Khatt', pal:{ text:'#fdf1e6', accent:'#f0c98a', sub:'#e5cfc0' }, tf:'serif', box:[.12, .22, .76, .6],
     draw(c, W, H, occ){ mbGrad(c, W, H, ['#4a0f1c', '#6e1a2b', '#4a0f1c'], 45); c.save(); c.globalAlpha = .08; c.fillStyle = '#f0c98a'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.direction = 'rtl';
       c.font = `700 ${W * .42}px "Scheherazade New", serif`; c.fillText('الله', W / 2, H * .5); c.restore(); mbFrame(c, W, H, W * .05, '#c99a4a', 3, 0); } },
@@ -11997,7 +12013,12 @@ function mbAutoOcc(){
 }
 const mbOcc = id=> MB_OCC.find(o=> o.id === id) || MB_OCC[0];
 const mbDes = id=> MB_DESIGNS.find(d=> d.id === id) || MB_DESIGNS[0];
-function mbCur(){ const S = mbS(), o = mbOcc(S.occ), d = mbDraft[o.id] || (mbDraft[o.id] = { title:L(o.t), msg:o.id === 'custom' ? '' : L(o.m), to:'' }); return { S, o, d, des:mbDes(S.design || o.d) }; }
+function mbCur(){ const S = mbS(); let o = mbOcc(S.occ);
+  if(o.ayah){ const x = mbAy.cache[mbAyKey().k]; o = Object.assign({}, o, { ar:x ? x.ar : '', m:{ rur:x ? x.mean : '', en:x ? x.mean : '' }, ref:x ? x.ref : '' }); }
+  const dk = o.ayah ? 'hausla:' + mbAyKey().k : o.id;
+  const fresh = { title:L(o.t), msg:o.id === 'custom' ? '' : L(o.m), to:'' };
+  const d = (o.ayah && !o.ref) ? fresh : (mbDraft[dk] || (mbDraft[dk] = fresh));   /* ayah not loaded yet: don't keep an empty draft */
+  return { S, o, d, des:mbDes(S.design || o.d) }; }
 
 /* ---------- text layout ---------- */
 function mbWrap(c, txt, maxW){ const out = []; String(txt).split('\n').forEach(par=>{ let line = ''; par.split(/\s+/).filter(Boolean).forEach(w=>{ const t = line ? line + ' ' + w : w; if(c.measureText(t).width > maxW && line){ out.push(line); line = w; } else line = t; }); out.push(line); }); return out; }
@@ -12020,10 +12041,11 @@ function mbDraw(cv, W, H, thumb){
   if(thumb) return;
   const [bx, by, bw, bh] = des.box, X = W * bx, Y = H * by, BW = W * bw, BH = H * bh, u = W / 1080;
   const en = isEn(), lines = [];
-  if(S.ar !== false) lines.push({ t:o.ar, f:'700 {s}px "Scheherazade New", serif', s:66, col:P.accent, ar:true, gap:22 });
+  if(S.ar !== false && o.ar) lines.push({ t:o.ar, f:o.ayah ? '400 {s}px Lateef, "Scheherazade New", serif' : '700 {s}px "Scheherazade New", serif', s:o.ayah ? 74 : 66, col:P.accent, ar:true, gap:22 });
   if(d.title) lines.push({ t:d.title, f:'800 {s}px Inter, sans-serif', s:72, col:P.text, gap:30 });
   if(d.to) lines.push({ t:(en ? 'Dear ' : 'Pyare ') + d.to + ',', f:'italic 600 {s}px Inter, sans-serif', s:40, col:P.sub, gap:14 });
   if(d.msg) lines.push({ t:d.msg, f:'500 {s}px Inter, sans-serif', s:40, col:P.text, gap:26, lh:1.4 });
+  if(o.ayah && o.ref) lines.push({ t:o.ref, f:'600 {s}px Inter, sans-serif', s:30, col:P.sub, gap:18 });
   if(S.from) lines.push({ t:'— ' + S.from, f:'700 {s}px Inter, sans-serif', s:42, col:P.accent, gap:0 });
   let k = 1, blocks;
   for(k = 1.3; k >= .45; k -= .05){
@@ -12038,10 +12060,10 @@ function mbDraw(cv, W, H, thumb){
   if(S.wm !== false){ c.direction = 'ltr'; c.font = `600 ${24 * u}px Inter, sans-serif`; c.fillStyle = P.sub; c.globalAlpha = .7; c.fillText('Waqt24', W / 2, H - 52 * u); c.globalAlpha = 1; }
 }
 let mbFontsP = null;
-function mbFonts(){ if(!mbFontsP) mbFontsP = Promise.all(['700 40px "Scheherazade New"', '800 40px Inter', '500 40px Inter', 'italic 600 40px Inter'].map(f=> document.fonts ? document.fonts.load(f).catch(()=>{}) : 0)); return mbFontsP; }
+function mbFonts(){ if(!mbFontsP) mbFontsP = Promise.all(['700 40px "Scheherazade New"', '800 40px Inter', '500 40px Inter', 'italic 600 40px Inter', '400 40px Lateef'].map(f=> document.fonts ? document.fonts.load(f).catch(()=>{}) : 0)); return mbFontsP; }
 
 /* ---------- share ---------- */
-function mbText(){ const { S, o, d } = mbCur(); return [o.ar, d.title, d.to ? (isEn() ? 'Dear ' : 'Pyare ') + d.to + ',' : '', d.msg, S.from ? '— ' + S.from : ''].filter(Boolean).join('\n\n'); }
+function mbText(){ const { S, o, d } = mbCur(); return [o.ar, d.title, o.ref, d.to ? (isEn() ? 'Dear ' : 'Pyare ') + d.to + ',' : '', d.msg, S.from ? '— ' + S.from : ''].filter(Boolean).join('\n\n'); }
 function mbBlob(){ return new Promise(res=>{ const { S } = mbCur(), [W, H] = MB_SIZES[S.size] || MB_SIZES.post, cv = document.createElement('canvas'); mbDraw(cv, W, H); cv.toBlob(res, 'image/png'); }); }
 async function mbShare(dl){
   await mbFonts(); const b = await mbBlob(); if(!b){ showToast(L({rur:'Card ban nahi saka', en:'Could not make the card'})); return; }
@@ -12074,6 +12096,7 @@ function renderMubarak(){
       <label>${L({rur:'Kisko (zaroori nahi)', en:'To (optional)'})}<input id="mbkTo" maxlength="40" value="${esc(d.to)}" placeholder="${L({rur:'Jaise: Ammi, Ahmed Bhai', en:'e.g. Mum, Ahmed'})}"></label>
       <label>${L({rur:'Title', en:'Title'})}<input id="mbkTitle" maxlength="60" value="${esc(d.title)}"></label>
       <label>${L({rur:'Paigham', en:'Message'})}<textarea id="mbkMsg" rows="4" maxlength="400">${esc(d.msg)}</textarea></label>
+      ${o.ayah ? `<div class="mbk-ay"><span>📖 ${o.ref || L({rur:'Ayat load ho rahi hai…', en:'Loading the ayah…'})}</span><button type="button" id="mbkAyPrev" aria-label="${L({rur:'Pichhli ayat', en:'Previous ayah'})}">‹</button><button type="button" id="mbkAyNext">${L({rur:'Doosri ayat', en:'Another ayah'})} ›</button></div>` : ''}
       <button type="button" class="mbk-reset" id="mbkReset">↺ ${L({rur:'Asal paigham', en:'Original text'})}</button>
       <label>${L({rur:'Aapka naam', en:'Your name'})}<input id="mbkFrom" maxlength="40" value="${esc(S.from)}" placeholder="${L({rur:'Zaroori nahi', en:'Optional'})}"></label>
       <div class="mbk-tg"><label><input type="checkbox" id="mbkAr" ${S.ar !== false ? 'checked' : ''}> ${L({rur:'Arabi dua dikhayein', en:'Show Arabic'})}</label><label><input type="checkbox" id="mbkWm" ${S.wm !== false ? 'checked' : ''}> ${L({rur:'"Waqt24" naam', en:'"Waqt24" mark'})}</label></div>
@@ -12089,6 +12112,11 @@ function renderMubarak(){
   const bind = (id, fn)=>{ const e = document.getElementById(id); e.oninput = ()=>{ fn(e.value); mbRedraw(); }; };
   bind('mbkTo', v=> d.to = v.trim()); bind('mbkTitle', v=> d.title = v); bind('mbkMsg', v=> d.msg = v);
   bind('mbkFrom', v=>{ S.from = v.trim(); state.mubarakName = S.from; saveState(); });
+  if(o.ayah){
+    const go = n=>{ mbAy.i += n; buzz('tap'); mbAyLoad().then(redo).catch(()=> showToast(L({rur:'Ayat load nahi hui; internet check karein', en:'Could not load the ayah; check the internet'}))); };
+    document.getElementById('mbkAyNext').onclick = ()=> go(1); document.getElementById('mbkAyPrev').onclick = ()=> go(-1);
+    if(!mbAy.cache[mbAyKey().k]) mbAyLoad().then(()=>{ if(document.getElementById('mbkCv')) redo(); }).catch(()=>{});
+  }
   document.getElementById('mbkReset').onclick = ()=>{ d.title = L(o.t); d.msg = o.id === 'custom' ? '' : L(o.m); redo(); };
   document.getElementById('mbkAr').onchange = e=>{ S.ar = e.target.checked; saveState(); mbRedraw(true); };
   document.getElementById('mbkWm').onchange = e=>{ S.wm = e.target.checked; saveState(); mbRedraw(true); };
@@ -17925,7 +17953,7 @@ const GS_SCREEN_KW = {
   stats:'safar-e-taraqqi report mahina progress hisaab', safar:'safar musafir travel qasr', tasbeeh:'tasbeeh tasbih zikr counter mala',
   azaan:'azaan azan adhan', hifz:'hifz yaad surah memorise', zakat:'zakat fitrah fitra qurbani nisab', ramzan:'ramzan ramadan roza sehri iftar',
   islamicEvents:'khaas din eid shab events', islamicMonths:'islami mahine hijri months', monthTable:'timetable mahina auqaat', hijriConv:'tareekh hijri convert',
-  masjid:'masjid mosque qareeb nearby map', mubarak:'mubarak cards eid juma greeting card ramzan muharram nikah sehat taziyat shukriya hajj umrah', bookmarks:'pasandeeda bookmarks saved', quiz:'quiz khel game',
+  masjid:'masjid mosque qareeb nearby map', mubarak:'mubarak cards eid juma greeting card ramzan muharram nikah sehat taziyat shukriya hajj umrah hausla motivation ayat quote', bookmarks:'pasandeeda bookmarks saved', quiz:'quiz khel game',
 };
 const GS_SETTINGS = ()=>[
   ['location', L({rur:'Apna Shahar Chunein', en:'Choose your city'}), 'shahar city location gps'],
