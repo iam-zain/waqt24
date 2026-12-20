@@ -625,7 +625,7 @@ function i18nCore(str){
       if(mm) return str.replace(t, m[1]+fn(mm)+m[3]);
     }
   }
-  return str.replace(/Ramzan/g, 'Ramadan');
+  return str.replace(/Ramzan/g, 'Ramzan');
 }
 function i18nWalk(root){
   if(state.lang!=='en') return;

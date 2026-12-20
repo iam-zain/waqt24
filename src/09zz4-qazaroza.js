@@ -35,12 +35,12 @@ function qazaRozaCard(){
     </div>
     <div class="qr-in"><label for="qrM">${L({rur:'Kitne roze qaza hain? (likh sakte hain)', en:'How many fasts to make up? (type it)'})}</label>
       <div class="qr-adj"><button type="button" class="qz-btn" id="qrMinus" aria-label="${L({rur:'Ek kam', en:'One less'})}">−</button><input type="number" id="qrM" class="qr-m" min="0" max="9999" step="1" inputmode="numeric" value="${q.m}"><button type="button" class="qz-btn" id="qrPlus" aria-label="${L({rur:'Ek jodein', en:'Add one'})}">＋</button></div></div>
-    <div class="qr-parts">${L({rur:`Likhe hue: ${q.m}`, en:`Entered: ${q.m}`})}${auto ? ' · ' + L({rur:`Ramzan ke maaf din: ${auto}`, en:`Ramadan excused days: ${auto}`}) : ''} · ${L({rur:`Ada kiye: ${q.d}`, en:`Made up: ${q.d}`})}${today ? ' · ' + L({rur:`aaj ${today}`, en:`today ${today}`}) : ''}</div>
+    <div class="qr-parts">${L({rur:`Likhe hue: ${q.m}`, en:`Entered: ${q.m}`})}${auto ? ' · ' + L({rur:`Ramzan ke maaf din: ${auto}`, en:`Ramzan excused days: ${auto}`}) : ''} · ${L({rur:`Ada kiye: ${q.d}`, en:`Made up: ${q.d}`})}${today ? ' · ' + L({rur:`aaj ${today}`, en:`today ${today}`}) : ''}</div>
     ${left ? qrPlanHtml(left) : ''}
     <button type="button" class="qz-btn full qr-done" id="qrDone" ${left ? '' : 'disabled'}>✓ ${L({rur:'Aaj ek qaza roza rakha', en:'Made up one fast today'})}</button>
     <div class="qr-reset"><button type="button" class="qz-btn danger full" id="qrResetLeft">↺ ${L({rur:'Baaki Qaza Roze Reset Karein (0)', en:'Reset fasts left (0)'})}</button>
       <button type="button" class="qz-btn danger full" id="qrResetDone">↺ ${L({rur:'Rakhe Gaye Qaza Roze ka Record Reset Karein', en:'Reset the made-up fasts record'})}</button></div>
-    <div class="qzp-hint" style="margin-top:8px;">${L({rur:'Khawateen mein Ramzan ke jo din maaf mark hon, woh yahan khud jud jaate hain. Kaffarah / fidya ke masail ke liye ulema se mashwara karein.', en:'Ramadan days marked as excused (For Women) are added here by themselves. For kaffarah / fidya, ask a scholar.'})}</div>`;
+    <div class="qzp-hint" style="margin-top:8px;">${L({rur:'Khawateen mein Ramzan ke jo din maaf mark hon, woh yahan khud jud jaate hain. Kaffarah / fidya ke masail ke liye ulema se mashwara karein.', en:'Ramzan days marked as excused (For Women) are added here by themselves. For kaffarah / fidya, ask a scholar.'})}</div>`;
   anchor.after(el);
   const redo = ()=>{ saveState(); el.remove(); qazaRozaCard(); try{ updateQazaBadge(); }catch(e){} const pane = document.getElementById('qzRozePane'), card = document.getElementById('qrCard'); if(pane && card && card.parentElement !== pane) pane.appendChild(card); const t = document.querySelector('#qzTabs [data-qt="roze"]'); if(t){ const n = qrLeft(); t.textContent = '🌙 ' + L({rur:'Roze', en:'Fasts'}) + (n ? ' · ' + n : ''); t.classList.add('active'); } };
   el.querySelector('#qrPlus').onclick = ()=>{ q.m++; redo(); };

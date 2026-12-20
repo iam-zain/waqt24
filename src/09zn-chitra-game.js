@@ -106,7 +106,7 @@ const CH_DATA = {
     ['chand', 'Chand ki ruyat (Hilal)', '', 'Islami (Hijri) mahine chand ki ruyat se shuru hote hain.'],
     ['ramzan', 'Ramzan', '', 'Qur’an ka nuzool Ramzan mein shuru hua (2:185); fanous Ramzan ki mashhoor sajawat hai.'],
     ['iftar', 'Iftar', '', 'Nabi ﷺ se khajoor aur paani se iftar karne ki riwayat hai.'],
-    ['qurbani', 'Eid-ul-Adha (Qurbani)', '', 'Hazrat Ibrahim AS ki sunnat; Qurbani ke ahkam ke liye ulema se mashwara karein.'],
+    ['qurbani', 'Eid-ul-Azha (Qurbani)', '', 'Hazrat Ibrahim AS ki sunnat; Qurbani ke ahkam ke liye ulema se mashwara karein.'],
     ['eidi', 'Eidi', '', 'Eid par bachchon ko khushi mein tohfa ya paise dene ka rivaj hai.'],
     ['hajj', 'Hajj', '', 'Hajj Islam ka rukn hai jo istita‘at hone par zindagi mein ek baar farz hai.', 'GA:kaaba'],
     ['qadr', 'Laylat-ul-Qadr', '', 'Ye raat hazar mahino se behtar hai (97:3).']

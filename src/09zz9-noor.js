@@ -60,7 +60,7 @@ function maafEndSheet(){
     <div class="mfe-sub">${maafLbl(p.f)} – ${maafLbl(p.t)} · ${L({rur:`${maafDaysIn(p)} din`, en:`${maafDaysIn(p)} days`})}</div>
     <ul class="mfe-list">
       <li>🚿 ${L({rur:'Paak hone par <b>ghusl farz</b> hai, phir namaz shuru karein.', en:'Once pure, <b>ghusl is obligatory</b>; then resume salah.'})}</li>
-      ${rz ? `<li>🌙 ${L({rur:`Is daur mein Ramzan ke <b>${rz} roze</b> chhoote — inki qaza baad mein rakhni hai (Qaza Roze mein jud gaye).`, en:`<b>${rz} Ramadan fast(s)</b> were missed in this period; they are to be made up later (added to Missed fasts).`})}</li>` : ''}
+      ${rz ? `<li>🌙 ${L({rur:`Is daur mein Ramzan ke <b>${rz} roze</b> chhoote — inki qaza baad mein rakhni hai (Qaza Roze mein jud gaye).`, en:`<b>${rz} Ramzan fast(s)</b> were missed in this period; they are to be made up later (added to Missed fasts).`})}</li>` : ''}
       <li>🤲 ${L({rur:'Masail mein shak ho to ulema se mashwara karein.', en:'If unsure about any ruling, ask a scholar.'})}</li>
     </ul>
     <div class="ac-btns"><button class="ac-no">${L({rur:'Theek hai', en:'OK'})}</button><button class="ac-yes">🚿 ${L({rur:'Ghusl ka tareeqa', en:'How to do ghusl'})}</button></div></div>`;

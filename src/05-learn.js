@@ -1774,7 +1774,7 @@ function renderRamzanCalendar(){
       </button>`).join('')}
     </div>
     <div id="rzDetailWrap">${detail(rows[rzSel-1])}</div>
-    <div class="rz-legend">${L({rur:'Andar ka bara number = Ramzan ka din &nbsp;•&nbsp; ✨ = Shab-e-Qadr ka ehtimaal', en:'Large number = day of Ramadan &nbsp;•&nbsp; ✨ = possible Laylat-ul-Qadr'})}</div>`;
+    <div class="rz-legend">${L({rur:'Andar ka bara number = Ramzan ka din &nbsp;•&nbsp; ✨ = Shab-e-Qadr ka ehtimaal', en:'Large number = day of Ramzan &nbsp;•&nbsp; ✨ = possible Laylat-ul-Qadr'})}</div>`;
   const listHtml = ashra.map(([a,b,label])=>`
       <div class="rz-ashra">${label}</div>
       ${rows.filter(r=>r.n>=a && r.n<=b).map(r=>`<div class="rz-row ${r.isToday?'today':''} ${r.qadr?'qadr':''}">

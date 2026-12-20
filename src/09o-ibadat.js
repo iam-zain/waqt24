@@ -57,7 +57,7 @@ const IBADAT_GUIDES = [
         { t:'Haath se malein', d:'Paani bahate hue badan ko malte jayein taake har jagah paani pahunche.' } ] },
       { h:'Ghusl Jinke Liye Sunnat Hai', ic:'🌿', steps:[
         { t:'Juma ke din', d:'Juma ki namaz ke liye ghusl karna sunnat hai.' },
-        { t:'Eid ke din', d:'Eid-ul-Fitr aur Eid-ul-Adha par ghusl karna sunnat hai.' },
+        { t:'Eid ke din', d:'Eid-ul-Fitr aur Eid-ul-Azha par ghusl karna sunnat hai.' },
         { t:'Arafa ke din aur Ihram se pehle', d:'Hajj ke dino mein ghusl karna mustahab hai.' } ] }
     ],
     closing:'Ghusl ke baad alag se wuzu zaroori nahi, agar ghusl ke dauran wuzu ka koi sabab pesh na aaye. Is mein haya aur pardah ka khayal rakhein.' },
@@ -170,18 +170,18 @@ const IBADAT_GUIDES = [
     ],
     closing:'Taraweeh ke ruku aur sajde aaram se karein, jaldi mein na padhein. Ramzan ka asal maqsad taqwa hai.' },
 
-  { id:'eid', title:'Eid Ki Namaz', ic:'🎉', color:'#e08a1e', tags:['Eid','Wajib','Hanafi'], sub:'Eid-ul-Fitr aur Eid-ul-Adha',
+  { id:'eid', title:'Eid Ki Namaz', ic:'🎉', color:'#e08a1e', tags:['Eid','Wajib','Hanafi'], sub:'Eid-ul-Fitr aur Eid-ul-Azha',
     intro:'Hanafi mein Eid ki namaz wajib hai. Ye 2 rakaat hai, isme azaan ya iqamat nahi hoti, aur jamaat ke saath ada hoti hai.',
     sections:[
       { h:'Eid ki Sunnatein', ic:'🌿', steps:[
         { t:'Ghusl aur miswak', d:'Subah uth kar ghusl karein, miswak karein.' },
         { t:'Behtar kapde aur khushbu', d:'Apne paas ke sabse achhe paak kapde pehnein aur khushbu lagayein.' },
         { t:'Eid-ul-Fitr', d:'Namaz se pehle kuch meetha (khajoor) khayein aur Sadqa-e-Fitr namaz se pehle ada kar dein. Raaste mein aahista takbeer padhein.' },
-        { t:'Eid-ul-Adha', d:'Namaz ke baad kuch khayein (qurbani ka gosht behtar). Raaste mein buland awaaz se takbeer padhein.' },
+        { t:'Eid-ul-Azha', d:'Namaz ke baad kuch khayein (qurbani ka gosht behtar). Raaste mein buland awaaz se takbeer padhein.' },
         { t:'Raaste badal kar jana', d:'Eidgah ek raaste se jayein aur doosre raaste se wapas aayein.' },
-        { t:'Takbeer-e-Tashreeq', d:'Eid-ul-Adha ke dino mein padhi jati hai.', ar:'اللَّهُ أَكْبَرُ اللَّهُ أَكْبَرُ لَا إِلَهَ إِلَّا اللَّهُ وَاللَّهُ أَكْبَرُ اللَّهُ أَكْبَرُ وَلِلَّهِ الْحَمْدُ', tr:'Allahu Akbar Allahu Akbar, La ilaha illallahu wallahu Akbar, Allahu Akbar wa lillahil hamd' } ] },
+        { t:'Takbeer-e-Tashreeq', d:'Eid-ul-Azha ke dino mein padhi jati hai.', ar:'اللَّهُ أَكْبَرُ اللَّهُ أَكْبَرُ لَا إِلَهَ إِلَّا اللَّهُ وَاللَّهُ أَكْبَرُ اللَّهُ أَكْبَرُ وَلِلَّهِ الْحَمْدُ', tr:'Allahu Akbar Allahu Akbar, La ilaha illallahu wallahu Akbar, Allahu Akbar wa lillahil hamd' } ] },
       { h:'Eid ki Namaz ka Tareeqa', ic:'🕌', steps:[
-        { t:'Niyyat', d:'"Main Allah ke liye 2 rakaat Eid-ul-Fitr (ya Adha) ki wajib namaz, 6 zaid takbeeron ke saath, imam ke peeche padhta hoon."' },
+        { t:'Niyyat', d:'"Main Allah ke liye 2 rakaat Eid-ul-Fitr (ya Azha) ki wajib namaz, 6 zaid takbeeron ke saath, imam ke peeche padhta hoon."' },
         { t:'Pehli rakat', d:'Takbeer-e-Tahreema, haath baandh kar Sana padhein.' },
         { t:'3 zaid takbeerein', d:'Sana ke baad 3 baar "Allahu Akbar" kehein: pehli aur doosri par haath kaanon tak utha kar chhod dein, teesri par haath utha kar baandh lein.' },
         { t:'Qira’at aur rakat poori', d:'Ta’awwuz, Bismillah, Fatiha aur surah padhein, phir ruku aur sajde karein.' },
@@ -316,7 +316,7 @@ const IBADAT_GUIDES = [
     closing:'Zabah mein sab se zaroori cheez Allah ka naam aur janwar par raham hai. Bade janwar ka zabah karna seekhne ke liye kisi tajurbakar se pehle amali tareeqa dekh lein.' },
 
   { id:'qurbani', title:'Qurbani Ke Masail', ic:'🕋', color:'#b5832b', tags:['Qurbani','Wajib','Hanafi'], sub:'Kis par wajib, kab, kaun sa janwar, aur dua',
-    intro:'Qurbani Hazrat Ibrahim (AS) ki sunnat hai, jo Eid-ul-Adha ke dinon mein ki jati hai. Qur’an mein hai ke Allah tak na unka gosht pahunchta hai na khoon, balke tumhara taqwa pahunchta hai (Surah Al-Hajj 22:37).',
+    intro:'Qurbani Hazrat Ibrahim (AS) ki sunnat hai, jo Eid-ul-Azha ke dinon mein ki jati hai. Qur’an mein hai ke Allah tak na unka gosht pahunchta hai na khoon, balke tumhara taqwa pahunchta hai (Surah Al-Hajj 22:37).',
     sections:[
       { h:'Qurbani Kis Par Wajib Hai', ic:'📌', steps:[
         { t:'Hanafi mein wajib', d:'Har aqal wale, baaligh, muqeem (jo musafir na ho) Musalman par jiske paas nisab ke barabar maal ho (sadqa-e-fitr wala nisab, yaani saadhe 52 tola chandi ke barabar maal ya uski qeemat).' },

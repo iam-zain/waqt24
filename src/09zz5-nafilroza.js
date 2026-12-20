@@ -48,7 +48,7 @@ function nrFastsOn(d){
     const S = nrState();
     const card = document.createElement('div'); card.className = 'ramzan-card'; card.id = 'nrCard'; card.style.margin = '0 0 14px';
     card.innerHTML = `<div style="font-size:14px; font-weight:800; margin-bottom:2px;">🌙 ${L({rur:'Nafil roze ki yaad-dahani', en:'Voluntary fast reminders'})}</div>
-      <div style="font-size:11px; color:var(--sub); margin-bottom:6px;">${L({rur:'Ek raat pehle, Isha ke 45 minute baad. Eid aur Ayyam-e-Tashreeq par kabhi nahi; Ramzan mein nahi.', en:'The night before, 45 minutes after Isha. Never on Eid or Ayyam al-Tashriq; not in Ramadan.'})}</div>
+      <div style="font-size:11px; color:var(--sub); margin-bottom:6px;">${L({rur:'Ek raat pehle, Isha ke 45 minute baad. Eid aur Ayyam-e-Tashreeq par kabhi nahi; Ramzan mein nahi.', en:'The night before, 45 minutes after Isha. Never on Eid or Ayyam al-Tashriq; not in Ramzan.'})}</div>
       ${NR_TYPES().map(([k, ic, t, sub])=> xRow(ic + ' ' + t, sub, xSw('nr_' + k, !!S[k]))).join('')}`;
     body.appendChild(card);
     /* Android app: next prayer in the notification bar (off by default) */

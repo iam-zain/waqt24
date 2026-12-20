@@ -20,7 +20,7 @@ function ramzanRozaCount(now){
 }
 function ramzanLiveHtml(){
   const now = new Date(), nx = ramzanNext(now), rc = ramzanRozaCount(now), on = !!state.roza[dayKey(now)];
-  return `<span class="rz-ic">${nx.ic}</span><span class="rz-txt"><b class="rz-cd" data-at="${nx.at.getTime()}">${nx.label} ${fmtRemain(nx.at - now)}</b><small>${L({rur:'Ramzan', en:'Ramadan'})} ${rc.day} · ${L({rur:'Roze', en:'Roza'})} ${rc.kept}</small></span><button type="button" class="rz-roza${on ? ' on' : ''}" id="rzBarRoza">${on ? '✓ ' + L({rur:'Roza rakha', en:'Fasting'}) : L({rur:'Roza rakha?', en:'Fasting?'})}</button>`;
+  return `<span class="rz-ic">${nx.ic}</span><span class="rz-txt"><b class="rz-cd" data-at="${nx.at.getTime()}">${nx.label} ${fmtRemain(nx.at - now)}</b><small>${L({rur:'Ramzan', en:'Ramzan'})} ${rc.day} · ${L({rur:'Roze', en:'Roza'})} ${rc.kept}</small></span><button type="button" class="rz-roza${on ? ' on' : ''}" id="rzBarRoza">${on ? '✓ ' + L({rur:'Roza rakha', en:'Fasting'}) : L({rur:'Roza rakha?', en:'Fasting?'})}</button>`;
 }
 function renderRamzanBar(){
   const old = document.getElementById('ramzanBar');

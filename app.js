@@ -5481,7 +5481,7 @@ function renderRamzanCalendar(){
       </button>`).join('')}
     </div>
     <div id="rzDetailWrap">${detail(rows[rzSel-1])}</div>
-    <div class="rz-legend">${L({rur:'Andar ka bara number = Ramzan ka din &nbsp;•&nbsp; ✨ = Shab-e-Qadr ka ehtimaal', en:'Large number = day of Ramadan &nbsp;•&nbsp; ✨ = possible Laylat-ul-Qadr'})}</div>`;
+    <div class="rz-legend">${L({rur:'Andar ka bara number = Ramzan ka din &nbsp;•&nbsp; ✨ = Shab-e-Qadr ka ehtimaal', en:'Large number = day of Ramzan &nbsp;•&nbsp; ✨ = possible Laylat-ul-Qadr'})}</div>`;
   const listHtml = ashra.map(([a,b,label])=>`
       <div class="rz-ashra">${label}</div>
       ${rows.filter(r=>r.n>=a && r.n<=b).map(r=>`<div class="rz-row ${r.isToday?'today':''} ${r.qadr?'qadr':''}">
@@ -8500,7 +8500,7 @@ function i18nCore(str){
       if(mm) return str.replace(t, m[1]+fn(mm)+m[3]);
     }
   }
-  return str.replace(/Ramzan/g, 'Ramadan');
+  return str.replace(/Ramzan/g, 'Ramzan');
 }
 function i18nWalk(root){
   if(state.lang!=='en') return;
@@ -10406,7 +10406,7 @@ function ramzanRozaCount(now){
 }
 function ramzanLiveHtml(){
   const now = new Date(), nx = ramzanNext(now), rc = ramzanRozaCount(now), on = !!state.roza[dayKey(now)];
-  return `<span class="rz-ic">${nx.ic}</span><span class="rz-txt"><b class="rz-cd" data-at="${nx.at.getTime()}">${nx.label} ${fmtRemain(nx.at - now)}</b><small>${L({rur:'Ramzan', en:'Ramadan'})} ${rc.day} · ${L({rur:'Roze', en:'Roza'})} ${rc.kept}</small></span><button type="button" class="rz-roza${on ? ' on' : ''}" id="rzBarRoza">${on ? '✓ ' + L({rur:'Roza rakha', en:'Fasting'}) : L({rur:'Roza rakha?', en:'Fasting?'})}</button>`;
+  return `<span class="rz-ic">${nx.ic}</span><span class="rz-txt"><b class="rz-cd" data-at="${nx.at.getTime()}">${nx.label} ${fmtRemain(nx.at - now)}</b><small>${L({rur:'Ramzan', en:'Ramzan'})} ${rc.day} · ${L({rur:'Roze', en:'Roza'})} ${rc.kept}</small></span><button type="button" class="rz-roza${on ? ' on' : ''}" id="rzBarRoza">${on ? '✓ ' + L({rur:'Roza rakha', en:'Fasting'}) : L({rur:'Roza rakha?', en:'Fasting?'})}</button>`;
 }
 function renderRamzanBar(){
   const old = document.getElementById('ramzanBar');
@@ -11410,7 +11410,7 @@ const IBADAT_GUIDES = [
         { t:'Haath se malein', d:'Paani bahate hue badan ko malte jayein taake har jagah paani pahunche.' } ] },
       { h:'Ghusl Jinke Liye Sunnat Hai', ic:'🌿', steps:[
         { t:'Juma ke din', d:'Juma ki namaz ke liye ghusl karna sunnat hai.' },
-        { t:'Eid ke din', d:'Eid-ul-Fitr aur Eid-ul-Adha par ghusl karna sunnat hai.' },
+        { t:'Eid ke din', d:'Eid-ul-Fitr aur Eid-ul-Azha par ghusl karna sunnat hai.' },
         { t:'Arafa ke din aur Ihram se pehle', d:'Hajj ke dino mein ghusl karna mustahab hai.' } ] }
     ],
     closing:'Ghusl ke baad alag se wuzu zaroori nahi, agar ghusl ke dauran wuzu ka koi sabab pesh na aaye. Is mein haya aur pardah ka khayal rakhein.' },
@@ -11523,18 +11523,18 @@ const IBADAT_GUIDES = [
     ],
     closing:'Taraweeh ke ruku aur sajde aaram se karein, jaldi mein na padhein. Ramzan ka asal maqsad taqwa hai.' },
 
-  { id:'eid', title:'Eid Ki Namaz', ic:'🎉', color:'#e08a1e', tags:['Eid','Wajib','Hanafi'], sub:'Eid-ul-Fitr aur Eid-ul-Adha',
+  { id:'eid', title:'Eid Ki Namaz', ic:'🎉', color:'#e08a1e', tags:['Eid','Wajib','Hanafi'], sub:'Eid-ul-Fitr aur Eid-ul-Azha',
     intro:'Hanafi mein Eid ki namaz wajib hai. Ye 2 rakaat hai, isme azaan ya iqamat nahi hoti, aur jamaat ke saath ada hoti hai.',
     sections:[
       { h:'Eid ki Sunnatein', ic:'🌿', steps:[
         { t:'Ghusl aur miswak', d:'Subah uth kar ghusl karein, miswak karein.' },
         { t:'Behtar kapde aur khushbu', d:'Apne paas ke sabse achhe paak kapde pehnein aur khushbu lagayein.' },
         { t:'Eid-ul-Fitr', d:'Namaz se pehle kuch meetha (khajoor) khayein aur Sadqa-e-Fitr namaz se pehle ada kar dein. Raaste mein aahista takbeer padhein.' },
-        { t:'Eid-ul-Adha', d:'Namaz ke baad kuch khayein (qurbani ka gosht behtar). Raaste mein buland awaaz se takbeer padhein.' },
+        { t:'Eid-ul-Azha', d:'Namaz ke baad kuch khayein (qurbani ka gosht behtar). Raaste mein buland awaaz se takbeer padhein.' },
         { t:'Raaste badal kar jana', d:'Eidgah ek raaste se jayein aur doosre raaste se wapas aayein.' },
-        { t:'Takbeer-e-Tashreeq', d:'Eid-ul-Adha ke dino mein padhi jati hai.', ar:'اللَّهُ أَكْبَرُ اللَّهُ أَكْبَرُ لَا إِلَهَ إِلَّا اللَّهُ وَاللَّهُ أَكْبَرُ اللَّهُ أَكْبَرُ وَلِلَّهِ الْحَمْدُ', tr:'Allahu Akbar Allahu Akbar, La ilaha illallahu wallahu Akbar, Allahu Akbar wa lillahil hamd' } ] },
+        { t:'Takbeer-e-Tashreeq', d:'Eid-ul-Azha ke dino mein padhi jati hai.', ar:'اللَّهُ أَكْبَرُ اللَّهُ أَكْبَرُ لَا إِلَهَ إِلَّا اللَّهُ وَاللَّهُ أَكْبَرُ اللَّهُ أَكْبَرُ وَلِلَّهِ الْحَمْدُ', tr:'Allahu Akbar Allahu Akbar, La ilaha illallahu wallahu Akbar, Allahu Akbar wa lillahil hamd' } ] },
       { h:'Eid ki Namaz ka Tareeqa', ic:'🕌', steps:[
-        { t:'Niyyat', d:'"Main Allah ke liye 2 rakaat Eid-ul-Fitr (ya Adha) ki wajib namaz, 6 zaid takbeeron ke saath, imam ke peeche padhta hoon."' },
+        { t:'Niyyat', d:'"Main Allah ke liye 2 rakaat Eid-ul-Fitr (ya Azha) ki wajib namaz, 6 zaid takbeeron ke saath, imam ke peeche padhta hoon."' },
         { t:'Pehli rakat', d:'Takbeer-e-Tahreema, haath baandh kar Sana padhein.' },
         { t:'3 zaid takbeerein', d:'Sana ke baad 3 baar "Allahu Akbar" kehein: pehli aur doosri par haath kaanon tak utha kar chhod dein, teesri par haath utha kar baandh lein.' },
         { t:'Qira’at aur rakat poori', d:'Ta’awwuz, Bismillah, Fatiha aur surah padhein, phir ruku aur sajde karein.' },
@@ -11669,7 +11669,7 @@ const IBADAT_GUIDES = [
     closing:'Zabah mein sab se zaroori cheez Allah ka naam aur janwar par raham hai. Bade janwar ka zabah karna seekhne ke liye kisi tajurbakar se pehle amali tareeqa dekh lein.' },
 
   { id:'qurbani', title:'Qurbani Ke Masail', ic:'🕋', color:'#b5832b', tags:['Qurbani','Wajib','Hanafi'], sub:'Kis par wajib, kab, kaun sa janwar, aur dua',
-    intro:'Qurbani Hazrat Ibrahim (AS) ki sunnat hai, jo Eid-ul-Adha ke dinon mein ki jati hai. Qur’an mein hai ke Allah tak na unka gosht pahunchta hai na khoon, balke tumhara taqwa pahunchta hai (Surah Al-Hajj 22:37).',
+    intro:'Qurbani Hazrat Ibrahim (AS) ki sunnat hai, jo Eid-ul-Azha ke dinon mein ki jati hai. Qur’an mein hai ke Allah tak na unka gosht pahunchta hai na khoon, balke tumhara taqwa pahunchta hai (Surah Al-Hajj 22:37).',
     sections:[
       { h:'Qurbani Kis Par Wajib Hai', ic:'📌', steps:[
         { t:'Hanafi mein wajib', d:'Har aqal wale, baaligh, muqeem (jo musafir na ho) Musalman par jiske paas nisab ke barabar maal ho (sadqa-e-fitr wala nisab, yaani saadhe 52 tola chandi ke barabar maal ya uski qeemat).' },
@@ -11867,11 +11867,11 @@ function openIbadatDetail(g){
 const MB_OCC = [
   { id:'juma',   ic:'🕌', d:'gumbad',  t:{rur:'Juma Mubarak', en:'Jumu\u2019ah Mubarak'}, ar:'جُمُعَةٌ مُبَارَكَةٌ',
     m:{rur:'Allah is mubarak din ki barkatein aap aur aapke ghar walon par nazil farmaye aur aapki duain qabool farmaye.', en:'May Allah send the blessings of this blessed day upon you and your family, and accept your du\u2019as.'} },
-  { id:'ramzan', ic:'☪️', d:'hilal',   t:{rur:'Ramzan Mubarak', en:'Ramadan Mubarak'}, ar:'رَمَضَانُ مُبَارَكٌ',
-    m:{rur:'Allah is Ramzan ko aapke liye maghfirat, rehmat aur jahannam se nijaat ka zariya banaye.', en:'May Allah make this Ramadan a means of forgiveness, mercy and salvation for you.'} },
+  { id:'ramzan', ic:'☪️', d:'hilal',   t:{rur:'Ramzan Mubarak', en:'Ramzan Mubarak'}, ar:'رَمَضَانُ مُبَارَكٌ',
+    m:{rur:'Allah is Ramzan ko aapke liye maghfirat, rehmat aur jahannam se nijaat ka zariya banaye.', en:'May Allah make this Ramzan a means of forgiveness, mercy and salvation for you.'} },
   { id:'fitr',   ic:'🌙', d:'fanoos',  t:{rur:'Eid-ul-Fitr Mubarak', en:'Eid al-Fitr Mubarak'}, ar:'تَقَبَّلَ اللّٰهُ مِنَّا وَمِنْكُمْ',
     m:{rur:'Taqabbalallahu minna wa minkum. Allah hamare aur aapke roze aur ibadaat qabool farmaye. Eid Mubarak!', en:'Taqabbalallahu minna wa minkum. May Allah accept our fasts and worship, and yours. Eid Mubarak!'} },
-  { id:'adha',   ic:'🐑', d:'sahra',   t:{rur:'Eid-ul-Adha Mubarak', en:'Eid al-Adha Mubarak'}, ar:'عِيدٌ مُبَارَكٌ',
+  { id:'adha',   ic:'🐑', d:'sahra',   t:{rur:'Eid-ul-Azha Mubarak', en:'Eid al-Azha Mubarak'}, ar:'عِيدٌ مُبَارَكٌ',
     m:{rur:'Allah hamari qurbani aur ibadaat qabool farmaye aur is Eid ko khushiyon aur barkaton wali banaye. Eid Mubarak!', en:'May Allah accept our sacrifice and worship, and fill this Eid with joy and blessings. Eid Mubarak!'} },
   { id:'hijri',  ic:'📅', d:'raat',    t:{rur:'Naya Hijri Saal Mubarak', en:'Happy Hijri New Year'}, ar:'كُلُّ عَامٍ وَأَنْتُمْ بِخَيْرٍ',
     m:{rur:'Muharram ke saath naya Islami saal aapke liye imaan, sukoon aur bhalai lekar aaye. Allah is saal ko behtar banaye.', en:'With Muharram, may the new Islamic year bring you faith, peace and goodness.'} },
@@ -14678,7 +14678,7 @@ const CL_POINTS = [100, 75, 50, 25];
 const CL_CATS = [
   ['quran', '📖', 'Qur’an (Surah)', 'Qur’an (Surahs)'], ['anbiya', '🌟', 'Anbiya', 'Prophets'], ['seerat', '🕌', 'Seerat', 'Seerah'],
   ['sahaba', '🤝', 'Sahaba', 'Companions'], ['maqamat', '📍', 'Maqamaat', 'Places in Islam'], ['ibadat', '🕋', 'Namaz aur Ibadat', 'Salah and Worship'],
-  ['ramzan', '🌙', 'Ramzan aur Roza', 'Ramadan and Fasting'], ['tareekh', '🏛️', 'Tareekh aur Shakhsiyat', 'History and Personalities'], ['ilm', '💡', 'Deeni Ilm', 'Islamic Knowledge']
+  ['ramzan', '🌙', 'Ramzan aur Roza', 'Ramzan and Fasting'], ['tareekh', '🏛️', 'Tareekh aur Shakhsiyat', 'History and Personalities'], ['ilm', '💡', 'Deeni Ilm', 'Islamic Knowledge']
 ];
 const CL_AYAT = [7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6];
 const CL_MADANI = new Set([2,3,4,5,8,9,13,22,24,33,47,48,49,55,57,58,59,60,61,62,63,64,65,66,76,98,99,110]);
@@ -15414,7 +15414,7 @@ const CH_DATA = {
     ['chand', 'Chand ki ruyat (Hilal)', '', 'Islami (Hijri) mahine chand ki ruyat se shuru hote hain.'],
     ['ramzan', 'Ramzan', '', 'Qur’an ka nuzool Ramzan mein shuru hua (2:185); fanous Ramzan ki mashhoor sajawat hai.'],
     ['iftar', 'Iftar', '', 'Nabi ﷺ se khajoor aur paani se iftar karne ki riwayat hai.'],
-    ['qurbani', 'Eid-ul-Adha (Qurbani)', '', 'Hazrat Ibrahim AS ki sunnat; Qurbani ke ahkam ke liye ulema se mashwara karein.'],
+    ['qurbani', 'Eid-ul-Azha (Qurbani)', '', 'Hazrat Ibrahim AS ki sunnat; Qurbani ke ahkam ke liye ulema se mashwara karein.'],
     ['eidi', 'Eidi', '', 'Eid par bachchon ko khushi mein tohfa ya paise dene ka rivaj hai.'],
     ['hajj', 'Hajj', '', 'Hajj Islam ka rukn hai jo istita‘at hone par zindagi mein ek baar farz hai.', 'GA:kaaba'],
     ['qadr', 'Laylat-ul-Qadr', '', 'Ye raat hazar mahino se behtar hai (97:3).']
@@ -16016,7 +16016,7 @@ const SN_EN = {
     ['4 rak’ahs before Asr', 'The Prophet ﷺ said: may Allah have mercy on one who prays 4 rak’ahs before Asr.'],
     ['Before Maghrib', 'The Prophet ﷺ said: pray before Maghrib. The third time he said: for whoever wishes.'],
     ['Prayer between every adhan and iqamah', 'The Prophet ﷺ said three times: between every two calls there is a prayer, and the third time: for whoever wishes.']] },
-  raat:{ title:'Night prayer and Witr', sub:'Tahajjud, Witr and adhkar', intro:'The Prophet ﷺ said: the best fast after Ramadan is in Muharram, and the best prayer after the farz is the night prayer.', items:[
+  raat:{ title:'Night prayer and Witr', sub:'Tahajjud, Witr and adhkar', intro:'The Prophet ﷺ said: the best fast after Ramzan is in Muharram, and the best prayer after the farz is the night prayer.', items:[
     ['The night prayer', 'The Prophet’s ﷺ habit was 11 or 13 rak’ahs (including Witr).'],
     ['Miswak and the last ayaat of Aal Imran', 'Using the miswak on rising at night and reciting the last ayaat of Surah Aal Imran (Inna fi khalqis-samawati wal-ard ...).'],
     ['Surahs in Witr', 'Reciting al-A’la, al-Kafirun and al-Ikhlas in the three rak’ahs of Witr.'],
@@ -16099,7 +16099,7 @@ const SN_QZ_EN = [
   ['Which foot first when taking off shoes?', 'The left', 'The right', 'Neither', 'It makes no difference', 'Muslim.'],
   ['Which side first when putting on clothes?', 'The right', 'The left', 'The back', 'It makes no difference', 'Tirmizi, Abu Dawood, Ibn Majah.'],
   ['Saying the shahadah after wudu brings?', 'The eight gates of Jannah are opened', 'The wudu breaks', 'Nothing happens', 'Only the prayer is enough', 'Muslim.'],
-  ['What did the Prophet ﷺ say about the miswak?', 'Had it not been hard on the ummah, he would have ordered it before every prayer', 'Use it only in Ramadan', 'Use it only on Friday', 'The miswak is forbidden', 'Ahmad, Nasa’i; Bukhari, Muslim.'],
+  ['What did the Prophet ﷺ say about the miswak?', 'Had it not been hard on the ummah, he would have ordered it before every prayer', 'Use it only in Ramzan', 'Use it only on Friday', 'The miswak is forbidden', 'Ahmad, Nasa’i; Bukhari, Muslim.'],
   ['After reciting Ikhlas, Falaq and Nas before sleep, what did he do?', 'Blew into his hands and wiped over his body (three times)', 'Went straight to sleep', 'Only recited them', 'Wrote them', 'Bukhari.'],
   ['Which ayah before sleep is a protection all night?', 'Ayat al-Kursi', 'Surah al-Fatihah', 'Surah Yasin', 'Surah al-Mulk', 'Bukhari.'],
   ['On which side should you lie before sleeping?', 'The right side', 'The left side', 'On the back', 'On the stomach', 'Bukhari, Muslim.'],
@@ -17189,7 +17189,7 @@ function renderMaafScreen(){
       <div class="mf-hist-b">${maafHistoryHtml(cur)}</div>
     </div>
     ${maafLearnHtml()}
-    <div class="backup-note">${L({rur:'Haiz aur nifaas ke dino mein namaz maaf hai aur uski qaza nahi hoti; Ramzan ke jo roze chhoot jaayein unki qaza baad mein rakhi jaati hai. Paak hone ka waqt kisi namaz ke waqt ke andar ho to us namaz ka hukm, aur baaqi tafseel ke liye ulema se mashwara karein.', en:'During menses and postnatal bleeding salah is excused and is not made up; missed Ramadan fasts are made up later. If purity comes within a prayer\u2019s time, ask a scholar about that prayer and other details.'})}</div>
+    <div class="backup-note">${L({rur:'Haiz aur nifaas ke dino mein namaz maaf hai aur uski qaza nahi hoti; Ramzan ke jo roze chhoot jaayein unki qaza baad mein rakhi jaati hai. Paak hone ka waqt kisi namaz ke waqt ke andar ho to us namaz ka hukm, aur baaqi tafseel ke liye ulema se mashwara karein.', en:'During menses and postnatal bleeding salah is excused and is not made up; missed Ramzan fasts are made up later. If purity comes within a prayer\u2019s time, ask a scholar about that prayer and other details.'})}</div>
     <div class="backup-note">🔒 ${L({rur:'Yeh sab sirf isi phone mein rehta hai. Chahein to Settings > PIN Lock se ise PIN ke peeche rakh sakti hain.', en:'All of this stays on this phone only. You can also hide it with a PIN in Settings > PIN Lock.'})}</div>`;
   const b = document.getElementById('detailBody');
   const done = ()=>{ saveState(); maafResched(); try{ renderHome(); }catch(e){} renderMaafScreen(); };
@@ -17219,7 +17219,7 @@ const MAAF_TERMS = [
   ['Istihaza (استحاضة)', 'Haiz/nifaas ki muddat se bahar aane wala bimari ka khoon. Is mein namaz aur roza maaf NAHI; har namaz ke liye wuzu ka hukm hai (tafseel mein madhab ka farq hai). Doctor ko bhi dikhayein.', 'Bleeding outside the days of menses or nifas (an illness). Prayer and fasting are NOT excused; there are wudu rulings for each prayer (details differ by madhab). See a doctor too.'],
   ['Tuhr (طهر) / Paaki', 'Do haiz ke beech ke paak din. Paak hone ki nishani: safed rutoobat ya kapda bilkul saaf (khoon, peela ya bhoora rang na ho).', 'The pure days between two periods. Signs of purity: a white discharge, or the cloth coming out completely clean (no blood, yellow or brown).'],
   ['Ghusl', 'Haiz ya nifaas khatam hone par poore badan ka ghusl farz hai; uske baad namaz shuru. (Tareeqa: Ibadat > Ghusl.)', 'When menses or nifas ends, a full ghusl is obligatory; then prayer resumes. (How: Ibadat > Ghusl.)'],
-  ['Maaf din', 'Is app mein haiz/nifaas ke din. In dino ki namaz maaf hai aur uski qaza nahi; Ramzan ke chhoote roze baad mein qaza karne hain. Tawaf aur hambistari mana hai. Dua, zikr, durood, istighfar, Qur\'an sunna sab jaiz hai; zubaani tilawat ke baare mein ulema ka ikhtilaf hai.', 'In this app, the days of menses or nifas. Their prayers are excused and not made up; missed Ramadan fasts are made up later. Tawaf and intercourse are not allowed. Du\'a, dhikr, salawat, istighfar and listening to the Qur\'an are all fine; scholars differ on reciting from memory.'],
+  ['Maaf din', 'Is app mein haiz/nifaas ke din. In dino ki namaz maaf hai aur uski qaza nahi; Ramzan ke chhoote roze baad mein qaza karne hain. Tawaf aur hambistari mana hai. Dua, zikr, durood, istighfar, Qur\'an sunna sab jaiz hai; zubaani tilawat ke baare mein ulema ka ikhtilaf hai.', 'In this app, the days of menses or nifas. Their prayers are excused and not made up; missed Ramzan fasts are made up later. Tawaf and intercourse are not allowed. Du\'a, dhikr, salawat, istighfar and listening to the Qur\'an are all fine; scholars differ on reciting from memory.'],
 ];
 function maafLearnHtml(){
   const en = isEn(), H = HADEES.filter(h=> h.haiz);
@@ -17724,12 +17724,12 @@ function qazaRozaCard(){
     </div>
     <div class="qr-in"><label for="qrM">${L({rur:'Kitne roze qaza hain? (likh sakte hain)', en:'How many fasts to make up? (type it)'})}</label>
       <div class="qr-adj"><button type="button" class="qz-btn" id="qrMinus" aria-label="${L({rur:'Ek kam', en:'One less'})}">−</button><input type="number" id="qrM" class="qr-m" min="0" max="9999" step="1" inputmode="numeric" value="${q.m}"><button type="button" class="qz-btn" id="qrPlus" aria-label="${L({rur:'Ek jodein', en:'Add one'})}">＋</button></div></div>
-    <div class="qr-parts">${L({rur:`Likhe hue: ${q.m}`, en:`Entered: ${q.m}`})}${auto ? ' · ' + L({rur:`Ramzan ke maaf din: ${auto}`, en:`Ramadan excused days: ${auto}`}) : ''} · ${L({rur:`Ada kiye: ${q.d}`, en:`Made up: ${q.d}`})}${today ? ' · ' + L({rur:`aaj ${today}`, en:`today ${today}`}) : ''}</div>
+    <div class="qr-parts">${L({rur:`Likhe hue: ${q.m}`, en:`Entered: ${q.m}`})}${auto ? ' · ' + L({rur:`Ramzan ke maaf din: ${auto}`, en:`Ramzan excused days: ${auto}`}) : ''} · ${L({rur:`Ada kiye: ${q.d}`, en:`Made up: ${q.d}`})}${today ? ' · ' + L({rur:`aaj ${today}`, en:`today ${today}`}) : ''}</div>
     ${left ? qrPlanHtml(left) : ''}
     <button type="button" class="qz-btn full qr-done" id="qrDone" ${left ? '' : 'disabled'}>✓ ${L({rur:'Aaj ek qaza roza rakha', en:'Made up one fast today'})}</button>
     <div class="qr-reset"><button type="button" class="qz-btn danger full" id="qrResetLeft">↺ ${L({rur:'Baaki Qaza Roze Reset Karein (0)', en:'Reset fasts left (0)'})}</button>
       <button type="button" class="qz-btn danger full" id="qrResetDone">↺ ${L({rur:'Rakhe Gaye Qaza Roze ka Record Reset Karein', en:'Reset the made-up fasts record'})}</button></div>
-    <div class="qzp-hint" style="margin-top:8px;">${L({rur:'Khawateen mein Ramzan ke jo din maaf mark hon, woh yahan khud jud jaate hain. Kaffarah / fidya ke masail ke liye ulema se mashwara karein.', en:'Ramadan days marked as excused (For Women) are added here by themselves. For kaffarah / fidya, ask a scholar.'})}</div>`;
+    <div class="qzp-hint" style="margin-top:8px;">${L({rur:'Khawateen mein Ramzan ke jo din maaf mark hon, woh yahan khud jud jaate hain. Kaffarah / fidya ke masail ke liye ulema se mashwara karein.', en:'Ramzan days marked as excused (For Women) are added here by themselves. For kaffarah / fidya, ask a scholar.'})}</div>`;
   anchor.after(el);
   const redo = ()=>{ saveState(); el.remove(); qazaRozaCard(); try{ updateQazaBadge(); }catch(e){} const pane = document.getElementById('qzRozePane'), card = document.getElementById('qrCard'); if(pane && card && card.parentElement !== pane) pane.appendChild(card); const t = document.querySelector('#qzTabs [data-qt="roze"]'); if(t){ const n = qrLeft(); t.textContent = '🌙 ' + L({rur:'Roze', en:'Fasts'}) + (n ? ' · ' + n : ''); t.classList.add('active'); } };
   el.querySelector('#qrPlus').onclick = ()=>{ q.m++; redo(); };
@@ -17801,7 +17801,7 @@ function nrFastsOn(d){
     const S = nrState();
     const card = document.createElement('div'); card.className = 'ramzan-card'; card.id = 'nrCard'; card.style.margin = '0 0 14px';
     card.innerHTML = `<div style="font-size:14px; font-weight:800; margin-bottom:2px;">🌙 ${L({rur:'Nafil roze ki yaad-dahani', en:'Voluntary fast reminders'})}</div>
-      <div style="font-size:11px; color:var(--sub); margin-bottom:6px;">${L({rur:'Ek raat pehle, Isha ke 45 minute baad. Eid aur Ayyam-e-Tashreeq par kabhi nahi; Ramzan mein nahi.', en:'The night before, 45 minutes after Isha. Never on Eid or Ayyam al-Tashriq; not in Ramadan.'})}</div>
+      <div style="font-size:11px; color:var(--sub); margin-bottom:6px;">${L({rur:'Ek raat pehle, Isha ke 45 minute baad. Eid aur Ayyam-e-Tashreeq par kabhi nahi; Ramzan mein nahi.', en:'The night before, 45 minutes after Isha. Never on Eid or Ayyam al-Tashriq; not in Ramzan.'})}</div>
       ${NR_TYPES().map(([k, ic, t, sub])=> xRow(ic + ' ' + t, sub, xSw('nr_' + k, !!S[k]))).join('')}`;
     body.appendChild(card);
     /* Android app: next prayer in the notification bar (off by default) */
@@ -18042,7 +18042,7 @@ function maafEndSheet(){
     <div class="mfe-sub">${maafLbl(p.f)} – ${maafLbl(p.t)} · ${L({rur:`${maafDaysIn(p)} din`, en:`${maafDaysIn(p)} days`})}</div>
     <ul class="mfe-list">
       <li>🚿 ${L({rur:'Paak hone par <b>ghusl farz</b> hai, phir namaz shuru karein.', en:'Once pure, <b>ghusl is obligatory</b>; then resume salah.'})}</li>
-      ${rz ? `<li>🌙 ${L({rur:`Is daur mein Ramzan ke <b>${rz} roze</b> chhoote — inki qaza baad mein rakhni hai (Qaza Roze mein jud gaye).`, en:`<b>${rz} Ramadan fast(s)</b> were missed in this period; they are to be made up later (added to Missed fasts).`})}</li>` : ''}
+      ${rz ? `<li>🌙 ${L({rur:`Is daur mein Ramzan ke <b>${rz} roze</b> chhoote — inki qaza baad mein rakhni hai (Qaza Roze mein jud gaye).`, en:`<b>${rz} Ramzan fast(s)</b> were missed in this period; they are to be made up later (added to Missed fasts).`})}</li>` : ''}
       <li>🤲 ${L({rur:'Masail mein shak ho to ulema se mashwara karein.', en:'If unsure about any ruling, ask a scholar.'})}</li>
     </ul>
     <div class="ac-btns"><button class="ac-no">${L({rur:'Theek hai', en:'OK'})}</button><button class="ac-yes">🚿 ${L({rur:'Ghusl ka tareeqa', en:'How to do ghusl'})}</button></div></div>`;

@@ -113,7 +113,7 @@ const SN_EN = {
     ['4 rak’ahs before Asr', 'The Prophet ﷺ said: may Allah have mercy on one who prays 4 rak’ahs before Asr.'],
     ['Before Maghrib', 'The Prophet ﷺ said: pray before Maghrib. The third time he said: for whoever wishes.'],
     ['Prayer between every adhan and iqamah', 'The Prophet ﷺ said three times: between every two calls there is a prayer, and the third time: for whoever wishes.']] },
-  raat:{ title:'Night prayer and Witr', sub:'Tahajjud, Witr and adhkar', intro:'The Prophet ﷺ said: the best fast after Ramadan is in Muharram, and the best prayer after the farz is the night prayer.', items:[
+  raat:{ title:'Night prayer and Witr', sub:'Tahajjud, Witr and adhkar', intro:'The Prophet ﷺ said: the best fast after Ramzan is in Muharram, and the best prayer after the farz is the night prayer.', items:[
     ['The night prayer', 'The Prophet’s ﷺ habit was 11 or 13 rak’ahs (including Witr).'],
     ['Miswak and the last ayaat of Aal Imran', 'Using the miswak on rising at night and reciting the last ayaat of Surah Aal Imran (Inna fi khalqis-samawati wal-ard ...).'],
     ['Surahs in Witr', 'Reciting al-A’la, al-Kafirun and al-Ikhlas in the three rak’ahs of Witr.'],
@@ -196,7 +196,7 @@ const SN_QZ_EN = [
   ['Which foot first when taking off shoes?', 'The left', 'The right', 'Neither', 'It makes no difference', 'Muslim.'],
   ['Which side first when putting on clothes?', 'The right', 'The left', 'The back', 'It makes no difference', 'Tirmizi, Abu Dawood, Ibn Majah.'],
   ['Saying the shahadah after wudu brings?', 'The eight gates of Jannah are opened', 'The wudu breaks', 'Nothing happens', 'Only the prayer is enough', 'Muslim.'],
-  ['What did the Prophet ﷺ say about the miswak?', 'Had it not been hard on the ummah, he would have ordered it before every prayer', 'Use it only in Ramadan', 'Use it only on Friday', 'The miswak is forbidden', 'Ahmad, Nasa’i; Bukhari, Muslim.'],
+  ['What did the Prophet ﷺ say about the miswak?', 'Had it not been hard on the ummah, he would have ordered it before every prayer', 'Use it only in Ramzan', 'Use it only on Friday', 'The miswak is forbidden', 'Ahmad, Nasa’i; Bukhari, Muslim.'],
   ['After reciting Ikhlas, Falaq and Nas before sleep, what did he do?', 'Blew into his hands and wiped over his body (three times)', 'Went straight to sleep', 'Only recited them', 'Wrote them', 'Bukhari.'],
   ['Which ayah before sleep is a protection all night?', 'Ayat al-Kursi', 'Surah al-Fatihah', 'Surah Yasin', 'Surah al-Mulk', 'Bukhari.'],
   ['On which side should you lie before sleeping?', 'The right side', 'The left side', 'On the back', 'On the stomach', 'Bukhari, Muslim.'],

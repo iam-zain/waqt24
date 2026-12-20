@@ -107,7 +107,7 @@ const I18N_EN = {
   "Fateh Makkah (20 Ramzan)":"Conquest of Makkah (20 Ramzan)", "Eid-ul-Fitr (1 Shawwal)":"Eid-ul-Fitr (1 Shawwal)",
   "Ghazwa-e-Uhud (7 Shawwal)":"Battle of Uhud (7 Shawwal)", "Ghazwa-e-Hunain (10 Shawwal)":"Battle of Hunain (10 Shawwal)",
   "Sulah Hudaibiyah (1 Zul-Qa'dah)":"Treaty of Hudaibiyah (1 Dhul-Qa'dah)", "Ghazwa-e-Khandaq (8 Zul-Qa'dah)":"Battle of the Trench (8 Dhul-Qa'dah)",
-  "Eid-ul-Azha / Baqr-Eid (10 Zul-Hijjah)":"Eid-ul-Adha (10 Dhul-Hijjah)",
+  "Eid-ul-Azha / Baqr-Eid (10 Zul-Hijjah)":"Eid-ul-Azha (10 Dhul-Hijjah)",
   "Safar-e-Miraj ki mash'hoor raat":"The famous night of the Mi'raj journey",
   "Tareekh mein ikhtilaf, mash'hoor riwayat 27 Rajab hai, qatai nahi":"Date is disputed, 27 Rajab is the popular account, not certain",
   "Mash'hoor tareekh 20 Ramzan hai; ba'z riwayat mein farq milta hai":"The popular date is 20 Ramzan; some narrations differ",
@@ -196,8 +196,8 @@ const I18N_EN = {
 };
 
 const I18N_PATTERNS = [
-  [/^Ramzan mein (\d+) din baaki$/, m=>`Ramadan in ${m[1]} days`],
-  [/^Ramzan kal shuru hoga$/, ()=>'Ramadan begins tomorrow'],
+  [/^Ramzan mein (\d+) din baaki$/, m=>`Ramzan in ${m[1]} days`],
+  [/^Ramzan kal shuru hoga$/, ()=>'Ramzan begins tomorrow'],
   [/^(\d+) din$/, m=>`${m[1]} ${m[1]==='1'?'day':'days'}`],
   [/^(\d+) sawal$/i, m=>`${m[1]} questions`],
   [/^(\d+) alfaz$/, m=>`${m[1]} words`],
@@ -240,7 +240,7 @@ Object.assign(I18N_EN, {
   "Qur’ani Alfaaz":"Quranic Words", "Sahaba-e-Kiram RA":"Companions (RA)", "Seerat-un-Nabi ﷺ":"Life of the Prophet ﷺ",
   "Ism":"Noun", "Sifat":"Adjective", "Zameer":"Pronoun", "Harf":"Particle", "Fail (fe'l)":"Verb",
   "Ism-e-mausool":"Relative Noun", "Ism-e-ishara":"Demonstrative", "Sawaliya lafz":"Interrogative",
-  "Qur'ani Dua":"Quranic Du'as", "Akhlaq":"Character", "Ilm":"Knowledge", "Sadqa":"Charity", "Ramzan":"Ramadan",
+  "Qur'ani Dua":"Quranic Du'as", "Akhlaq":"Character", "Ilm":"Knowledge", "Sadqa":"Charity", "Ramzan":"Ramzan",
   "Roz Marra":"Daily Life", "Khana":"Food", "Safar":"Travel", "Masjid":"Masjid", "Pareshani":"Hardship", "Ghar":"Home",
   "Rabbana":"Rabbana", "Hadees":"Hadith", "Yaad karna baaqi hai":"Still to memorise", "Yaad ho chuka hai":"Memorised",
   "Hadees aur Fazilat":"Hadith & Virtue", "Tadad":"Count", "Taadaad ke Hisaab se":"By count", "Sabhi":"All"
@@ -274,7 +274,7 @@ Object.assign(I18N_EN, {
  "Farishte aur Ghaibi Makhlooq": "Angels & Unseen Beings",
  "Sahaba aur Ahl-e-Bait": "Companions & Family of the Prophet",
  "Ibadat aur Namaz": "Worship & Prayer",
- "Roza aur Ramzan": "Fasting & Ramadan",
+ "Roza aur Ramzan": "Fasting & Ramzan",
  "Nekiyan, Gunah aur Akhlaaq": "Good Deeds, Sins & Character",
  "Sadqah, Khairat aur Maali Ibadat": "Charity & Financial Worship",
  "Hajj, Umrah aur Qurbani": "Hajj, Umrah & Qurbani",
@@ -373,7 +373,7 @@ Object.assign(I18N_EN, {
  "Result Share Karein": "Share Result",
  "Profile Delete Karein": "Delete Profile",
  "Teesra Ashra, Jahannam se Nijat": "Third Ashra: Freedom from Hellfire",
- "Ramzan kal shuru hoga": "Ramadan begins tomorrow",
+ "Ramzan kal shuru hoga": "Ramzan begins tomorrow",
  "5 Farz Namaz ke Buttons": "5 Farz Prayer Buttons",
  "Hara (Padh Li)": "Green (Prayed)",
  "Peela (Qaza Padhi)": "Yellow (Qaza Prayed)",
@@ -454,13 +454,13 @@ I18N_PATTERNS.push(
   [/^Qibla: (\d+)° \(Shumaal se\)$/, m=>'Qibla: ' + m[1] + '° (from North)']
 );
 
-/* Sweep 3: last English gaps (labels, Tasbeeh tap, Ramadan dates) */
+/* Sweep 3: last English gaps (labels, Tasbeeh tap, Ramzan dates) */
 Object.assign(I18N_EN, {
  "Khidmaat": "Services",
  "Dabaiye": "Tap",
  "Subah Azkar (Morning)": "Morning Azkar",
  "Shaam Azkar (Evening)": "Evening Azkar",
- "Ramzan 1448 AH Calendar": "Ramadan 1448 AH Calendar"
+ "Ramzan 1448 AH Calendar": "Ramzan 1448 AH Calendar"
 });
 
 /* Deegar progress section */
@@ -516,7 +516,7 @@ Object.assign(I18N_EN, {
   "Safar Ki Namaz (Qasr)":"Travel Prayer (Qasr)",
   "Musafir ki namaz ke ahkaam":"Rulings of the traveller's prayer",
   "Janaza Ka Tareeqa":"How to Perform Janaza",
-  "Ramadan ki raaton ki khaas namaz":"The special night prayer of Ramadan",
+  "Ramzan ki raaton ki khaas namaz":"The special night prayer of Ramzan",
   "Eid Ki Namaz":"Eid Prayer",
   "Raat ki Namaz":"Night Prayer",
   "Raat ke aakhri hisse ki khaas ibadat":"The special worship of the last part of the night",
@@ -755,7 +755,7 @@ Object.assign(I18N_EN, {
   "Allah ﷻ is mubarak din ki barkatein aap aur aapke ghar walon par nazil farmaye aur aapki duain qabool farmaye.":"May Allah ﷻ send His blessings on you and your family on this blessed day and accept your duas.",
   "Taqabbalallahu minna wa minkum. Allah ﷻ hamare aur aapke roze aur ibadaat qabool farmaye. Eid Mubarak!":"Taqabbalallahu minna wa minkum. May Allah ﷻ accept our fasts and worship and yours. Eid Mubarak!",
   "Allah ﷻ hamari qurbani aur ibadaat qabool farmaye aur is Eid ko khushiyon aur barkaton wali banaye. Eid Mubarak!":"May Allah ﷻ accept our Qurbani and worship and make this Eid full of joy and blessings. Eid Mubarak!",
-  "Allah ﷻ is Ramadan ko aapke liye maghfirat, rehmat aur jahannam se nijaat ka zariya banaye.":"May Allah ﷻ make this Ramadan a means of forgiveness, mercy and freedom from the Fire for you.",
+  "Allah ﷻ is Ramzan ko aapke liye maghfirat, rehmat aur jahannam se nijaat ka zariya banaye.":"May Allah ﷻ make this Ramzan a means of forgiveness, mercy and freedom from the Fire for you.",
   "📅 Naya Hijri Saal Mubarak":"📅 Happy New Hijri Year",
   "Naya Islami saal aapke liye imaan, sukoon aur bhalai lekar aaye. Allah ﷻ is saal ko behtar banaye.":"May the new Islamic year bring you faith, peace and goodness. May Allah ﷻ make this year better.",
   "Allah ﷻ aap dono ko barkat de, aap par barkat nazil kare aur aap dono ko bhalai mein jama rakhe.":"May Allah ﷻ bless you both, send blessings upon you and keep you both united in goodness.",
@@ -805,7 +805,7 @@ Object.assign(I18N_EN, {
   "Qadam ba qadam":"Step by step",
   "Kisi kaam ya faisle mein Allah ﷻ se bhalai maangna":"Asking Allah ﷻ for what is best in a task or decision",
   "Farz, sunnat tareeqa aur dua":"Fard, sunnah method and dua",
-  "Eid-ul-Fitr aur Eid-ul-Adha":"Eid-ul-Fitr and Eid-ul-Adha",
+  "Eid-ul-Fitr aur Eid-ul-Azha":"Eid-ul-Fitr and Eid-ul-Azha",
   "Jab wuzu ya ghusl mumkin na ho":"When wudu or ghusl is not possible",
   "Mushkil Waqt":"Hard Times",
   "Anbiya (Mushkil Waqt)":"Prophets (Hard Times)",
