@@ -13,6 +13,14 @@ const THEME_HOLD = document.createElement('div'); THEME_HOLD.id = 'themeHold'; T
   const q = document.createElement('div'); q.className = 'theme-quick'; q.id = 'themeQuick';
   ['.section-title', '.theme-row', '.pal-lbl', '#palRow', '#palHint'].forEach(sel=>{ const e = pad.querySelector(sel); if(e) q.appendChild(e); });
   const tr = q.querySelector('.theme-row'), w = document.getElementById('themeWaqti'); if(tr && w) tr.prepend(w);   /* Waqti first, then Light / Dark / Auto */
+  const tt = q.querySelector('.section-title');
+  if(tt){ tt.insertAdjacentHTML('beforeend', `<button type="button" class="tq-i" id="tqInfo" aria-expanded="false" aria-label="${L({rur:'Theme ka matlab', en:'What the themes mean'})}">i</button>`);
+    q.querySelector('.theme-row').insertAdjacentHTML('beforebegin', `<div class="tq-info" id="tqInfoBox" hidden>
+      <p><b>Waqti:</b> ${L({rur:'rang aur roshni har namaz ke waqt ke saath badalte hain: Fajr ki subah, Zuhr ki dhoop, Asr, Maghrib ki shaam, Isha aur Tahajjud ki raat.', en:'colours and light follow each prayer time: Fajr dawn, Zuhr daylight, Asr, Maghrib dusk, Isha and Tahajjud night.'})}</p>
+      <p><b>Light:</b> ${L({rur:'hamesha roshan (safed) screen.', en:'always a light screen.'})}</p>
+      <p><b>Dark:</b> ${L({rur:'hamesha andhera (kaali) screen; raat mein aankhon ko aaraam.', en:'always a dark screen; easy on the eyes at night.'})}</p>
+      <p><b>Auto:</b> ${L({rur:'Fajr khatm hone (sooraj nikalne) se Maghrib shuru hone tak Light, baaki waqt Dark. Aapke shahar ke waqt ke hisaab se.', en:'Light from the end of Fajr (sunrise) until Maghrib begins, Dark the rest. Follows your city\'s times.'})}</p></div>`);
+    q.querySelector('#tqInfo').onclick = ()=>{ const bx = q.querySelector('#tqInfoBox'), b = q.querySelector('#tqInfo'); bx.hidden = !bx.hidden; b.setAttribute('aria-expanded', !bx.hidden); b.classList.toggle('on', !bx.hidden); try{ buzz('tap'); }catch(e){} }; }
   set.parentElement.after(q);
 })();
 const THEME_BLOCK = (()=>{ const b = document.getElementById('dispOpts'); const pad = b && b.closest('.pad'); if(pad){ pad.classList.add('theme-block'); THEME_HOLD.appendChild(pad); } return pad; })();

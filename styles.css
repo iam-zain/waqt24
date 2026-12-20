@@ -4297,3 +4297,10 @@ html[data-palette="crimson"][data-tone="dark"][data-mode="ambient"]{ --accent:#F
 .theme-quick .pal-hint{ padding:10px 0 0; }
 .theme-quick .theme-row button{ padding:10px 4px; white-space:nowrap; display:flex; align-items:center; justify-content:center; gap:5px; }
 .theme-row #themeWaqti{ order:-1; }
+#tab-more .more-list:has(+ .theme-quick){ padding-bottom:6px; }
+.theme-quick .section-title{ display:flex; align-items:center; gap:8px; }
+.tq-i{ order:1; flex:0 0 auto; width:22px; height:22px; border-radius:50%; border:1.5px solid var(--sub); background:none; color:var(--sub); font:700 12px/1 Georgia, serif; font-style:italic; padding:0; cursor:pointer; }
+.tq-i.on{ background:var(--accent); border-color:var(--accent); color:var(--fardText, #fff); }
+.theme-quick .section-title::after{ order:2; }
+.tq-info{ background:var(--card2); border-radius:10px; padding:10px 12px; margin:0 0 12px; font-size:13px; line-height:1.5; }
+.tq-info p{ margin:0 0 6px; } .tq-info p:last-child{ margin:0; }

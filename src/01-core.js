@@ -596,7 +596,11 @@ function currentPrayerKey(){
 function setThemeAttr(next){ document.documentElement.setAttribute('data-theme', next); } // replaced by the motion block below
 function applyTheme(){
   let name;
-  if(state.theme==='auto'){ const h = new Date().getHours(); name = (h>=6 && h<18) ? 'light' : 'dark'; }
+  if(state.theme==='auto'){   /* Light from the end of Fajr (sunrise) until Maghrib starts (sunset), Dark the rest; 6 am / 6 pm if times are not known yet */
+    const now = new Date(); let day = null;
+    try{ const sc = buildSchedule(now), f = sc.find(p=> p.key === 'fajr'), m = sc.find(p=> p.key === 'maghrib'); if(f && m && f.end && m.start) day = now >= f.end && now < m.start; }catch(e){}
+    if(day === null){ const h = now.getHours(); day = h >= 6 && h < 18; }
+    name = day ? 'light' : 'dark'; }
   else if(state.theme==='waqti'){ const key = currentPrayerKey(); name = (PRAYER_META[key] && PRAYER_META[key].waqt) || 'waqt-dark'; }
   else name = state.theme;
   setThemeAttr(name);
