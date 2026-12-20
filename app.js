@@ -11938,7 +11938,7 @@ const MB_ALT = {
 const mbAlt = {};
 function mbMsgs(o){ return o.ayah ? [o.m] : [o.m].concat(MB_ALT[o.id] || []); }
 function mbMsg(o){ if(o.id === 'custom') return ''; const a = mbMsgs(o); return L(a[((mbAlt[o.id] || 0) % a.length + a.length) % a.length]); }
-const MB_SIZES = { post:[1080, 1350, {rur:'Post 4:5', en:'Post 4:5'}], sq:[1080, 1080, {rur:'Square', en:'Square'}], status:[1080, 1920, {rur:'Status 9:16', en:'Status 9:16'}] };
+const MB_SIZES = { status:[1080, 1920, {rur:'Status 9:16', en:'Status 9:16'}], sq:[1080, 1080, {rur:'Square 1:1', en:'Square 1:1'}], post:[1080, 1350, {rur:'Post 4:5', en:'Post 4:5'}] };
 
 /* Hausla: short Qur'an ayaat of hope, patience and forgiveness (refs from simplyislam.academy's list).
    Arabic (Indo-Pak) comes from qip/<s>.json and the meaning from the app's own translation files: nothing typed by hand. */
@@ -12041,7 +12041,7 @@ const MB_DESIGNS = [
 /* ---------- state ---------- */
 const mbDraft = {};
 function mbS(){
-  const s = state.mubarak || (state.mubarak = { occ:'', design:'', size:'post', ar:true, wm:true });
+  const s = state.mubarak || (state.mubarak = { occ:'', design:'', size:'status', ar:true, wm:true });
   if(s.from == null) s.from = state.mubarakName || '';
   return s;
 }
@@ -12104,7 +12104,7 @@ function mbFonts(){ if(!mbFontsP) mbFontsP = Promise.all(['700 40px "Scheherazad
 
 /* ---------- share ---------- */
 function mbText(){ const { S, o, d } = mbCur(); return [o.ar, d.title, o.ref, d.to ? (isEn() ? 'Dear ' : 'Pyare ') + d.to + ',' : '', d.msg, S.from ? '— ' + S.from : ''].filter(Boolean).join('\n\n'); }
-function mbBlob(){ return new Promise(res=>{ const { S } = mbCur(), [W, H] = MB_SIZES[S.size] || MB_SIZES.post, cv = document.createElement('canvas'); mbDraw(cv, W, H); cv.toBlob(res, 'image/png'); }); }
+function mbBlob(){ return new Promise(res=>{ const { S } = mbCur(), [W, H] = MB_SIZES[S.size] || MB_SIZES.status, cv = document.createElement('canvas'); mbDraw(cv, W, H); cv.toBlob(res, 'image/png'); }); }
 async function mbShare(dl){
   await mbFonts(); const b = await mbBlob(); if(!b){ showToast(L({rur:'Card ban nahi saka', en:'Could not make the card'})); return; }
   const name = 'waqt24-' + mbCur().o.id + '.png', file = new File([b], name, { type:'image/png' });
@@ -12115,7 +12115,7 @@ async function mbShare(dl){
 
 /* ---------- screen ---------- */
 let mbTimer = 0, mbHzAll = false;
-function mbRedraw(now){ clearTimeout(mbTimer); const f = ()=>{ const cv = document.getElementById('mbkCv'); if(!cv) return; const { S } = mbCur(), [W, H] = MB_SIZES[S.size] || MB_SIZES.post; mbDraw(cv, W, H); }; if(now) f(); else mbTimer = setTimeout(f, 150); }
+function mbRedraw(now){ clearTimeout(mbTimer); const f = ()=>{ const cv = document.getElementById('mbkCv'); if(!cv) return; const { S } = mbCur(), [W, H] = MB_SIZES[S.size] || MB_SIZES.status; mbDraw(cv, W, H); }; if(now) f(); else mbTimer = setTimeout(f, 150); }
 function mbThumbs(){ document.querySelectorAll('.mbk-des canvas').forEach(cv=>{ const S = mbS(), keep = S.design; S.design = cv.dataset.d; mbDraw(cv, 120, 150, true); S.design = keep; }); }
 function renderMubarak(){
   const S = mbS(); if(!S.occ){ S.occ = mbAutoOcc() || 'juma'; }
